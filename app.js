@@ -2368,11 +2368,17 @@ const UpdateUI = {
   // 정기점검과 실제 공개 변경을 구분하여 읽음 상태를 유지합니다.
   reviews() { return typeof WEEKLY_REVIEWS !== 'undefined' && Array.isArray(WEEKLY_REVIEWS) ? WEEKLY_REVIEWS : []; },
   latestReview() { return this.reviews()[0] || null; },
-  reviewHtml() {
-    const reviews = this.reviews();
-    if (!reviews.length) return '';
-    const item = r => `<li class="update-item"><p class="update-meta"><time datetime="${r.checkedAt}">${this.day(r.checkedAt).full}</time><span class="update-type">정기점검</span></p><h4 class="update-title">${r.title}</h4><p class="update-summary">${r.summary}</p>${r.details && r.details.length ? `<ul class="update-details">${r.details.map(d => `<li>${d}</li>`).join('')}</ul>` : ''}</li>`;
-    return `<section aria-labelledby="weekly-review-title"><h3 class="update-title" id="weekly-review-title">주간 정기점검</h3><p class="update-dialog-note">매주 공식 자료를 점검하고 확인한 범위와 추가 확인 사항을 기록합니다. 점검일은 지원 정보의 공개 변경일과 다릅니다.</p><ol class="update-list">${item(reviews[0])}</ol>${reviews.length > 1 ? `<details><summary>이전 정기점검 ${reviews.length - 1}건 보기</summary><ol class="update-list">${reviews.slice(1).map(item).join('')}</ol></details>` : ''}</section>`;
+  // 날짜 최신순 통합 이력. 같은 날짜라면 실제 정보 변경을 정기점검보다 먼저 표시해요.
+  history() {
+    return [...this.list().map(u => ({kind: 'update', date: u.date, entry: u})),
+      ...this.reviews().map(r => ({kind: 'review', date: r.checkedAt, entry: r}))]
+      .sort((a,b) => b.date.localeCompare(a.date) || (a.kind === b.kind ? 0 : a.kind === 'update' ? -1 : 1));
+  },
+  reviewHtml(r) {
+    const detailList = ds => ds && ds.length ? `<ul class="update-details">${ds.map(d => `<li>${d}</li>`).join('')}</ul>` : '';
+    const followUp = r.followUpAt ? `<p class="update-follow-up">후속 확인 <time datetime="${r.followUpAt}">${this.day(r.followUpAt).full}</time></p>` : '';
+    const details = detailList(r.details) + (r.followUpAt ? followUp + detailList(r.followUpDetails) : '');
+    return `<li class="update-item" data-history-kind="review" data-history-date="${r.checkedAt}"><p class="update-meta"><time datetime="${r.checkedAt}">${this.day(r.checkedAt).full}</time><span class="update-type">정기점검</span></p><h3 class="update-title">${r.title}</h3><p class="update-summary">${r.summary}</p>${details ? `<details class="update-review-details"><summary>점검 상세${r.followUpAt ? ' · 후속 확인 ' + this.day(r.followUpAt).short : ''} 보기</summary>${details}</details>` : ''}</li>`;
   },
   seenId() {
     const id = this._seen || storeGet(STORAGE_UPDATE_SEEN);
@@ -2445,24 +2451,25 @@ const UpdateUI = {
   },
 
   dialogHtml() {
-    const items = this.list().map(u => `
-      <li class="update-item">
-        <p class="update-meta"><time datetime="${u.date}">${this.day(u.date).full}</time><span class="update-type">${u.type}</span></p>
-        <h3 class="update-title">${u.title}</h3>
-        <p class="update-summary">${u.summary}</p>
-        ${u.details && u.details.length ? `<ul class="update-details">${u.details.map(d => `<li>${d}</li>`).join('')}</ul>` : ''}
-      </li>`).join('');
+    const items = this.history().map(h => h.kind === 'review' ? this.reviewHtml(h.entry) : this.updateHtml(h.entry)).join('');
     return `<div class="update-dialog-body">
       <div class="update-dialog-head">
         <h2 class="update-dialog-title" id="update-dialog-title" tabindex="-1">지원 정보 변경 내역</h2>
         <button type="button" class="update-dialog-close" aria-label="업데이트 내역 닫기" onclick="UpdateUI.close()"><span aria-hidden="true">×</span></button>
       </div>
-      ${this.reviewHtml()}
-      <h3 class="update-title">실제 지원 정보 변경</h3>
-      <p class="update-dialog-note">지원 지역, 법령, 지원 제도와 연락처 등 실제 안내 내용이 달라진 사항을 알려 드려요.</p>
+      <p class="update-dialog-note">실제 지원 정보 변경과 주간 정기점검을 최신순으로 안내해 드려요. 정기점검은 확인 기록이며 지원 정보 변경과 구분해요.</p>
       <ol class="update-list">${items}</ol>
       <div class="update-dialog-foot">${authorCredit()}<button type="button" class="btn btn-secondary" onclick="UpdateUI.close()">닫기</button></div>
     </div>`;
+  },
+  updateHtml(u) {
+    return `
+      <li class="update-item" data-history-kind="update" data-history-date="${u.date}">
+        <p class="update-meta"><time datetime="${u.date}">${this.day(u.date).full}</time><span class="update-type">${u.type}</span></p>
+        <h3 class="update-title">${u.title}</h3>
+        <p class="update-summary">${u.summary}</p>
+        ${u.details && u.details.length ? `<ul class="update-details">${u.details.map(d => `<li>${d}</li>`).join('')}</ul>` : ''}
+      </li>`;
   },
 
   open(triggerId) {
