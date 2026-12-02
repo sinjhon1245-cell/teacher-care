@@ -85,6 +85,12 @@ assert.ok(dialog.indexOf('data-history-date="2026-12-02"') < dialog.indexOf('dat
 const dec2 = UPDATES.find(u=>u.id==='2026-12-02-regional-support-review');
 assert.ok(dec2.details[0].startsWith('인천:') && dec2.details[1].startsWith('경기:'));
 assert.ok(dec2.details.some(d=>d.includes('대전')),'실제 수정된 대전 안내 누락 방지');
+assert.equal(dec2.date,'2026-12-02','문구 변경으로 공개일을 바꾸지 않음');
+assert.ok(dec2.details[0].includes('학교장이 보호조치가 필요하다고 인정') && dec2.details[0].includes('교육활동보호담당관에 확인'));
+assert.ok(dec2.details[1].includes('보도') && dec2.details[1].includes('공제회에 확인'),'경기 미확인 개정 조건을 확정하지 않음');
+assert.ok(dec2.details.some(d=>d.startsWith('충남:') && d.includes('신청 기한과 지원 금액') && d.includes('확인')),'충남 조건 미확인 안내 유지');
+assert.ok(dialog.includes('당시 기준'),'과거 이력이 최신 조건으로 오인되지 않도록 안내');
+assert.ok(!dec2.details.some(d=>/원문 확보|원문 재확인|선반영|자료 간 차이|종전 기준과 개정 보도를 구분/.test(d)),'내부 검증 표현 대신 이용자가 취할 행동을 안내');
 savedId = UpdateUI.latest().id;
 assert.equal(UpdateUI.unread(),false);
 assert.equal(UpdateUI.strip(),'','정기점검만으로 새 업데이트 알림을 띄우지 않음');
