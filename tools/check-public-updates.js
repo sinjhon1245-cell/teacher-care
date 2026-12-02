@@ -30,6 +30,8 @@ assert.equal(UPDATES.filter(u => u.visibility === 'internal').length, 2, '기존
 assert.equal(UpdateUI.list().length, publicUpdates.length, '공개 목록이 원본의 공개 항목과 같아야 합니다');
 assert.equal(UpdateUI.latest().id, publicUpdates[0].id);
 assert.ok(publicUpdates.some(u => u.id === '2026-10-26-12-region-accuracy-audit'));
+assert.ok(publicUpdates.some(u => u.id === '2026-11-21-law-and-incheon-review'),'prior public change must stay visible');
+assert.ok(WEEKLY_REVIEWS.some(r=>r.checkedAt==='2026-11-28'),'actual weekly review must stay visible');
 assert.ok(UpdateUI.list().every(u => u.visibility !== 'internal' && u.type !== '기능 개선'));
 assert.ok(UpdateUI.list().some(u => u.type === '지역 확대'), '지역 확대 이력은 공개되어야 합니다');
 const latestDay = UpdateUI.day(UpdateUI.latest().date);
