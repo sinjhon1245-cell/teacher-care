@@ -59,12 +59,32 @@ for (const [i,r] of WEEKLY_REVIEWS.entries()) {
   assert.ok(r.checkedAt <= UpdateUI.today() && new Date(r.checkedAt+'T00:00:00Z').toISOString().slice(0,10)===r.checkedAt);
   assert.ok(!reviewIds.has(r.id) && r.id.startsWith(r.checkedAt)); reviewIds.add(r.id);
   assert.ok(r.title && r.summary && r.details.length);
+  if(r.followUpAt) {
+    assert.match(r.followUpAt, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(r.followUpAt >= r.checkedAt && r.followUpAt <= UpdateUI.today());
+    assert.ok(new Date(r.followUpAt+'T00:00:00Z').toISOString().slice(0,10)===r.followUpAt);
+    assert.ok(Array.isArray(r.followUpDetails) && r.followUpDetails.length);
+  }
   if(i>0) assert.ok(WEEKLY_REVIEWS[i-1].checkedAt > r.checkedAt,'정기점검 최신순·중복 금지');
   assert.ok(!UPDATES.some(u=>u.id===r.id));
 }
 assert.equal(UpdateUI.latestReview().id,WEEKLY_REVIEWS[0].id);
 assert.ok(UpdateUI.footerBlock().includes('최근 정기점검') && UpdateUI.footerBlock().includes(UpdateUI.day(WEEKLY_REVIEWS[0].checkedAt).full));
 assert.ok(dialog.includes('주간 정기점검') && dialog.includes('실제 지원 정보 변경') && dialog.includes(WEEKLY_REVIEWS[0].summary));
+const history = UpdateUI.history();
+assert.equal(history.length, publicUpdates.length + WEEKLY_REVIEWS.length);
+assert.equal(new Set(history.map(h=>h.entry.id)).size, history.length);
+for(let i=1;i<history.length;i++) {
+  assert.ok(history[i-1].date >= history[i].date, '통합 이력 날짜 최신순');
+  if(history[i-1].date===history[i].date) assert.ok(!(history[i-1].kind==='review' && history[i].kind==='update'),'같은 날짜 실제 변경 우선');
+}
+const rendered = [...dialog.matchAll(/data-history-kind="(update|review)" data-history-date="([0-9-]+)"/g)].map(m=>m[1]+':'+m[2]);
+assert.equal(rendered.join(','), history.map(h=>h.kind+':'+h.date).join(','),'실제 화면 순서가 통합 이력과 일치');
+assert.ok(dialog.includes('<details class="update-review-details">'),'정기점검 상세 기본 접힘');
+assert.ok(dialog.indexOf('data-history-date="2026-12-02"') < dialog.indexOf('data-history-date="2026-11-28"') && dialog.indexOf('data-history-date="2026-11-28"') < dialog.indexOf('data-history-date="2026-11-21"'));
+const dec2 = UPDATES.find(u=>u.id==='2026-12-02-regional-support-review');
+assert.ok(dec2.details[0].startsWith('인천:') && dec2.details[1].startsWith('경기:'));
+assert.ok(dec2.details.some(d=>d.includes('대전')),'실제 수정된 대전 안내 누락 방지');
 savedId = UpdateUI.latest().id;
 assert.equal(UpdateUI.unread(),false);
 assert.equal(UpdateUI.strip(),'','정기점검만으로 새 업데이트 알림을 띄우지 않음');
