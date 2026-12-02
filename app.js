@@ -2457,7 +2457,7 @@ const UpdateUI = {
         <h2 class="update-dialog-title" id="update-dialog-title" tabindex="-1">지원 정보 변경 내역</h2>
         <button type="button" class="update-dialog-close" aria-label="업데이트 내역 닫기" onclick="UpdateUI.close()"><span aria-hidden="true">×</span></button>
       </div>
-      <p class="update-dialog-note">실제 지원 정보 변경과 주간 정기점검을 최신순으로 안내해 드려요. 정기점검은 확인 기록이며 지원 정보 변경과 구분해요.</p>
+      <p class="update-dialog-note">실제 지원 정보 변경과 주간 정기점검을 날짜순(최신순)으로 안내해 드려요. 정기점검은 정보를 확인한 기록이며, 지원 내용이 바뀌었다는 뜻은 아니에요. 이전 변경 내역의 금액과 조건은 당시 기준이므로 신청할 때는 지역별 최신 안내를 확인해 주세요.</p>
       <ol class="update-list">${items}</ol>
       <div class="update-dialog-foot">${authorCredit()}<button type="button" class="btn btn-secondary" onclick="UpdateUI.close()">닫기</button></div>
     </div>`;
