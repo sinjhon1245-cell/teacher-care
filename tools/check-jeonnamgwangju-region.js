@@ -24,7 +24,9 @@ assert.ok(R.offices.every(o=>o.url==='https://gen.go.kr/sub/page.php?page_code=i
 assert.ok(R.programs.some(p=>p.t.startsWith('광주권'))&&R.programs.some(p=>p.t.startsWith('전남권')),'distinct service paths');
 assert.ok(R.programs.every(p=>!p.amount),'no unverified grant or insurance limits');
 assert.ok(!R.programs.some(p=>/1시간 이내 출동|2027.*시행 중|24시간.*상담/.test(p.sum||'')),'future response plans not present services');
-assert.ok(R.sources.every(s=>s.region==='jeonnamgwangju'&&/^https:\/\//.test(s.url)));
+assert.ok(R.sources.every((s,i)=>s.region==='jeonnamgwangju'&&([3,4,5,6].includes(i)?s.url===null && s.reviewStatus==='source-unavailable' && s.title.includes('원문 열람 불가'):/^https:\/\//.test(s.url))),'unavailable historical sources retained by index, broken public links removed');
+assert.ok(R.programs.filter(p=>p.t.startsWith('전남권')).every(p=>p.channels.length===1 && p.channels[0].url===R.sources[0].url),'current contact fallback is the existing official education office directory');
+assert.ok(!JSON.stringify(R).includes('www.jne.go.kr/thsupport'),'no known broken public address remains');
 const gw=R.programs.find(p=>p.t==='광주권 교원보호공제(2026 약관·신청서)');
 assert.ok(gw&&gw.reviewStatus==='review-needed'&&!gw.amount,'the new mutual aid must retain merger-terms caveat');
 assert.equal(gw.contact,'062-380-4158');
