@@ -35,5 +35,7 @@ assert.equal(dj.reviewBy,'2026-11-02','Daejeon implementation review due date ca
 assert.ok(/교육지원청|공문/.test(dj.apply),'request must remain routed through school and authority');
 const mutual=j.programs.filter(x=>String(x.area).includes('교원보호공제'));
 assert.equal(mutual.length,2);
-assert.ok(mutual.every(x=>x.reviewStatus==='review-needed' && !x.amount),'integration terms must remain unverified');
+assert.ok(mutual.every(x=>['review-needed','source-unavailable'].includes(x.reviewStatus) && !x.amount),'integration terms must remain unverified');
+assert.equal(mutual.find(x=>x.t.startsWith('전남권')).reviewStatus,'source-unavailable','inaccessible Jeonnam original cannot become verified');
+assert.equal(mutual.find(x=>x.t.startsWith('광주권')).reviewStatus,'review-needed','Gwangju merger terms remain unresolved');
 console.log('PASS PR26: 16/192 unchanged, 2 official Gwangju application routes, 2 unresolved due dates retained, merged mutual-aid terms still unverified');
