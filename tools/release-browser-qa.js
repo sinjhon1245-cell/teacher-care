@@ -52,6 +52,15 @@ const listen = () => new Promise(resolve => server.listen(0,'127.0.0.1',resolve)
     assert.equal(content.programs,192);
     assert.equal(content.publicLatest,content.expectedPublicLatest,'actual public latest must match the newest published update');
     assert.ok(content.hasPrevious && content.hasWeeklyReview,'Nov 21 actual changes and Nov 28 weekly review both preserved');
+    // 실제 모달 DOM에서도 최신순/접힘/후속 날짜를 확인합니다.
+    await page.evaluate(() => { UpdateUI.open(''); });
+    const hist = await page.locator('#update-dialog .update-item').evaluateAll(items=>items.map(el=>({date:el.dataset.historyDate,kind:el.dataset.historyKind})));
+    assert.ok(hist.length>2 && hist.every((x,i)=>!i||hist[i-1].date>=x.date),'dialog history chronological');
+    assert.ok(hist.findIndex(x=>x.date==='2026-12-02'&&x.kind==='update') < hist.findIndex(x=>x.date==='2026-11-28'&&x.kind==='review'));
+    assert.ok(!(await page.locator('#update-dialog .update-review-details').first().evaluate(el=>el.open)),'review details collapsed');
+    await page.locator('#update-dialog .update-review-details > summary').first().click();
+    assert.ok(await page.locator('#update-dialog .update-review-details').first().evaluate(el=>el.open));
+    await page.evaluate(() => UpdateUI.close());
     assert.ok(content.situation.includes('긴급'));
     await page.evaluate(() => {App.setRegion('incheon');App.setState({onboarding:false});App.nav('home');});
     const source=fs.readFileSync(path.join(ROOT,'tools/ui-check.js'),'utf8');
