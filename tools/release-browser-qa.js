@@ -42,7 +42,7 @@ const listen = () => new Promise(resolve => server.listen(0,'127.0.0.1',resolve)
         before13:REGION_ORDER.filter(id=>!['sejong','chungnam','jeonnamgwangju'].includes(id)).reduce((n,id)=>n+REGIONS[id].programs.length,0),
         before14:REGION_ORDER.filter(id=>!['chungnam','jeonnamgwangju'].includes(id)).reduce((n,id)=>n+REGIONS[id].programs.length,0),
         agencyOnly:REGION_ORDER.filter(id=>!REGIONS[id].offices.length),
-        publicLatest:UpdateUI.latest().id,situation:item.legalCaution};
+        publicLatest:UpdateUI.latest().id,expectedPublicLatest:UPDATES.filter(u=>u.visibility!=='internal' && u.type!=='기능 개선')[0].id,hasPrevious:UpdateUI.list().some(u=>u.id==='2026-11-21-law-and-incheon-review'),hasWeeklyReview:UpdateUI.reviews().some(r=>r.checkedAt==='2026-11-28'),situation:item.legalCaution};
     });
     assert.equal(content.regionCount,16);
     assert.equal(content.existingPrograms,161,'기존 12개 지역의 지원 프로그램 161개가 그대로여야 해요');
@@ -50,7 +50,8 @@ const listen = () => new Promise(resolve => server.listen(0,'127.0.0.1',resolve)
     assert.equal(content.before14,180,'세종까지 14개 지역 지원 프로그램 180개가 그대로여야 해요');
     assert.deepEqual(content.agencyOnly,['sejong'],'교육지원청이 없는 지역은 세종 하나예요');
     assert.equal(content.programs,192);
-    assert.equal(content.publicLatest,'2026-11-21-law-and-incheon-review');
+    assert.equal(content.publicLatest,content.expectedPublicLatest,'actual public latest must match the newest published update');
+    assert.ok(content.hasPrevious && content.hasWeeklyReview,'Nov 21 actual changes and Nov 28 weekly review both preserved');
     assert.ok(content.situation.includes('긴급'));
     await page.evaluate(() => {App.setRegion('incheon');App.setState({onboarding:false});App.nav('home');});
     const source=fs.readFileSync(path.join(ROOT,'tools/ui-check.js'),'utf8');
