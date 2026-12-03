@@ -118,7 +118,7 @@ const BENEFIT_CATEGORIES = [
 
 const BENEFITS = [
   { id: 'special-leave', category: 'rest', t: '특별휴가', icon: 'calendar', employment: 'public', badges: ['5일 범위', '해당 시 5일 범위 추가'],
-    verifiedAt: '2026-11-21', sourceUpdatedAt: '2026-11-20', reviewStatus: 'verified',
+    verifiedAt: '2026-12-03', sourceUpdatedAt: '2026-12-03', reviewStatus: 'verified',
     recognition: '교육활동 침해 피해 교원이어야 해요. 위원회 심의 전에도 학교장 판단으로 허가할 수 있고, 나중에 침해가 아니라고 판단되면 병가·연가로 정정돼요.',
     actions: [{ id: 'tell', t: '학교 관리자에게 현재 상황과 회복이 필요하다는 점 알리기' }, { id: 'ask', t: '특별휴가 부여 여부와 사용 시기를 학교장에게 확인하기' }, { id: 'timeline', t: '사건 경과를 시간순으로 정리하기' }, { id: 'proof', t: '신고서·진단서 등 나중에 갖출 증빙 확인하기' }, { id: 'next', t: '회복이 더 필요하면 병가 제도도 확인하기' }],
     keywords: ['특별휴가', '휴가', '마음돌봄휴가', '쉬고 싶어요'],
@@ -241,7 +241,7 @@ const BENEFITS = [
     supportLinks: { q: '치료비 지원이나 법률 상담도 확인해 보세요.', types: ['care-cost', 'legal'] } },
 
   { id: 'separation', category: 'protect', t: '즉시 분리', icon: 'separate', employment: 'all', badges: ['위원회 결과 전에도'],
-    verifiedAt: '2026-11-21', sourceUpdatedAt: '2026-11-20', reviewStatus: 'verified',
+    verifiedAt: '2026-12-03', sourceUpdatedAt: '2026-12-03', reviewStatus: 'verified',
     actions: [{ id: 'tell', t: '분리를 원한다는 뜻을 학교에 바로 알리기' }, { id: 'how', t: '수업·동선에서 바라는 분리 방식 정리하기' }, { id: 'period', t: '분리 기간과 장소를 학교에 확인하기' }],
     keywords: ['분리', '즉시 분리', '마주치기', '가해 학생'],
     d: '원하면 위원회 결과를 기다리지 않고 학교장이 침해 관련자와 즉시 분리해요.',
@@ -258,7 +258,7 @@ const BENEFITS = [
     supportLinks: { q: '신변 위협이 계속되나요?', types: ['safety'] } },
 
   { id: 'protection-request', category: 'protect', t: '보호조치 요청', icon: 'shield', employment: 'all',
-    verifiedAt: '2026-11-21', sourceUpdatedAt: '2026-11-20', reviewStatus: 'verified',
+    verifiedAt: '2026-12-03', sourceUpdatedAt: '2026-12-03', reviewStatus: 'verified',
     actions: [{ id: 'list', t: '필요한 보호조치(상담·치료·휴가 등) 정리하기' }, { id: 'ask', t: '학교장·담당자에게 보호조치 요청하기' }, { id: 'receipt', t: '치료·상담 영수증 보관하기' }],
     keywords: ['보호조치', '보호조치 요청', '치유', '교권 회복'],
     d: '관할청과 학교장은 침해 사실을 알게 되면 즉시 심리상담·치료 등 보호조치를 해야 해요.',
@@ -274,7 +274,7 @@ const BENEFITS = [
     supportLinks: { q: '지역의 상담·치료비 지원을 확인해 보세요.', types: ['counsel', 'care-cost'] } },
 
   { id: 'transfer', category: 'work', t: '비정기 전보', icon: 'transfer', employment: 'check', badges: ['지역별 기준'],
-    verifiedAt: '2026-10-03', reviewStatus: 'verified',
+    verifiedAt: '2026-12-03', sourceUpdatedAt: '2026-12-03', reviewStatus: 'verified',
     actions: [{ id: 'ask', t: '학교장에게 전보 희망 알리기' }, { id: 'rule', t: '지역 인사 기준과 시기 확인하기' }, { id: 'docs', t: '조치결정 통지서 등 처리 결과 보관하기' }],
     keywords: ['전보', '비정기 전보', '비정기전보', '학교 옮기기', '근무지', '인사'],
     d: '희망하면 학교장이 시·도교육청 전보 절차·요건에 따라 전보를 요청할 수 있어요.',
@@ -289,7 +289,7 @@ const BENEFITS = [
     basis: '교원지위법 시행령 제2조의3제2항제3호, 교육활동 보호 매뉴얼(2026) 71쪽' },
 
   { id: 'return-to-work', category: 'return', t: '복귀 준비(복직)', icon: 'sprout', employment: 'public', badges: ['30일 이내 신고'],
-    verifiedAt: '2026-11-21', sourceUpdatedAt: '2026-11-20', reviewStatus: 'verified',
+    verifiedAt: '2026-12-03', sourceUpdatedAt: '2026-12-03', reviewStatus: 'verified',
     actions: [{ id: 'report', t: '휴직 사유가 없어지면 30일 이내 복직 신고하기' }, { id: 'protect', t: '복귀 뒤 필요한 보호조치(분리 등)를 학교와 상의하기' }, { id: 'support', t: '복귀 뒤에도 이용할 상담·회복 지원 확인하기' }],
     keywords: ['복직', '복귀', '복귀 준비', '출근', '휴직 끝'],
     scope: '국·공립 교원(교육공무원) 기준이에요. 사립 교원은 학교법인 정관을 따르고, 기간제 교원에게는 휴직·복직 규정이 적용되지 않아요.',
@@ -758,7 +758,7 @@ const SITUS = [
     "dont": "형사상 특정 죄가 성립하지 않는다는 이유만으로 지원 요청을 포기하기",
     "programs": "행정 지원, 법률 상담, 심리상담",
     "orgs": "학교장·{OFFICER}, {HOT1}",
-    "legalCaution": "형사상 모욕 등 개별 범죄의 성립 여부와 교육활동 침해 여부는 같은 판단이 아니며, 구체적인 사실관계를 따로 확인해야 해요. 1:1 통화·문자처럼 공연성이 없으면 명예훼손·모욕죄는 성립하지 않을 수 있지만, 학교장 판단에 따라 교육활동 침해로 다뤄질 수 있고, 공포심·불안감을 주는 연락을 반복하면 불법정보 유통(정보통신망법 제44조의7)으로 검토할 수 있어요.",
+    "legalCaution": "형사상 모욕 등 개별 범죄의 성립 여부와 교육활동 침해 여부는 같은 판단이 아니며, 구체적인 사실관계를 따로 확인해야 해요. 1:1 통화·문자처럼 공연성이 없으면 명예훼손·모욕죄는 성립하지 않을 수 있지만, 학교장 판단에 따라 교육활동 침해로 다뤄질 수 있고, 공포심·불안감을 주는 연락을 반복하면 불법정보 유통(정보통신망법 제44조의7)으로 검토할 수 있어요. 대면뿐 아니라 전화·온라인 상담 같은 비대면 교육활동 중에 일어난 행위도 교육활동 침해 판단 대상이라는 점이 법에 명시됐어요(교원지위법 제19조, 2026. 12. 3. 시행). 다만 비대면이라는 이유만으로 침해가 되는 것은 아니에요.",
     "regionVariants": {}
   },
   {
@@ -1048,7 +1048,7 @@ const SITUS = [
       "외부인"
     ],
     "officialTypes": [
-      "목적이 정당하지 않은 반복민원"
+      "목적이 정당하지 않은 반복민원·교육활동에 현저한 지장을 주는 방식의 민원"
     ],
     "typeTags": [
       "반복·과도한 민원"
@@ -1081,7 +1081,7 @@ const SITUS = [
     "dont": "매번 개인 연락처로 새롭게 설명하거나 비공식 약속을 하기",
     "programs": "학교민원대응팀 이관, {SOS}, 갈등 중재",
     "orgs": "학교민원대응팀, {HOT}",
-    "legalCaution": "민원을 반복했다는 사실만으로 교육활동 침해가 되는 것은 아니며, 민원의 목적·내용·반복성·업무 방해 정도 등을 종합해 확인해야 해요.",
+    "legalCaution": "민원을 반복했다는 사실만으로 교육활동 침해가 되는 것은 아니며, 민원의 목적·내용·반복성·업무 방해 정도 등을 종합해 확인해야 해요. 목적이 정당하지 않은 민원은 반복된 경우뿐 아니라 교육활동에 현저한 지장을 주는 방식으로 제기된 경우도 교육활동 침해에 해당할 수 있어요(교원지위법 제19조제2호가목, 2026. 12. 3. 시행).",
     "regionVariants": {}
   },
   {
@@ -1093,7 +1093,7 @@ const SITUS = [
       "외부인"
     ],
     "officialTypes": [
-      "목적이 정당하지 않은 반복민원",
+      "목적이 정당하지 않은 반복민원·교육활동에 현저한 지장을 주는 방식의 민원",
       "법적 의무가 아닌 일의 지속적 강요"
     ],
     "typeTags": [
@@ -1126,7 +1126,7 @@ const SITUS = [
     "dont": "교사가 개인적으로 무제한 응대를 약속하거나 혼자 장시간 대면하기",
     "programs": "학교민원대응팀, {SOS}, 갈등 중재",
     "orgs": "학교민원대응팀, {HOT}",
-    "legalCaution": "전화나 면담 요구 자체만으로 교육활동 침해가 되는 것은 아니며, 반복성·목적·정도와 업무 방해 여부를 함께 봐야 해요.",
+    "legalCaution": "전화나 면담 요구 자체만으로 교육활동 침해가 되는 것은 아니며, 반복성·목적·정도와 업무 방해 여부를 함께 봐야 해요. 목적이 정당하지 않은 민원은 반복된 경우뿐 아니라 교육활동에 현저한 지장을 주는 방식으로 제기된 경우도 교육활동 침해에 해당할 수 있어요(교원지위법 제19조제2호가목, 2026. 12. 3. 시행).",
     "regionVariants": {}
   },
   {
@@ -1138,7 +1138,7 @@ const SITUS = [
       "학생"
     ],
     "officialTypes": [
-      "목적이 정당하지 않은 반복민원",
+      "목적이 정당하지 않은 반복민원·교육활동에 현저한 지장을 주는 방식의 민원",
       "법적 의무가 아닌 일의 지속적 강요"
     ],
     "typeTags": [
@@ -1173,7 +1173,7 @@ const SITUS = [
     "dont": "개인 휴대전화로 계속 응대하거나 사적인 시간에 즉답 의무가 있다고 생각하기",
     "programs": "학교민원대응팀, 갈등 중재, 행정 지원",
     "orgs": "학교민원대응팀, {HOT}",
-    "legalCaution": "근무시간 밖의 연락이라는 이유만으로 교육활동과 무관하다고 단정할 수 없고, 반대로 연락 자체만으로 침해라고 볼 수도 없어요. 교육·상담과의 관련성과 반복성 등을 함께 확인해야 해요.",
+    "legalCaution": "근무시간 밖의 연락이라는 이유만으로 교육활동과 무관하다고 단정할 수 없고, 반대로 연락 자체만으로 침해라고 볼 수도 없어요. 교육·상담과의 관련성과 반복성 등을 함께 확인해야 해요. 목적이 정당하지 않은 민원은 반복된 경우뿐 아니라 교육활동에 현저한 지장을 주는 방식으로 제기된 경우도 교육활동 침해에 해당할 수 있어요(교원지위법 제19조제2호가목, 2026. 12. 3. 시행).",
     "regionVariants": {}
   },
   {
@@ -1185,7 +1185,7 @@ const SITUS = [
       "외부인"
     ],
     "officialTypes": [
-      "목적이 정당하지 않은 반복민원"
+      "목적이 정당하지 않은 반복민원·교육활동에 현저한 지장을 주는 방식의 민원"
     ],
     "typeTags": [
       "반복·과도한 민원"
@@ -1217,7 +1217,7 @@ const SITUS = [
     "dont": "정당한 정보공개 청구를 임의로 거부하거나 처리를 미루기",
     "programs": "학교민원대응팀, 행정 지원, 필요 시 법률 상담",
     "orgs": "학교민원대응팀, {SOS}, {HOT1}",
-    "legalCaution": "정보공개 청구·국민신문고 이용 자체는 정당한 권리 행사일 수 있어요. 목적·반복성·내용·업무 방해 정도 등을 종합해 판단해야 해요.",
+    "legalCaution": "정보공개 청구·국민신문고 이용 자체는 정당한 권리 행사일 수 있어요. 목적·반복성·내용·업무 방해 정도 등을 종합해 판단해야 해요. 목적이 정당하지 않은 민원은 반복된 경우뿐 아니라 교육활동에 현저한 지장을 주는 방식으로 제기된 경우도 교육활동 침해에 해당할 수 있어요(교원지위법 제19조제2호가목, 2026. 12. 3. 시행).",
     "regionVariants": {}
   },
   {
@@ -2361,8 +2361,8 @@ const SITE_AUTHOR = { name: '진진쌤', blogUrl: 'https://blog.naver.com/jinjin
 
 const COMMON_PUBLIC_SOURCES = [
   { id: 'manual', title: '교육부 「교육활동 보호 매뉴얼」(2026년도 일부 개정)', url: 'https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=327&boardSeq=105492&lev=0&searchType=null&statusYN=W&page=1&s=moe&m=0305&opType=N', verifiedAt: '2026-10-06', region: 'common', uses: ['guide', 'procedure', 'care', 'support'] },
-  { id: 'jiwi-law', title: '교원의 지위 향상 및 교육활동 보호를 위한 특별법(법률 제21655호, 2026. 11. 20. 시행)', url: 'https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=286085&efYd=20261120', verifiedAt: '2026-11-21', sourceUpdatedAt: '2026-11-20', region: 'common', uses: ['guide', 'procedure', 'care', 'support'] },
-  { id: 'jiwi-decree', title: '교원의 지위 향상 및 교육활동 보호를 위한 특별법 시행령 — 제2조의3(시행계획 — 치료·전보 등 보호조치)·제17조(분리조치)·제19조(보호조치 비용)', url: 'https://www.law.go.kr/법령/교원의지위향상및교육활동보호를위한특별법시행령', verifiedAt: '2026-10-03', region: 'common', uses: ['guide', 'procedure', 'care', 'support'] },
+  { id: 'jiwi-law', title: '교원의 지위 향상 및 교육활동 보호를 위한 특별법(법률 제21717호, 2026. 12. 3. 시행)', url: 'https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=286357&efYd=20261203', verifiedAt: '2026-12-03', sourceUpdatedAt: '2026-12-03', region: 'common', uses: ['guide', 'procedure', 'care', 'support'] },
+  { id: 'jiwi-decree', title: '교원의 지위 향상 및 교육활동 보호를 위한 특별법 시행령(대통령령 제36870호, 2026. 12. 3. 시행) — 제2조의3(시행계획 — 치료·전보 등 보호조치)·제17조(분리조치)·제19조(보호조치 비용)', url: 'https://www.law.go.kr/법령/교원의지위향상및교육활동보호를위한특별법시행령', verifiedAt: '2026-12-03', sourceUpdatedAt: '2026-12-03', region: 'common', uses: ['guide', 'procedure', 'care', 'support'] },
   { id: 'leave-rule', title: '「교원휴가에 관한 예규」(교육부예규 제104호, 2026. 2. 27. 시행) 제6조 병가·제8조 특별휴가', url: 'https://www.law.go.kr/행정규칙/교원휴가에관한예규', verifiedAt: '2026-10-03', sourceUpdatedAt: '2026-02-27', region: 'common', uses: ['guide', 'procedure', 'care', 'support'] },
   { id: 'bokmu', title: '국가공무원 복무규정 제18조(병가, 2026. 10. 2. 시행)', url: 'https://www.law.go.kr/법령/국가공무원복무규정', verifiedAt: '2026-10-03', sourceUpdatedAt: '2026-10-02', region: 'common', uses: ['guide', 'procedure', 'care', 'support'] },
   { id: 'bokmu-rule', title: '「국가공무원 복무·징계 관련 예규」(인사혁신처 예규 제225호, 2026. 10. 1. 시행) — 공무상 병가', url: 'https://www.law.go.kr/행정규칙/국가공무원복무·징계관련예규', verifiedAt: '2026-10-03', sourceUpdatedAt: '2026-10-01', region: 'common', uses: ['guide', 'procedure', 'care', 'support'] },
