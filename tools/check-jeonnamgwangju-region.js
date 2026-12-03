@@ -35,7 +35,10 @@ assert.ok(gw.source.includes(10) && R.sources[10].url.includes('forteacher.jge.g
 for (const p of R.programs.filter(p=>p.t.startsWith('전남권'))) {
   assert.equal(p.reviewStatus,'source-unavailable');
   assert.equal(p.status,'신청 전 확인');
-  assert.ok(p.apply.includes('관할 교육지원청') && p.caution.includes('2026. 11. 28.'));
+  assert.ok(p.apply.includes('관할 교육지원청'));
+  // 2026. 11. 28. 접속 불가 사실은 늘 보이는 변경 안내(change) 한 곳에 — 접힌 주의 문구에 되풀이하지 않아요
+  assert.ok(p.change && p.change.checkedAt==='2026-11-28' && p.change.text.includes('2026. 11. 28.'),'access failure date must stay visible in the change notice');
+  assert.ok(!String(p.caution||'').includes('2026. 11. 28.') && !String(p.sum).includes('2026. 11. 28.'),'access failure stated once');
   assert.ok(p.verifiedAt < '2026-11-28','접속 실패로 확인일을 갱신하지 않음');
 }
 assert.equal(R.programs.filter(p=>p.t.startsWith('전남권')).length,3);

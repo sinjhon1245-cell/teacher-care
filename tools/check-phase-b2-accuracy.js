@@ -48,7 +48,7 @@ expect('stalking-approach', situ('stalking-approach'), s => /스토킹처벌법/
 expect('synthetic-media-posting', situ('synthetic-media-posting'), s => /제14조의2/.test(s.legalCaution) && /중앙디지털성범죄피해자지원센터/.test(s.legalCaution), '성적 합성물·국가 삭제 지원');
 expect('online-defamation-doxxing', situ('online-defamation-doxxing'), s => /6개월/.test(s.legalCaution) && /제44조의2/.test(s.legalCaution), '고소기간·삭제 요청 주체');
 expect('[gyeongbuk] 치료비', prog('gyeongbuk', /상해 치료비·심리상담비/), p => /1년 이내 청구/.test(p.timing || '') && /중복 청구할 수 없어요/.test(p.caution), '청구 기한·중복 제외');
-expect('[jeonnamgwangju] 전남권 상담', prog('jeonnamgwangju', /전남권 교육활동보호센터 개인상담/), p => /6개월 이내 신청/.test(p.timing || '') && !p.amount, '신청 기한(통합 전 금액은 미표시)');
+expect('[jeonnamgwangju] 전남권 상담', prog('jeonnamgwangju', /전남권 교육활동보호센터 개인상담/), p => (p.criteria || []).some(r => r.basis === 'prior' && r.label === '신청 기한' && /6개월 이내 신청/.test(r.value) && /2026\. 10\. 15\./.test(r.ref || '')) && !p.timing && !p.amount, '신청 기한은 ‘기존 지원 기준’으로 늘 보이게(근거 갱신일 포함, 통합 전 금액은 미표시)');
 expect('[busan] 치료비', prog('busan', /치료비·심리상담비·치유비/), p => /소멸시효는 3년/.test(p.timing), '1년 청구와 3년 시효의 관계');
 expect('[busan] 공제', prog('busan', /^교원보호공제\(/), p => /1년 안에 청구/.test(p.timing), '치료비 1년 청구');
 expect('[seoul] 법률지원', prog('seoul', /전담변호사·법률지원단/), p => /기소유예·선고유예·보호처분 포함/.test(p.caution), '환수 범위');

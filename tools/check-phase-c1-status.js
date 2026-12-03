@@ -73,6 +73,13 @@ assert.equal(badge({ ...B, validUntil: '2026-11-01' }), '기간 확인 필요', 
 // I. 운영 상태 배지와 검증 상태가 겹칠 때: 운영 상태 하나만
 assert.equal(badge({ ...B, status: '신청 전 확인' }), '신청 전 확인', 'I: 운영 상태가 우선');
 assert.equal(badge({ ...G, status: '시범 운영', validUntil: '2026-01-01' }), '시범 운영', 'I: 운영 상태 > 기간 > 차이');
+// J. 변경 안내(change)가 있는 카드: ‘변경 확인’(바뀐 내용만 확인한 날)과 ‘전체 자료 확인’(verifiedAt)을 나눠요. 전체 확인일은 바꾸지 않아요
+const J = { ...B, change: { label: '개정 고시', effectiveAt: '2026-10-25', checkedAt: '2026-11-07', text: '세부 조건은 담당 부서에 확인하세요.' } };
+assert.match(line(J), /^2026\. 11\. 7\. 변경 확인 · 2026\. 10\. 20\. 전체 자료 확인 · 근거 자료$/, 'J: 변경 확인 · 전체 자료 확인');
+assert.ok(!/시행/.test(line(J)), 'J: 정책 시행일은 날짜 줄이 아니라 변경 안내 제목에(같은 날짜를 두 곳에 쓰지 않게)');
+assert.match(line({ ...J, reviewStatus: 'source-unavailable' }), /전체 자료 확인 · 원문 게시물을 지금 열 수 없어요/, 'J: 원문 열람 불가 안내는 그대로');
+assert.match(line({ ...J, checks: { terms: '2026-10-20' } }), /^2026\. 11\. 7\. 변경 확인 · 2026\. 10\. 20\. 신청 조건 확인 · /, 'J: 확인 범위(checks)는 그대로 쓰고 앞에 변경 확인만 더해요');
+assert.equal(line({ ...base, change: undefined }), line(base), 'J: change가 없는 카드는 날짜 줄이 그대로');
 
 // ── 2) 재발 방지 ──────────────────────────────────────────────
 const shown = [APP, fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'),
@@ -116,7 +123,8 @@ for (const { id, p, R: RR } of all) {
   if (p.reviewStatus === 'review-needed' || p.reviewStatus === 'source-unavailable') {
     reviewed++;
     assert.ok(b, `${tag}: ${p.reviewStatus}인데 배지가 없어요`);
-    assert.match(`${p.timing || ''} ${p.caution || ''}`, /확인/, `${tag}: 무엇을 확인할지 안내가 없어요`);
+    // 변경 안내(change)가 있는 카드는 늘 보이는 그 상자에, 없으면 기간·주의 문구에 무엇을 확인할지 적어요
+    assert.match(p.change ? p.change.text : `${p.timing || ''} ${p.caution || ''}`, /확인/, `${tag}: 무엇을 확인할지 안내가 없어요`);
   }
   if (p.checks && p.checks.conflict) {
     conflicts++;
@@ -142,4 +150,4 @@ expect('[chungnam] 상담·회복', prog('chungnam', /교육활동 침해 상담
 expect('[gyeongnam] 보호조치 비용', prog('gyeongnam', /피해 교원 보호조치 비용 지원/), p => p.checks && /10일/.test(p.checks.conflict || '') && p.reviewStatus === 'review-needed', '신청 기한 자료 간 차이');
 
 for (const w of warnings) console.log('주의: ' + w);
-console.log(`PASS Phase C1: scenarios A–I · ${D.REGION_ORDER.length} regions / ${all.length} programs · 검증 상태 표시 ${reviewed} · 확인 범위 ${scoped} · 자료 간 차이 ${conflicts} · targeted ${warnings.length ? warnings.length + ' to re-check' : 'all present'}`);
+console.log(`PASS Phase C1: scenarios A–J · ${D.REGION_ORDER.length} regions / ${all.length} programs · 검증 상태 표시 ${reviewed} · 확인 범위 ${scoped} · 자료 간 차이 ${conflicts} · targeted ${warnings.length ? warnings.length + ' to re-check' : 'all present'}`);

@@ -274,6 +274,98 @@ const listen = () => new Promise(resolve => server.listen(0,'127.0.0.1',resolve)
       await page.evaluate(() => {UpdateUI.close();UpdateUI.list=window.__qaKeep.list;UpdateUI.reviews=window.__qaKeep.reviews;delete window.__qaKeep;});
       historyChecks++;
     }
+    // ── 지원 카드 변경 안내·확인 수준별 지원 기준·확인 전 번호(docs/design-system.md ‘지원 카드 변경 안내·지원 기준’) ──
+    // 16개 지역 × 375·1280 × 글자 100·200%: 새 필드가 있는 카드는 규칙대로, 없는 카드는 지금 모양 그대로(새 상자·글자 없음)
+    let supportChecks=0,supportCards=0;
+    for (const width of [375,1280]) for (const size of ['','32px']) {
+      await page.setViewportSize({width,height:width<769?812:900});
+      const r=await page.evaluate(size => {
+        const fails=[];let cards=0,changed=0;
+        const fmt=d=>{const [y,m,dd]=d.split('-').map(Number);return y+'. '+m+'. '+dd+'.';};
+        const vw=document.documentElement.clientWidth;
+        document.documentElement.style.fontSize=size;
+        for (const id of REGION_ORDER) {
+          App.setRegion(id);App.nav('support',{supportType:'all',related:null});
+          const items=[...document.querySelectorAll('#support-results > .support-item')];
+          const progs=REGIONS[id].programs;
+          if (items.length!==progs.length) {fails.push(id+' cards '+items.length+'/'+progs.length);continue;}
+          items.forEach((li,i) => {
+            const p=progs[i];const tag=id+'/'+p.t;cards++;
+            const kids=[...li.children];
+            const note=li.querySelector('.support-change'),box=li.querySelector('.support-criteria'),unv=li.querySelector('.btn-unverified'),cst=li.querySelector('.contact-status');
+            const line=(li.querySelector(':scope > p.muted.small:last-child')||{}).textContent||'';
+            if (!p.change&&!p.criteria&&!p.contactStatus) {
+              if (note||box||unv||cst) fails.push(tag+' 기존 카드에 새 표시가 생겼어요');
+              if (/변경 확인|전체 자료 확인/.test(line)) fails.push(tag+' 기존 카드 날짜 줄이 바뀌었어요');
+              if (p.amount&&!li.querySelector(':scope > p.support-amount')) fails.push(tag+' 기존 지원 범위 문장이 없어요');
+              return;
+            }
+            changed++;
+            if (p.change) {
+              const at=kids.indexOf(note),head=kids.findIndex(k=>k.classList.contains('support-head'));
+              const between=kids.slice(head+1,at).every(k=>k.classList.contains('support-period'));
+              if (!note||at<0||!between) fails.push(tag+' 변경 안내는 제목·배지 바로 아래 한 곳(접힌 상자 밖)');
+              else {
+                const r=note.getBoundingClientRect();
+                if (!r.height||note.closest('details')) fails.push(tag+' 변경 안내가 보이지 않아요');
+                if (r.right>vw+1||r.left<-1) fails.push(tag+' 변경 안내가 화면 밖');
+                const title=note.querySelector('.callout-title').textContent;
+                if (title!==p.change.label+(p.change.effectiveAt?' · '+fmt(p.change.effectiveAt)+' 시행':'')) fails.push(tag+' 변경 안내 제목 '+title);
+                if (li.querySelectorAll('.support-change').length!==1) fails.push(tag+' 변경 안내는 한 곳');
+              }
+              if (!line.startsWith(fmt(p.change.checkedAt)+' 변경 확인 · ')||!line.includes(' 전체 자료 확인')) fails.push(tag+' 날짜 줄 '+line);
+            }
+            if (p.criteria) {
+              if (!box||li.querySelector(':scope > p.support-amount')) fails.push(tag+' 지원 기준은 지원 범위 문장 대신 한 곳');
+              else {
+                const labels=[...box.querySelectorAll('.support-amount-label')].map(x=>x.textContent);
+                const want=[...new Set(p.criteria.map(x=>({current:'현재 지원 기준',prior:'기존 지원 기준',revision:'개정 안내(세부 조건 확인 필요)'})[x.basis]))];
+                if (JSON.stringify(labels)!==JSON.stringify(want)) fails.push(tag+' 기준 이름 '+JSON.stringify(labels));
+                box.querySelectorAll('.criteria-group').forEach(g => {
+                  const cur=g.classList.contains('is-current');
+                  g.querySelectorAll('dd').forEach(dd => {const w=+getComputedStyle(dd).fontWeight;if (cur?w<600:w>400) fails.push(tag+' 굵기 '+g.className+' '+w);});
+                });
+                if (box.querySelectorAll('dt').length!==p.criteria.length||box.querySelectorAll('dd').length!==p.criteria.length) fails.push(tag+' 행 수');
+                const r=box.getBoundingClientRect();if (r.right>vw+1) fails.push(tag+' 지원 기준이 화면 밖');
+              }
+              const det=li.querySelector('.support-more');const dts=det?[...det.querySelectorAll('dt')].map(x=>x.textContent):[];
+              if (p.criteria.some(x=>x.label==='지원 대상')&&dts.includes('누가 이용할 수 있나요?')) fails.push(tag+' 대상이 두 곳');
+              if (p.criteria.some(x=>x.label==='신청 기한'||x.label==='지원 기간')&&dts.includes('언제 신청하나요?')) fails.push(tag+' 기한이 두 곳');
+            }
+            if (p.contactStatus) {
+              const btns=[...li.querySelectorAll('.channel-row > a')];
+              if (!btns.length||btns[0].href.startsWith('tel:')||!btns[0].classList.contains('btn-primary')) fails.push(tag+' 권하는 경로가 첫 주 버튼');
+              if (!unv||!unv.href.startsWith('tel:')||btns.indexOf(unv)!==btns.length-1||unv.classList.contains('btn-primary')) fails.push(tag+' 확인 전 번호는 맨 뒤 보조 버튼');
+              else {
+                if (!unv.textContent.includes('기존 번호(확인 필요)')) fails.push(tag+' 확인 전 번호 글자');
+                if (getComputedStyle(unv).borderTopStyle!=='dashed') fails.push(tag+' 점선 테두리');
+                const r=unv.getBoundingClientRect();if (r.height<44||r.right>vw+1) fails.push(tag+' 번호 버튼 크기·위치 '+Math.round(r.height));
+              }
+              if (!cst||!cst.textContent.includes('현재 운영 여부 확인 전')) fails.push(tag+' 연락처 칸 확인 전 표시');
+            }
+          });
+        }
+        document.documentElement.style.fontSize='';App.setRegion('incheon');App.nav('home');
+        return {fails,cards,changed};
+      },size);
+      const tag=' at '+width+'px'+(size?' 200%':'');
+      assert.equal(r.cards,192,'all support cards checked'+tag);
+      assert.ok(r.changed>=9,'restructured cards present'+tag);
+      assert.equal(r.fails.length,0,'support card structure'+tag+': '+JSON.stringify(r.fails.slice(0,8)));
+      supportChecks++;supportCards=r.changed;
+    }
+    // 키보드: 전남권 법률상담 카드에서 주 버튼(교육지원청 목록) 다음 Tab이 확인 전 번호 버튼이고, 초점 표시가 보여요
+    {
+      await page.setViewportSize({width:375,height:812});
+      await page.evaluate(() => {App.setRegion('jeonnamgwangju');App.nav('support',{supportType:'all',related:null});});
+      const li=page.locator('#support-results > .support-item').filter({hasText:'전남권 권역별 교육활동보호 전담변호사'});
+      await li.locator('.channel-row > a.btn-primary').focus();
+      await page.keyboard.press('Tab');
+      const f=await page.evaluate(() => {const a=document.activeElement;const cs=getComputedStyle(a);return {unv:a.classList.contains('btn-unverified'),tel:a.href.startsWith('tel:'),outline:cs.outlineStyle,ow:parseFloat(cs.outlineWidth)};});
+      assert.ok(f.unv&&f.tel,'Tab moves from the recommended route to the unverified phone button: '+JSON.stringify(f));
+      assert.ok(f.outline!=='none'&&f.ow>=2,'unverified phone button shows a focus ring: '+JSON.stringify(f));
+      await page.evaluate(() => {App.setRegion('incheon');App.nav('home');});
+    }
     // ── 누른 자리와 키보드 초점(다시 그리기 후) ──
     // 펼침·선택은 화면 전체를 다시 그려요. 누른 버튼이 같은 화면 높이에 남고, 키보드 초점이 문서 처음으로 가지 않아야 해요.
     // 다시 그리는 횟수도 세요: 버튼·체크는 한 번, 시·군·구 선택은 결과 칸만 바꿔 0번이에요(전체를 더 그리지 않아요)
@@ -446,7 +538,7 @@ const listen = () => new Promise(resolve => server.listen(0,'127.0.0.1',resolve)
     assert.ok(contacts.includes('tel:112') && contacts.includes('tel:0321395'),
       'situation support panel must link 112 and verified Incheon hotline separately');
     assert.equal(errors.length,0,'Uncaught browser errors: '+JSON.stringify(errors));
-    console.log('PASS 1040/1040 responsive UI combinations (13 widths, element-level overflow), 200% text 12 pages + '+text200+'/880 element-level (11 widths × 16 regions × 5 menus), update dialog '+dialogChecks+'/16, update history '+historyChecks+'/8 (10·30·50·100 records × 2 widths), 100% header one line '+header100+'/1040 + 200% header ≤20% and resize re-fit, focus and scroll interactions '+interactionChecks+'/2 widths, region chooser '+chooserChecks+'/14 (7 widths × 100·200%), 3 screenshots, zero browser JS errors');
+    console.log('PASS 1040/1040 responsive UI combinations (13 widths, element-level overflow), 200% text 12 pages + '+text200+'/880 element-level (11 widths × 16 regions × 5 menus), update dialog '+dialogChecks+'/16, update history '+historyChecks+'/8 (10·30·50·100 records × 2 widths), support card structure '+supportChecks+'/4 (16 regions × 2 widths × 100·200%, '+supportCards+' restructured cards + unverified-phone keyboard order), 100% header one line '+header100+'/1040 + 200% header ≤20% and resize re-fit, focus and scroll interactions '+interactionChecks+'/2 widths, region chooser '+chooserChecks+'/14 (7 widths × 100·200%), 3 screenshots, zero browser JS errors');
   } finally {
     await page.close();await browser.close();await new Promise(resolve=>server.close(resolve));
   }
