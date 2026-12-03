@@ -1651,13 +1651,13 @@ const App = {
           <h3 class="sub-title">${titleHtml(p.t)}</h3>
           ${statusBadgeHtml(p)}
         </div>
-        ${periodPassed(p) ? callout('caution', '기간 확인', `공식 안내의 기간(${fmtDate(p.validUntil)}까지)이 지났어요. 지금도 운영하는지, 지원 내용·신청 방법이 바뀌었는지 공식 안내나 담당 기관에 먼저 확인하세요.`, 'support-period') : ''}
+        ${periodPassed(p) ? callout('caution', '기간 확인', `공식 안내의 기간(${fmtDate(p.validUntil)}까지)이 지났어요. 지금도 운영하는지, 지원 내용·신청 방법이 바뀌었는지 공식 안내나 담당 기관에 먼저 확인하세요.`, 'support-period') : ''}${p.change ? changeNotice(p.change) : ''}
         <p>${p.sum}</p>
-        ${p.amount ? `<p class="support-amount"><span class="support-amount-label">지원 범위 · ${R.short} 기준</span> ${p.amount}</p>` : ''}
+        ${p.criteria ? criteriaBox(p.criteria) : p.amount ? `<p class="support-amount"><span class="support-amount-label">지원 범위 · ${R.short} 기준</span> ${p.amount}</p>` : ''}
         ${p.apply || p.contact || p.contacts ? this.facts([
           ['어디에 신청하나요?', p.apply || ''],
           // 용도가 다른 번호(contacts)는 용도별로 나눠 보여 줘요
-          ...(p.contacts ? p.contacts.map(c => [c.label, contactUnits(linkifyPhone(c.value))]) : [['연락처', p.contact ? contactUnits(linkifyPhone(p.contact)) : '']])
+          ...(p.contacts ? p.contacts.map(c => [c.label, contactUnits(linkifyPhone(c.value))]) : [['연락처', p.contact ? contactUnits(linkifyPhone(p.contact)) + (p.contactStatus === 'unverified' ? ' <span class="contact-status">현재 운영 여부 확인 전</span>' : '') : '']])
         ]) : `<p class="muted small">신청 방법·연락처는 아래 공식 안내나 소속 학교에 확인하세요.</p>`}
         ${this.supportDetail(p)}
         ${actionButtons(programChannels(p))}
@@ -1744,8 +1744,10 @@ const App = {
 
   // 지원 카드의 ‘자세히’: 누가·언제·준비물·주의·담당(공식 자료로 확인한 값만, 없는 항목은 숨겨요)
   supportDetail(p) {
+    // 지원 기준(criteria)에 ‘지원 대상’·‘신청 기한’ 행이 있으면 같은 내용을 여기서 다시 보여 주지 않아요
+    const moved = new Set((p.criteria || []).map(r => CRITERIA_REPLACES[r.label]).filter(Boolean));
     const rows = [
-      ['누가 이용할 수 있나요?', p.eligibility || p.target], ['언제 신청하나요?', p.timing],
+      ['누가 이용할 수 있나요?', moved.has('eligibility') ? '' : p.eligibility || p.target], ['언제 신청하나요?', moved.has('timing') ? '' : p.timing],
       ['준비하면 좋은 것', p.documents], ['주의할 점', p.caution], ['담당', p.org]
     ].filter(([, v]) => v);
     if (!rows.length) return '';
@@ -1991,7 +1993,8 @@ function programChannels(p) {
   const list = (p.channels || []).slice();
   const callable = p.contacts && p.contacts.find(c => c.call);
   const phone = firstPhone(callable ? callable.value : p.contact);
-  if (phone) list.push({ type: 'phone', tel: phone, label: callable ? callable.call : undefined });
+  // contactStatus: 'unverified' — 현재 운영 여부를 확인하지 못한 기존 번호는 권하는 경로 뒤 보조 버튼으로 내려요
+  if (phone) list.push(p.contactStatus === 'unverified' ? { type: 'phone', tel: phone, unverified: true } : { type: 'phone', tel: phone, label: callable ? callable.call : undefined });
   return list;
 }
 
@@ -2006,11 +2009,13 @@ function officeChannels(o) {
 }
 
 function actionButtons(channels) {
-  const sorted = channels.slice().sort((a, b) => CHANNEL_ORDER.indexOf(a.type) - CHANNEL_ORDER.indexOf(b.type)).slice(0, 3);
+  // 확인 전 번호(unverified)는 늘 맨 뒤, 주 버튼이 되지 않아요
+  const rank = c => c.unverified ? CHANNEL_ORDER.length : CHANNEL_ORDER.indexOf(c.type);
+  const sorted = channels.slice().sort((a, b) => rank(a) - rank(b)).slice(0, 3);
   if (!sorted.length) return '';
   return `<div class="channel-row">${sorted.map((c, i) => {
-    const label = c.label || CHANNEL_LABEL[c.type];
-    const cls = i === 0 ? 'btn btn-primary' : 'btn btn-secondary';
+    const label = c.unverified ? '기존 번호(확인 필요)' : c.label || CHANNEL_LABEL[c.type];
+    const cls = c.unverified ? 'btn btn-secondary btn-unverified' : i === 0 ? 'btn btn-primary' : 'btn btn-secondary';
     return c.type === 'phone'
       ? `<a class="${cls} btn-call" href="${telHref(c.tel)}"><span aria-hidden="true">☎</span> <span class="btn-label">${label}</span> <span class="btn-sub">${c.tel}</span></a>`
       : `<a class="${cls}" href="${c.url}" target="_blank" rel="noopener">${label} <span aria-hidden="true">↗</span></a>`;
@@ -2257,12 +2262,34 @@ function sourceLine(R, item) {
   const srcs = ids.map(i => R.sources[i]).filter(Boolean);
   // 확인 범위가 기록된 항목(checks)은 그 범위와 날짜, 아니면 자료와 대조한 날(verifiedAt, 없으면 근거 자료의 확인일)
   const scope = checkedScope(item);
-  const when = scope ? `${fmtDate(scope.date)} ${scope.label}` : `${fmtDate(item.verifiedAt || latestDate(srcs.length ? srcs : [R]) || R.verifiedAt)} 자료 확인`;
+  // 변경 안내(change)가 있는 카드는 ‘변경 확인’(바뀐 내용만 확인한 날)과 ‘전체 자료 확인’(verifiedAt)을 나눠 적어요
+  const when = scope ? `${fmtDate(scope.date)} ${scope.label}` : `${fmtDate(item.verifiedAt || latestDate(srcs.length ? srcs : [R]) || R.verifiedAt)} ${item.change ? '전체 자료 확인' : '자료 확인'}`;
+  const changed = item.change ? `${fmtDate(item.change.checkedAt)} 변경 확인 · ` : '';
   const links = srcs.filter(s => s.url).map((s, i, arr) =>
     `<a href="${s.url}" target="_blank" rel="noopener" title="${escapeAttr(s.title)}">근거 자료${arr.length > 1 ? ' ' + (i + 1) : ''}</a>`);
   // 원문 게시물이 사라진 항목은 날짜 옆에 짧게 알려요(reviewStatus: source-unavailable)
   const gone = item.reviewStatus === 'source-unavailable' ? ' · 원문 게시물을 지금 열 수 없어요' : '';
-  return `${when}${gone}${links.length ? ' · ' + links.join(' · ') : ''}`;
+  return `${changed}${when}${gone}${links.length ? ' · ' + links.join(' · ') : ''}`;
+}
+
+// ── 지원 카드의 변경 안내·확인 수준별 지원 기준(선택 필드, docs/design-system.md ‘지원 카드 변경 안내·지원 기준’) ──
+// 필드가 없는 카드는 지금 모양 그대로예요.
+//  · change: { label, effectiveAt?, checkedAt, text } — 무엇이 바뀌었거나 열리지 않는지와 확인할 곳을 카드에서 한 번만, 제목·배지 바로 아래에
+//  · criteria: [{ basis, label, value, ref? }] — 지원 범위(amount) 대신 확인 수준별 행. 현재 지원 기준 값만 굵게 보여요
+const CRITERIA_BASIS = { current: '현재 지원 기준', prior: '기존 지원 기준', revision: '개정 안내(세부 조건 확인 필요)' };
+// 지원 기준 행 이름 → 접힌 ‘신청 전 확인할 내용’에서 대신하는 항목(같은 내용을 두 곳에 두지 않아요)
+const CRITERIA_REPLACES = { '지원 대상': 'eligibility', '신청 기한': 'timing', '지원 기간': 'timing' };
+function changeNotice(c) {
+  return callout('caution', `${c.label}${c.effectiveAt ? ` · ${fmtDate(c.effectiveAt)} 시행` : ''}`, c.text, 'support-change');
+}
+function criteriaBox(rows) {
+  const groups = [];
+  rows.forEach(r => {
+    const last = groups[groups.length - 1];
+    if (last && last.basis === r.basis) last.rows.push(r); else groups.push({ basis: r.basis, rows: [r] });
+  });
+  return `<div class="support-amount support-criteria">${groups.map(g => `<div class="criteria-group is-${g.basis}"><p class="support-amount-label">${CRITERIA_BASIS[g.basis]}</p><dl class="criteria-rows">${g.rows.map(r =>
+    `<div><dt>${r.label}</dt><dd>${r.value}${r.ref ? `<span class="criteria-ref">${r.ref}</span>` : ''}</dd></div>`).join('')}</dl></div>`).join('')}</div>`;
 }
 
 // 접이식 출처 상자: 제목 · 자료 확인일 → 출처 목록(자료의 게시·시행일이 있으면 함께, + 안내 문구, + 공통 법적·정책 근거를 작게)

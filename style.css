@@ -1055,6 +1055,18 @@ body.is-landing { padding-bottom: 0; }
 .support-head .sub-title, .dir-name, .dir-contact { min-width: 0; overflow-wrap: anywhere; }
 .support-amount { margin: 12px 0 0 !important; padding: 10px 14px; background: var(--info-soft); border: 1px solid var(--info-border); border-radius: var(--radius-sm); font-weight: 600; }
 .support-amount-label { display: block; margin: 0 0 2px; color: var(--primary-hover); font-size: 0.875rem; font-weight: 700; }
+/* 확인 수준별 지원 기준(criteria가 있는 카드만): 기준 이름 아래 ‘항목 값’ 줄. 현재 지원 기준 값만 굵게(기존·개정 안내 금액은 확정처럼 보이지 않게) */
+.support-criteria { font-weight: 400; }
+.criteria-group + .criteria-group { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--info-border); }
+.criteria-rows { margin: 0; }
+.criteria-rows > div { padding: 2px 0; }
+.criteria-rows dt { display: inline; margin-right: 6px; font-size: 0.875rem; font-weight: 700; }
+.criteria-rows dd { display: inline; margin: 0; }
+.criteria-group.is-current dd { font-weight: 600; }
+.criteria-ref { display: block; color: var(--muted); font-size: 0.8125rem; }
+/* 현재 운영 여부를 확인하지 못한 기존 번호(contactStatus: 'unverified'): 글자로 알리고, 버튼은 점선 보조 버튼 */
+.contact-status { color: var(--muted); font-size: 0.875rem; }
+.btn-unverified { border-style: dashed; }
 .support-item > .callout:first-of-type { margin-top: 12px; }
 
 /* ── 기관 연락처 ── */

@@ -98,6 +98,8 @@ function contactTexts(r) {
   for (const key of ['offices', 'programs', 'orgs']) {
     (r[key] || []).forEach((item, i) => {
       for (const f of ['contact', 'apply', 'amount', 'timing', 'documents', 'caution', 'eligibility']) if (item[f]) out.push([`${key}[${i}].${f} (${item.name || item.t})`, item[f]]);
+      if (item.change) out.push([`${key}[${i}].change (${item.name || item.t})`, `${item.change.label} ${item.change.text}`]);
+      (item.criteria || []).forEach((c, j) => out.push([`${key}[${i}].criteria[${j}] (${item.name || item.t})`, `${c.label} ${c.value} ${c.ref || ''}`]));
       (item.contacts || []).forEach((c, j) => out.push([`${key}[${i}].contacts[${j}] (${item.name || item.t})`, c.value]));
     });
   }
@@ -157,8 +159,9 @@ for (const id of REGION_ORDER) {
   const r = REGIONS[id];
   r.programs.forEach((p, i) => {
     const tag = `[${id}] programs[${i}] ${p.t}`;
-    const why = `${p.timing || ''} ${p.caution || ''}`;
-    if (p.reviewStatus === 'review-needed' && !/확인/.test(why)) errors.push(`${tag}: review-needed인데 무엇을 확인할지 기간·주의 문구가 없어요`);
+    // 무엇을 확인할지: 변경 안내(change)가 있는 카드는 늘 보이는 그 상자에 적어야 해요(접힌 기간·주의에 되풀이하지 않게). 없으면 지금처럼 기간·주의 문구에
+    const why = p.change ? String(p.change.text || '') : `${p.timing || ''} ${p.caution || ''}`;
+    if (p.reviewStatus === 'review-needed' && !/확인/.test(why)) errors.push(`${tag}: review-needed인데 무엇을 확인할지 ${p.change ? '변경 안내(change.text)' : '기간·주의 문구'}가 없어요`);
     if (p.checks === undefined) return;
     const c = p.checks;
     if (!c || typeof c !== 'object' || Array.isArray(c)) { errors.push(`${tag}: checks는 객체여야 해요`); return; }
@@ -182,12 +185,103 @@ for (const id of REGION_ORDER) {
       if (p.reviewStatus !== 'review-needed') errors.push(`${tag}: 자료 간 차이(conflict)가 있으면 reviewStatus는 review-needed여야 해요`);
       if (!/확인/.test(why)) errors.push(`${tag}: 자료 간 차이가 있으면 기간·주의 문구에 확인할 곳을 적어야 해요`);
       // 배지는 하나라 운영 상태 배지가 ‘자료 간 차이’를 가릴 수 있어요. 그래도 차이 나는 기한·금액·횟수는 카드 상세에서 보여야 해요
-      const shownText = [p.timing, p.caution, p.amount, p.eligibility, p.target, p.apply].filter(Boolean).join(' ').replace(/\s+/g, '');
+      const shownText = [p.timing, p.caution, p.amount, p.eligibility, p.target, p.apply, p.change && p.change.text, ...(p.criteria || []).map(x => x.value)].filter(Boolean).join(' ').replace(/\s+/g, '');
       (String(c.conflict).match(/\d+\s*(개월|년|일|만\s?원|회기)/g) || []).forEach(v => {
         if (!shownText.includes(v.replace(/\s+/g, ''))) errors.push(`${tag}: 자료 간 차이의 ‘${v}’가 카드 상세(기간·주의·금액)에 없어요 — 배지가 가려져도 차이를 볼 수 있게 적어요`);
       });
     }
   });
+}
+
+// 지원 카드 변경 안내·확인 수준별 지원 기준·확인 전 연락처(선택 필드, docs/design-system.md ‘지원 카드 변경 안내·지원 기준’)
+//  · change: { label, effectiveAt?, checkedAt, text } — checkedAt(변경 확인일)은 실제 점검 기록(공개 업데이트·정기점검 날짜) 또는
+//    연결된 출처의 확인일이어야 하고, 전체 자료 확인일(verifiedAt)보다 이르거나 오늘보다 늦을 수 없어요. effectiveAt(정책 시행일)은 checkedAt보다 늦을 수 없어요
+//  · criteria: [{ basis, label, value, ref? }] — basis는 current(현재 지원 기준)·prior(기존 지원 기준)·revision(개정 안내), 이 순서로 적어요.
+//    지원 범위(amount)와 함께 두지 않고(한 곳에만), 값에는 ‘확인하세요’를 넣지 않아요(확인 수준은 기준 이름이, 확인할 곳은 change가 알려요).
+//    revision 행이 있으면 change도 있어야 해요. ‘지원 대상’ 행이 있으면 eligibility를, ‘신청 기한’·‘지원 기간’ 행이 있으면 timing을 따로 두지 않아요
+//  · contactStatus: 'unverified'만 — contact의 번호를 권하는 경로(channels 1~2개) 뒤 점선 보조 버튼으로 내려요
+//  · change·criteria가 있는 카드는 같은 문장을 두 곳에 두지 않고, 확인 요청 문구(확인하세요 등)는 신청 방법을 빼고 한 번까지만 써요
+{
+  const { WEEKLY_REVIEWS: WR, UPDATES: UP } = vm.runInContext('({ WEEKLY_REVIEWS: typeof WEEKLY_REVIEWS === "undefined" ? [] : WEEKLY_REVIEWS, UPDATES: typeof UPDATES === "undefined" ? [] : UPDATES })', ctx);
+  const recorded = new Set([...(UP || []).map(u => u.date), ...(WR || []).flatMap(w => [w.checkedAt, w.followUpAt])].filter(Boolean));
+  const { isRealDate, kstToday } = require('./lib/freshness');
+  const today = process.env.CHECK_TODAY || kstToday();
+  const BASIS_ORDER = ['current', 'prior', 'revision'];
+  const REPLACES = { '지원 대상': 'eligibility', '신청 기한': 'timing', '지원 기간': 'timing' };
+  const ASK = /(확인|문의)(하세요|해 주세요|해야 해요)/g;
+  for (const id of REGION_ORDER) {
+    const r = REGIONS[id];
+    r.programs.forEach((p, i) => {
+      const tag = `[${id}] programs[${i}] ${p.t}`;
+      if (p.change !== undefined) {
+        const c = p.change;
+        if (!c || typeof c !== 'object' || Array.isArray(c)) errors.push(`${tag}: change는 객체여야 해요`);
+        else {
+          Object.keys(c).filter(k => !['label', 'effectiveAt', 'checkedAt', 'text'].includes(k)).forEach(k => errors.push(`${tag}: change에 알 수 없는 키 ${k}`));
+          if (typeof c.label !== 'string' || c.label.length < 4 || c.label.length > 24) errors.push(`${tag}: change.label은 4~24자예요`);
+          else if (/\d{1,2}\.\s*\d{1,2}\./.test(c.label)) errors.push(`${tag}: change.label에 날짜를 넣지 않아요(시행일은 effectiveAt, 확인일은 checkedAt)`);
+          if (typeof c.text !== 'string' || c.text.length < 20 || c.text.length > 200) errors.push(`${tag}: change.text는 20~200자예요`);
+          if (!isRealDate(c.checkedAt)) errors.push(`${tag}: change.checkedAt 날짜 형식 오류(YYYY-MM-DD, 실제 날짜): ${c.checkedAt}`);
+          else {
+            if (c.checkedAt > today) errors.push(`${tag}: change.checkedAt(${c.checkedAt})이 미래 날짜예요`);
+            if (p.verifiedAt && c.checkedAt < p.verifiedAt) errors.push(`${tag}: change.checkedAt(${c.checkedAt})이 전체 자료 확인일(verifiedAt ${p.verifiedAt})보다 일러요`);
+            const srcs = [].concat(p.source === undefined ? [] : p.source).map(n => r.sources[n]).filter(Boolean);
+            if (!recorded.has(c.checkedAt) && !srcs.some(s => s.verifiedAt === c.checkedAt)) errors.push(`${tag}: change.checkedAt(${c.checkedAt})은 실제 점검 기록(공개 업데이트·정기점검 날짜)이나 연결된 출처의 확인일이어야 해요`);
+          }
+          if (c.effectiveAt !== undefined) {
+            if (!isRealDate(c.effectiveAt)) errors.push(`${tag}: change.effectiveAt 날짜 형식 오류(YYYY-MM-DD, 실제 날짜): ${c.effectiveAt}`);
+            else if (isRealDate(c.checkedAt) && c.effectiveAt > c.checkedAt) errors.push(`${tag}: change.effectiveAt(${c.effectiveAt})이 변경 확인일(${c.checkedAt})보다 늦어요`);
+          }
+        }
+      }
+      if (p.criteria !== undefined) {
+        if (!Array.isArray(p.criteria) || !p.criteria.length) errors.push(`${tag}: criteria는 행이 1개 이상인 배열이에요`);
+        else {
+          if (p.amount !== undefined) errors.push(`${tag}: criteria가 있으면 amount를 두지 않아요(지원 범위는 한 곳에만)`);
+          let last = 0;
+          const seen = new Set();
+          p.criteria.forEach((row, j) => {
+            const w = `${tag} criteria[${j}]`;
+            if (!row || typeof row !== 'object') { errors.push(`${w}: 행은 객체예요`); return; }
+            Object.keys(row).filter(k => !['basis', 'label', 'value', 'ref'].includes(k)).forEach(k => errors.push(`${w}: 알 수 없는 키 ${k}`));
+            const rank = BASIS_ORDER.indexOf(row.basis);
+            if (rank < 0) { errors.push(`${w}: basis는 current·prior·revision 중 하나예요: ${row.basis}`); return; }
+            if (rank < last) errors.push(`${w}: 행 순서는 현재 지원 기준 → 기존 지원 기준 → 개정 안내예요`);
+            last = rank;
+            if (typeof row.label !== 'string' || row.label.length < 2 || row.label.length > 16) errors.push(`${w}: label은 2~16자예요`);
+            if (typeof row.value !== 'string' || !row.value.trim() || row.value.length > 120) errors.push(`${w}: value는 1~120자예요`);
+            if (row.ref !== undefined && (typeof row.ref !== 'string' || !row.ref.trim() || row.ref.length > 40)) errors.push(`${w}: ref는 1~40자 문자열이에요`);
+            if (`${row.value} ${row.ref || ''}`.match(ASK)) errors.push(`${w}: 지원 기준 값에 확인 요청 문구를 넣지 않아요(확인 수준은 기준 이름이, 확인할 곳은 change가 알려요)`);
+            const key = row.basis + '|' + row.label;
+            if (seen.has(key)) errors.push(`${w}: 같은 기준에 같은 이름(${row.label})이 두 번 있어요`);
+            seen.add(key);
+            const field = REPLACES[row.label];
+            if (field && p[field] !== undefined) errors.push(`${w}: ‘${row.label}’ 행이 있으면 ${field}를 따로 두지 않아요(같은 내용을 두 곳에 두지 않게)`);
+          });
+          if (p.criteria.some(x => x && x.basis === 'revision') && !p.change) errors.push(`${tag}: 개정 안내 행이 있으면 변경 안내(change)와 변경 확인일이 있어야 해요`);
+        }
+      }
+      if (p.contactStatus !== undefined) {
+        if (p.contactStatus !== 'unverified') errors.push(`${tag}: contactStatus는 'unverified'만 써요`);
+        if (p.contacts) errors.push(`${tag}: contactStatus는 contact(번호 하나)에만 써요`);
+        if (!p.contact || !phonesIn(p.contact).length) errors.push(`${tag}: contactStatus가 있으면 contact에 번호가 있어야 해요`);
+        const n = (p.channels || []).length;
+        if (n < 1 || n > 2) errors.push(`${tag}: contactStatus가 있으면 권하는 경로(channels)가 1~2개 있어야 해요(주 버튼이 있고 번호 버튼도 3개 안에 보이게)`);
+      }
+      if (p.change || p.criteria) {
+        const fields = { sum: p.sum, 'change.text': p.change && p.change.text, apply: p.apply, eligibility: p.eligibility, timing: p.timing, documents: p.documents, caution: p.caution };
+        const owner = new Map();
+        for (const [f, text] of Object.entries(fields)) {
+          for (const s of String(text || '').split(/(?<=[.요])\s+/).map(x => x.trim()).filter(x => x.length >= 12)) {
+            if (owner.has(s) && owner.get(s) !== f) errors.push(`${tag}: 같은 문장이 ${owner.get(s)}와 ${f}에 있어요: ${s}`);
+            else owner.set(s, f);
+          }
+        }
+        const asks = Object.entries(fields).filter(([f]) => f !== 'apply').reduce((n, [, t]) => n + (String(t || '').match(ASK) || []).length, 0);
+        if (asks > 1) errors.push(`${tag}: 확인 요청 문구가 ${asks}번 있어요 — 변경 안내(change) 한 곳에 모아요`);
+      }
+    });
+  }
 }
 
 // 공통 화면 근거: 특정 시·도교육청 도메인 자료는 넣지 않아요(교차검증 자료는 VALIDATION_SOURCES에)
@@ -604,7 +698,7 @@ for (const id of REGION_ORDER) {
   // 숫자 정보(일·회·원·년·개월)가 있는 지원 항목은 출처가 있어야 해요
   const NUMERIC = /\d+\s*(?:만\s*원|억\s*원|원|일|회기|회|년|개월)/;
   r.programs.forEach((p, i) => {
-    const text = [p.sum, p.amount, p.eligibility, p.timing, p.documents, p.caution].filter(Boolean).join(' ');
+    const text = [p.sum, p.amount, p.eligibility, p.timing, p.documents, p.caution, p.change && p.change.text, ...(p.criteria || []).map(x => `${x.value} ${x.ref || ''}`)].filter(Boolean).join(' ');
     if (NUMERIC.test(text) && p.source === undefined) errors.push(`${tag} programs[${i}] 숫자 정보가 있는데 출처(source)가 없어요: ${p.t}`);
     misleadingIssues(`${tag} programs[${i}]`, text);
   });
