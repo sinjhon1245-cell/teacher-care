@@ -520,6 +520,8 @@ const App = {
     if (S.page === 'care' && this._careQuery) this.filterCare(this._careQuery);
     if (S.page === 'support' && this._supQuery) this.filterSupport(this._supQuery);
     this.syncUrl();
+    // 큰 글자에서 헤더가 여러 줄로 접히는지 재요(누른 자리 복원보다 먼저: 헤더 높이가 정해진 뒤에 자리를 맞춰요)
+    this.fitHeader();
     // 체크박스를 누른 뒤 다시 그려도 키보드 포커스가 그 자리에 남게
     if (this._focusId) {
       const el = document.getElementById(this._focusId);
@@ -723,6 +725,21 @@ const App = {
         </div>
       </header>
     `;
+  },
+
+  // 글자를 크게 키워(예: 200%) 헤더 항목이 한 줄에 들어가지 않을 때만 .is-wrapped를 붙여 메뉴를 로고 줄 아래 한 줄로 옮겨요.
+  // 메뉴가 여러 줄로 쌓여 고정 헤더가 본문을 가리는 것을 줄여요. 판정은 클래스를 뗀 원래 배치로 해요:
+  // 어떤 항목이 다른 항목보다 완전히 아래에 있으면 접힌 것이에요. 100% 글자에서는 한 줄이라 지금 모양 그대로예요.
+  // 메뉴가 하단에 있는 768px 이하는 그대로 둬요. 글자 크기·메뉴 수는 바꾸지 않아요
+  fitHeader() {
+    const header = document.querySelector('.site-header');
+    if (!header) return;
+    header.classList.remove('is-wrapped');
+    const inner = header.querySelector('.header-inner');
+    const nav = header.querySelector('.main-nav');
+    if (!inner || !nav || getComputedStyle(nav).display === 'none') return;
+    const boxes = [...inner.children, ...nav.children].map(el => el.getBoundingClientRect()).filter(r => r.width && r.height);
+    if (boxes.some(a => boxes.some(b => b.top >= a.bottom - 1))) header.classList.add('is-wrapped');
   },
 
   // ══════════════ 첫 방문: 지역 선택 첫 화면 ══════════════
@@ -2427,11 +2444,42 @@ const UpdateUI = {
       ...this.reviews().map(r => ({kind: 'review', date: r.checkedAt, entry: r}))]
       .sort((a,b) => b.date.localeCompare(a.date) || (a.kind === b.kind ? 0 : a.kind === 'update' ? -1 : 1));
   },
+  // 정기점검은 정보를 확인한 기록이라 한 줄(날짜 · 정기점검 · 제목)로 간결하게 보여 줘요. 그 줄을 누르면 요약·점검 상세·후속 확인이 열려요(기본 접힘)
   reviewHtml(r) {
     const detailList = ds => ds && ds.length ? `<ul class="update-details">${ds.map(d => `<li>${d}</li>`).join('')}</ul>` : '';
     const followUp = r.followUpAt ? `<p class="update-follow-up">후속 확인 <time datetime="${r.followUpAt}">${this.day(r.followUpAt).full}</time></p>` : '';
     const details = detailList(r.details) + (r.followUpAt ? followUp + detailList(r.followUpDetails) : '');
-    return `<li class="update-item" data-history-kind="review" data-history-date="${r.checkedAt}"><p class="update-meta"><time datetime="${r.checkedAt}">${this.day(r.checkedAt).full}</time><span class="update-type">정기점검</span></p><h3 class="update-title">${r.title}</h3><p class="update-summary">${r.summary}</p>${details ? `<details class="update-review-details"><summary>점검 상세${r.followUpAt ? ' · 후속 확인 ' + this.day(r.followUpAt).short : ''} 보기</summary>${details}</details>` : ''}</li>`;
+    return `<li class="update-item is-review" data-history-kind="review" data-history-date="${r.checkedAt}"><details class="update-review-details"><summary><time datetime="${r.checkedAt}">${this.day(r.checkedAt).full}</time><span class="update-type is-review">정기점검</span><span class="update-review-title">${r.title}${r.followUpAt ? `<span class="update-review-follow"> · 후속 확인 ${this.day(r.followUpAt).short}</span>` : ''}</span></summary><p class="update-summary">${r.summary}</p>${details}</details></li>`;
+  },
+  // 3개월보다 오래된 기록은 달별로 접어요. 접는 것은 달 전체가 3개월보다 오래된 달뿐이에요(한 달이 둘로 나뉘지 않게).
+  // 가장 최근 정보 변경과 정기점검은 오래되어도 접지 않아요. 반환: 이 달(YYYY-MM)보다 앞선 달을 접어요
+  foldBefore() {
+    const [y, m] = this.today().split('-').map(Number);
+    let cut = new Date(Date.UTC(y, m - 1 - 3, 1)).toISOString().slice(0, 7);
+    const u = this.latest(), r = this.latestReview();
+    if (u && u.date.slice(0, 7) < cut) cut = u.date.slice(0, 7);
+    if (r && r.checkedAt.slice(0, 7) < cut) cut = r.checkedAt.slice(0, 7);
+    return cut;
+  },
+  // 통합 이력 → 화면 목록. 최신순 그대로 이어서 그리고, 접는 달은 ‘2026년 9월 · 정보 변경 2건 · 정기점검 4건’ 한 줄 아래에 모아요.
+  // 달 안에는 더 묶지 않아요(정기점검 한 줄의 상세 접기만 그대로)
+  historyHtml() {
+    const cut = this.foldBefore();
+    const row = h => h.kind === 'review' ? this.reviewHtml(h.entry) : this.updateHtml(h.entry);
+    const months = [];
+    let html = '';
+    for (const h of this.history()) {
+      const key = h.date.slice(0, 7);
+      if (key >= cut) { html += row(h); continue; }
+      const last = months[months.length - 1];
+      if (last && last.key === key) last.items.push(h); else months.push({ key, items: [h] });
+    }
+    return html + months.map(({ key, items }) => {
+      const [yy, mm] = key.split('-');
+      const n = kind => items.filter(h => h.kind === kind).length;
+      const counts = [n('update') ? `정보 변경 ${n('update')}건` : '', n('review') ? `정기점검 ${n('review')}건` : ''].filter(Boolean).join(' · ');
+      return `<li class="update-month"><details class="update-month-details"><summary><span class="update-month-name">${yy}년 ${Number(mm)}월</span><span class="update-month-count">${counts}</span></summary><ol class="update-list">${items.map(row).join('')}</ol></details></li>`;
+    }).join('');
   },
   seenId() {
     const id = this._seen || storeGet(STORAGE_UPDATE_SEEN);
@@ -2504,7 +2552,7 @@ const UpdateUI = {
   },
 
   dialogHtml() {
-    const items = this.history().map(h => h.kind === 'review' ? this.reviewHtml(h.entry) : this.updateHtml(h.entry)).join('');
+    const items = this.historyHtml();
     return `<div class="update-dialog-body">
       <div class="update-dialog-head">
         <h2 class="update-dialog-title" id="update-dialog-title" tabindex="-1">지원 정보 변경 내역</h2>
@@ -2767,6 +2815,13 @@ document.addEventListener('keydown', e => {
 // 화면 너비가 바뀌어 상자 ↔ 시트가 달라지면 닫아요(회전 등). 다시 열면 맞는 모양으로 열려요
 window.addEventListener('resize', () => {
   if (RegionMenu.isOpen() && RegionMenu._sheet !== RegionMenu.isSheet()) RegionMenu.close(false);
+});
+
+// 창 크기·브라우저 확대가 바뀌면 헤더가 접히는지 다시 재요(한 화면에 한 번만)
+let headerFitFrame = 0;
+window.addEventListener('resize', () => {
+  if (headerFitFrame) return;
+  headerFitFrame = requestAnimationFrame(() => { headerFitFrame = 0; App.fitHeader(); });
 });
 
 // 목록 바깥을 누르면 닫아요

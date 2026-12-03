@@ -91,9 +91,53 @@ assert.ok(dec2.details[1].includes('보도') && dec2.details[1].includes('공제
 assert.ok(dec2.details.some(d=>d.startsWith('충남:') && d.includes('신청 기한과 지원 금액') && d.includes('확인')),'충남 조건 미확인 안내 유지');
 assert.ok(dialog.includes('당시 기준'),'과거 이력이 최신 조건으로 오인되지 않도록 안내');
 assert.ok(!dec2.details.some(d=>/원문 확보|원문 재확인|선반영|자료 간 차이|종전 기준과 개정 보도를 구분/.test(d)),'내부 검증 표현 대신 이용자가 취할 행동을 안내');
+// 정기점검은 한 줄(날짜 · 정기점검 · 제목)로 보이고, 요약·상세는 그 줄을 누르면 열려요(기본 접힘)
+assert.ok(dialog.includes(`<li class="update-item is-review" data-history-kind="review" data-history-date="${WEEKLY_REVIEWS[0].checkedAt}"><details class="update-review-details"><summary><time datetime="${WEEKLY_REVIEWS[0].checkedAt}">`),'정기점검 한 줄 요약');
+// 3개월보다 오래된 기록 달별 접기: 오늘을 바꿔 가며 실제 이력으로 확인해요
+const realToday = UpdateUI.today;
+const monthBlocks = html => html.split('<li class="update-month">').slice(1).map(b => {
+  const label = (b.match(/<summary>([\s\S]*?)<\/summary>/) || [])[1].replace(/<[^>]+>/g, ' ');
+  const kinds = [...b.matchAll(/data-history-kind="(update|review)" data-history-date="([0-9-]+)"/g)].map(m => ({ kind: m[1], date: m[2] }));
+  return { label, kinds };
+});
+const orderOf = html => [...html.matchAll(/data-history-kind="(update|review)" data-history-date="([0-9-]+)"/g)].map(m => m[1] + ':' + m[2]).join();
+const minus3 = t => { const [y, m, d] = t.split('-').map(Number); return new Date(Date.UTC(y, m - 1 - 3, d)).toISOString().slice(0, 10); };
+for (const t of ['2026-12-04', '2027-01-04', '2027-03-15', '2027-12-01', '2029-06-30']) {
+  UpdateUI.today = () => t;
+  const html = UpdateUI.dialogHtml();
+  assert.equal(orderOf(html), UpdateUI.history().map(h => h.kind + ':' + h.date).join(), `${t}: 접어도 통합 최신순·빠짐없음`);
+  const blocks = monthBlocks(html);
+  assert.equal((html.match(/<li class="update-month">/g) || []).length, (html.match(/<details class="update-month-details">/g) || []).length, `${t}: 달마다 접기 하나`);
+  for (const b of blocks) {
+    const u = b.kinds.filter(k => k.kind === 'update').length, r = b.kinds.length - u;
+    assert.ok(b.kinds.length && (!u || b.label.includes(`정보 변경 ${u}건`)) && (!r || b.label.includes(`정기점검 ${r}건`)), `${t}: 달 요약 건수 일치 ${b.label}`);
+    assert.ok(b.kinds.every(k => k.date < minus3(t)), `${t}: 3개월보다 오래된 기록만 접음`);
+    assert.equal(new Set(b.kinds.map(k => k.date.slice(0, 7))).size, 1, `${t}: 한 달씩 묶음`);
+  }
+  const firstMonth = html.indexOf('<li class="update-month">');
+  if (firstMonth !== -1) {
+    assert.ok(html.indexOf(`data-history-date="${UpdateUI.latest().date}"`) < firstMonth, `${t}: 최신 정보 변경은 접지 않음`);
+    assert.ok(html.indexOf(`data-history-kind="review" data-history-date="${UpdateUI.latestReview().checkedAt}"`) < firstMonth, `${t}: 최신 정기점검은 접지 않음`);
+  }
+  if (t === '2026-12-04') assert.equal(blocks.length, 0, '공개 이력이 모두 최근 3개월이면 접지 않음');
+  if (t === '2027-03-15') assert.deepEqual(blocks.map(b => b.label.replace(/\s+/g, ' ').trim().split(' 정보')[0]), ['2026년 10월'], '2027-03-15: 최신 정기점검(11월)이 든 달은 펼치고 10월만 접음');
+  if (t === '2027-01-04') assert.equal(blocks.length, 0, '2027-01-04: 첫 공개(10. 4.)가 든 10월은 아직 3개월이 안 된 날짜가 있어 펼쳐 둠');
+}
+// 정기점검은 최근인데 정보 변경은 오래된 경우: 최신 정보 변경이 든 달(2026년 12월)은 펼치고, 그 앞 달은 최신순으로 하나씩 접어요
+const realReviews = UpdateUI.reviews;
+UpdateUI.today = () => '2027-12-01';
+UpdateUI.reviews = () => [Object.assign({}, WEEKLY_REVIEWS[0], { id: '2027-11-30-weekly-review', checkedAt: '2027-11-30', followUpAt: undefined, followUpDetails: undefined })];
+{
+  const html = UpdateUI.dialogHtml();
+  assert.equal(orderOf(html), UpdateUI.history().map(h => h.kind + ':' + h.date).join(), '오래된 달이 여럿이어도 통합 최신순 유지');
+  assert.deepEqual(monthBlocks(html).map(b => b.label.replace(/\s+/g, ' ').trim().split(' 정보')[0]), ['2026년 11월', '2026년 10월'], '최신 정보 변경이 든 달은 펼치고 그 앞 달만 최신순으로 접음');
+  assert.ok(html.indexOf(`data-history-date="${UpdateUI.latest().date}"`) < html.indexOf('<li class="update-month">'), '오래된 최신 정보 변경도 접지 않음');
+}
+UpdateUI.reviews = realReviews;
+UpdateUI.today = realToday;
 savedId = UpdateUI.latest().id;
 assert.equal(UpdateUI.unread(),false);
 assert.equal(UpdateUI.strip(),'','정기점검만으로 새 업데이트 알림을 띄우지 않음');
 if(WEEKLY_REVIEWS[0].checkedAt>UpdateUI.latest().date) assert.ok(UpdateUI.chip().includes('정기점검 '+UpdateUI.day(WEEKLY_REVIEWS[0].checkedAt).short));
 
-console.log(`PASS public updates: ${UPDATES.length} source · ${publicUpdates.length} public · latest ${UpdateUI.latest().date} · read-state/backward compatibility`);
+console.log(`PASS public updates: ${UPDATES.length} source · ${publicUpdates.length} public · latest ${UpdateUI.latest().date} · read-state/backward compatibility · review one-line · month folds checked at 5 dates`);
