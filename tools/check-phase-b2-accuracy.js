@@ -5,6 +5,7 @@
 //  1) 재발 방지(실패): 바로잡은 표현이 어느 카드에든 다시 들어오면 실패해요. 개수·순번에 기대지 않아요.
 //  2) 대상 확인(경고): 수정한 카드가 이름 변경·통합·삭제로 사라지면 다시 확인하라고 알려요.
 //  3) 시행일 인식: 시행 전 개정 문구가 데이터에 미리 들어오면 실패, 시행일이 지나면 반영 여부를 확인하라는 경고를 내요.
+//  4) 반영 유지: 2026. 12. 3. 개정(법률 제21717호·대통령령 제36870호)을 반영한 뒤에는 이전 판 출처·문구로 되돌아가면 실패해요.
 'use strict';
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -74,6 +75,31 @@ for (const x of PENDING) {
   if (!titleOk) warn(`${x.date} 시행 ${x.law} — 시행일이 지났어요. 공통 출처 jiwi-law 제목을 갱신하세요(docs/audit/pending-law-plan-2026-11-20-12-03.md)`);
   if (x.textOnScreen && !found) warn(`${x.date} 시행 ${x.law} — 시행일이 지났어요. 상황 카드 문구 반영 여부를 확인하세요(docs/audit/pending-law-plan-2026-11-20-12-03.md)`);
 }
+
+// ── 4) 시행된 개정의 반영 유지(2026. 12. 3. 법률 제21717호·대통령령 제36870호 반영 때 추가) ──
+// 시행일이 지난 뒤에는 경고가 아니라 실패로 지켜요. 다음 개정에서 호수가 바뀌어도 깨지지 않게 ‘이전 판으로 되돌아가지 않았는지’를 봐요.
+if (today >= '2026-12-03') {
+  const src = id => (D.COMMON_PUBLIC_SOURCES || []).find(s => s.id === id) || {};
+  const law = src('jiwi-law'), decree = src('jiwi-decree');
+  assert.ok(!/제21655호|제21350호/.test(law.title || '') && !/lsiSeq=286085|lsiSeq=283357/.test(law.url || ''), 'jiwi-law 출처가 2026. 12. 3. 이전 판(제21655호 등)을 가리켜요');
+  assert.ok((law.sourceUpdatedAt || '') >= '2026-12-03' && (law.verifiedAt || '') >= law.sourceUpdatedAt, 'jiwi-law sourceUpdatedAt(시행일)·verifiedAt(확인일)이 2026. 12. 3. 개정보다 앞서요');
+  assert.ok(!/제35745호/.test(decree.title || '') && (decree.sourceUpdatedAt || '') >= '2026-12-03', 'jiwi-decree 출처가 2026. 12. 3. 시행 시행령(제36870호)보다 앞선 판이에요');
+  // 제19조제2호가목 유형 카드: ‘반복’만 요건처럼 읽히지 않게 개정 문언을 함께 적어요
+  const complaintCards = SITUS.filter(s => (s.officialTypes || []).some(t => /목적이 정당하지 않은/.test(t)));
+  assert.ok(complaintCards.length >= 4, `제19조제2호가목 유형 카드가 ${complaintCards.length}장뿐이에요(반복 민원 카드 4장 이상)`);
+  for (const s of complaintCards) {
+    assert.ok(/교육활동에 현저한 지장을 주는 방식/.test(s.legalCaution || ''), `[${s.id}] 2026. 12. 3. 개정 문언(반복적이거나 교육활동에 현저한 지장을 주는 방식)이 판단 참고에 없어요`);
+    assert.ok((s.officialTypes || []).some(t => /현저한 지장/.test(t)), `[${s.id}] 공식 유형에 ‘현저한 지장’ 방식이 빠졌어요`);
+  }
+  // 제19조 ‘대면 또는 비대면 교육활동’: 1:1 전화·문자 카드에 명시하고, 비대면이라는 이유만으로 침해라고 쓰지 않아요
+  assert.ok(/비대면 교육활동/.test((situ('private-verbal-abuse') || {}).legalCaution || ''), '[private-verbal-abuse] 비대면 교육활동 명시가 빠졌어요');
+  for (const s of SITUS) {
+    if (/비대면 교육활동/.test(s.legalCaution || '')) assert.ok(/비대면이라는 이유만으로 침해가 되는 것은 아니/.test(s.legalCaution), `[${s.id}] 비대면 교육활동을 적으면 ‘비대면이라는 이유만으로 침해가 되는 것은 아니’라는 한계도 함께 적어요`);
+  }
+}
+// 과장 방지(날짜와 관계없이): 비대면·한 번만으로 침해가 된다고 단정하지 않아요
+assert.ok(!/비대면(이면|이라서|이라는 이유만으로)\s*(교육활동\s*)?침해(가 돼요|예요|에 해당해요|입니다)/.test(everything), '비대면이라는 이유만으로 침해라고 단정했어요');
+assert.ok(!/한 번(만|이라도)[^.]{0,40}침해(가 돼요|예요|에 해당해요|입니다)/.test(everything), '한 번만으로 침해가 된다고 단정했어요');
 
 for (const w of warnings) console.log('주의: ' + w);
 console.log(`PASS Phase B2: ${REGION_ORDER.length} regions / ${all.length} programs · ${SITUS.length} situations scanned · pending-law guard (today ${today}) · targeted ${warnings.length ? warnings.length + ' to re-check' : 'all present'}`);
