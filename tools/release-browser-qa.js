@@ -75,6 +75,28 @@ const listen = () => new Promise(resolve => server.listen(0,'127.0.0.1',resolve)
       assert.equal(result.실패,0,'UI regression at '+width+'px');
     }
     assert.equal(combos,1040,'13 widths × 16 regions × 5 menus');
+    // 100% 글자 헤더: 13개 너비 × 16개 지역 × 5개 메뉴에서 한 줄이라 .is-wrapped가 붙지 않고(기존 모양 그대로), PC 메뉴도 한 줄이에요
+    let header100=0;
+    for (const width of [360,375,390,430,768,769,881,920,921,961,1024,1280,1440]) {
+      await page.setViewportSize({width,height:900});
+      const r=await page.evaluate(() => {
+        const bad=[];let n=0;document.documentElement.style.fontSize='';
+        for (const id of REGION_ORDER) for (const [pg] of PAGES) {
+          App.setRegion(id);App.nav(pg);n++;
+          if (document.querySelector('.site-header').classList.contains('is-wrapped')) bad.push(id+'/'+pg+' is-wrapped');
+          const nav=document.querySelector('.main-nav');
+          if (getComputedStyle(nav).display!=='none') {
+            const rows=new Set([...nav.children].map(b=>Math.round(b.getBoundingClientRect().top))).size;
+            if (rows!==1) bad.push(id+'/'+pg+' 메뉴 '+rows+'줄');
+          }
+        }
+        App.setRegion('incheon');App.nav('home');
+        return {n,bad};
+      });
+      header100+=r.n;
+      assert.equal(r.bad.length,0,'100% header must stay on one line at '+width+'px: '+JSON.stringify(r.bad.slice(0,5)));
+    }
+    assert.equal(header100,1040);
     for (const width of [375,768,1440]) {
       await page.setViewportSize({width,height:900});
       await page.evaluate(() => {App.setRegion('incheon');App.setState({onboarding:false});App.nav('home');window.scrollTo(0,0)});
@@ -133,6 +155,17 @@ const listen = () => new Promise(resolve => server.listen(0,'127.0.0.1',resolve)
             const a=head[i].getBoundingClientRect(),b=head[j].getBoundingClientRect();
             if (a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1) fails.push(tag+'헤더 겹침 '+head[i].className+' × '+head[j].className);
           }
+          // PC·태블릿(메뉴가 헤더에 있을 때): 메뉴 5개가 모두 보이고 글자를 줄이지 않으며 한 줄로 놓여, 고정 헤더가 화면의 20% 이하만 가려요
+          const nav=document.querySelector('.main-nav');
+          if (sh&&nav&&getComputedStyle(nav).display!=='none') {
+            const btns=[...nav.children];
+            if (btns.length!==PAGES.length||btns.some(x=>{const q=x.getBoundingClientRect();return !q.width||q.left<-1||q.right>vw+1;})) fails.push(tag+'주요 메뉴가 숨겨지거나 화면 밖에 있어요');
+            if (btns.some(x=>parseFloat(getComputedStyle(x).fontSize)<30)) fails.push(tag+'메뉴 글자가 작아졌어요');
+            const rows=new Set(btns.map(x=>Math.round(x.getBoundingClientRect().top))).size;
+            if (rows>1) fails.push(tag+'메뉴가 '+rows+'줄로 쌓였어요');
+            const hh=sh.getBoundingClientRect().height;
+            if (hh>innerHeight*0.2) fails.push(tag+'고정 헤더가 화면의 '+Math.round(hh/innerHeight*100)+'%('+Math.round(hh)+'px)를 가려요');
+          }
         }
         document.documentElement.style.fontSize='';App.setRegion('incheon');App.nav('home');
         return {n,fails,headerH:Math.round(headerH)};
@@ -144,6 +177,17 @@ const listen = () => new Promise(resolve => server.listen(0,'127.0.0.1',resolve)
       assert.equal(r.fails.length,0,'200% text layout at '+width+'px');
     }
     assert.equal(text200,880);
+    // 다시 그리지 않아도 창 크기·확대가 바뀌면(resize) 헤더 접힘을 다시 재요: 100% → 200% → 100%
+    await page.setViewportSize({width:1280,height:900});
+    const refit=await page.evaluate(async () => {
+      const frame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+      const wrapped=()=>document.querySelector('.site-header').classList.contains('is-wrapped');
+      App.setRegion('incheon');App.nav('home');const a=wrapped();
+      document.documentElement.style.fontSize='32px';window.dispatchEvent(new Event('resize'));await frame();const b=wrapped();
+      document.documentElement.style.fontSize='';window.dispatchEvent(new Event('resize'));await frame();
+      return {a,b,c:wrapped()};
+    });
+    assert.deepEqual(refit,{a:false,b:true,c:false},'header must re-fit on resize without a re-render');
     // 업데이트 창: 너비 8개 × 글자 100·200%. 창이 화면 안에 있고, 내용 중간까지 내려도 제목·닫기(×)가 창 위쪽에 보여요(고정 머리).
     // 창 안 요소도 화면 밖으로 나가지 않아요
     let dialogChecks=0;
@@ -169,6 +213,66 @@ const listen = () => new Promise(resolve => server.listen(0,'127.0.0.1',resolve)
       assert.ok(r.close&&r.title,tag+' title and close button must stay visible while scrolling');
       assert.deepEqual(r.off,[],tag+' elements outside the screen');
       dialogChecks++;
+    }
+    // 업데이트 내역 누적: 가상 이력 10·30·50·100건 × 모바일 375·PC 1280(실제 공개 항목을 돌려 쓰고 날짜만 바꿈, 정보 변경 1 : 정기점검 2).
+    // 통합 최신순·빠짐없음, 3개월보다 오래된 달만 접고(기본 접힘·건수 일치), 최신 정보 변경·정기점검은 펼쳐 두며, 접기는 2단계까지,
+    // 창 길이는 화면 8개 이하, 내려도 제목·닫기가 보이고 화면 밖 요소가 없어요. 접힌 달은 키보드(Enter)로 열려요
+    let historyChecks=0;
+    for (const width of [375,1280]) for (const n of [10,30,50,100]) {
+      await page.setViewportSize({width,height:width<769?812:900});
+      const r=await page.evaluate(async n => {
+        const ups=UPDATES.filter(u=>u.visibility!=='internal'&&u.type!=='기능 개선');const rv=WEEKLY_REVIEWS[0];
+        const today=UpdateUI.today();const start=new Date(today+'T00:00:00Z');const U=[],R=[];
+        for (let i=0;i<n;i++) {
+          const d=new Date(start-i*7*864e5/1.5).toISOString().slice(0,10);
+          if (i%3===1) U.push(Object.assign({},ups[i%ups.length],{id:d+'-qa-'+i,date:d,showBanner:false}));
+          else R.push(Object.assign({},rv,{id:d+'-qa-'+i,checkedAt:d,followUpAt:undefined,followUpDetails:undefined}));
+        }
+        window.__qaKeep={list:UpdateUI.list,reviews:UpdateUI.reviews};
+        UpdateUI.list=()=>U;UpdateUI.reviews=()=>R;
+        App.setRegion('incheon');App.nav('home');UpdateUI.open('');
+        await new Promise(res=>setTimeout(res,60));
+        const d=document.getElementById('update-dialog');
+        const items=[...d.querySelectorAll('.update-item')];
+        const order=items.map(e=>e.dataset.historyKind+':'+e.dataset.historyDate).join();
+        const expect=UpdateUI.history().map(h=>h.kind+':'+h.date).join();
+        const [y,m,dd]=today.split('-').map(Number);
+        const old=new Date(Date.UTC(y,m-1-3,dd)).toISOString().slice(0,10);
+        const months=[...d.querySelectorAll('.update-month')];
+        const monthBad=months.filter(mo=>{
+          const its=[...mo.querySelectorAll('.update-item')];const u=its.filter(e=>e.dataset.historyKind==='update').length,rr=its.length-u;
+          const label=mo.querySelector('summary').textContent;
+          return mo.querySelector('details').open||!its.length||(u&&!label.includes('정보 변경 '+u+'건'))||(rr&&!label.includes('정기점검 '+rr+'건'))||its.some(e=>e.dataset.historyDate>=old);
+        }).length;
+        const firstU=d.querySelector('.update-item[data-history-kind="update"]'),firstR=d.querySelector('.update-item[data-history-kind="review"]');
+        const depth=Math.max(0,...[...d.querySelectorAll('details')].map(x=>{let k=0;for(let e=x;e;e=e.parentElement)if(e.tagName==='DETAILS')k++;return k;}));
+        d.scrollTop=Math.round((d.scrollHeight-d.clientHeight)/2);
+        await new Promise(res=>setTimeout(res,30));
+        const dr=d.getBoundingClientRect();const inside=q=>q.top>=dr.top-1&&q.bottom<=dr.bottom+1;
+        return {rendered:items.length,orderOk:order===expect,months:months.length,monthBad,
+          latestOpen:!!firstU&&!firstU.closest('.update-month')&&!!firstR&&!firstR.closest('.update-month'),
+          nested:d.querySelectorAll('.update-month .update-month').length,depth,
+          screens:Math.round(d.scrollHeight/d.clientHeight*10)/10,
+          head:inside(d.querySelector('.update-dialog-close').getBoundingClientRect())&&inside(d.querySelector('.update-dialog-title').getBoundingClientRect()),
+          off:window.tcOffscreenElements(d)};
+      },n);
+      const tag='update history '+n+' at '+width+'px';
+      assert.equal(r.rendered,n,tag+' every record must stay in the dialog');
+      assert.ok(r.orderOk,tag+' must keep the combined newest-first order');
+      assert.equal(r.monthBad,0,tag+' folded months must be closed, older than 3 months, and show matching counts');
+      assert.ok(r.latestOpen,tag+' latest change and latest review must not be folded');
+      assert.ok(r.nested===0&&r.depth<=2,tag+' folding must stay at most two levels (month → review)');
+      assert.ok(r.screens<=8,tag+' dialog length '+r.screens+' screens (limit 8)');
+      assert.ok(r.head,tag+' title and close must stay visible while scrolling');
+      assert.deepEqual(r.off,[],tag+' elements outside the screen');
+      if (n>=30) {
+        assert.ok(r.months>0,tag+' older months must be folded');
+        const sum=page.locator('#update-dialog .update-month-details > summary').first();
+        await sum.focus();await page.keyboard.press('Enter');
+        assert.ok(await page.locator('#update-dialog .update-month-details').first().evaluate(el=>el.open),tag+' month opens with Enter');
+      } else assert.equal(r.months,0,tag+' recent records are not folded');
+      await page.evaluate(() => {UpdateUI.close();UpdateUI.list=window.__qaKeep.list;UpdateUI.reviews=window.__qaKeep.reviews;delete window.__qaKeep;});
+      historyChecks++;
     }
     // ── 누른 자리와 키보드 초점(다시 그리기 후) ──
     // 펼침·선택은 화면 전체를 다시 그려요. 누른 버튼이 같은 화면 높이에 남고, 키보드 초점이 문서 처음으로 가지 않아야 해요.
@@ -342,7 +446,7 @@ const listen = () => new Promise(resolve => server.listen(0,'127.0.0.1',resolve)
     assert.ok(contacts.includes('tel:112') && contacts.includes('tel:0321395'),
       'situation support panel must link 112 and verified Incheon hotline separately');
     assert.equal(errors.length,0,'Uncaught browser errors: '+JSON.stringify(errors));
-    console.log('PASS 1040/1040 responsive UI combinations (13 widths, element-level overflow), 200% text 12 pages + '+text200+'/880 element-level (11 widths × 16 regions × 5 menus), update dialog '+dialogChecks+'/16, focus and scroll interactions '+interactionChecks+'/2 widths, region chooser '+chooserChecks+'/14 (7 widths × 100·200%), 3 screenshots, zero browser JS errors');
+    console.log('PASS 1040/1040 responsive UI combinations (13 widths, element-level overflow), 200% text 12 pages + '+text200+'/880 element-level (11 widths × 16 regions × 5 menus), update dialog '+dialogChecks+'/16, update history '+historyChecks+'/8 (10·30·50·100 records × 2 widths), 100% header one line '+header100+'/1040 + 200% header ≤20% and resize re-fit, focus and scroll interactions '+interactionChecks+'/2 widths, region chooser '+chooserChecks+'/14 (7 widths × 100·200%), 3 screenshots, zero browser JS errors');
   } finally {
     await page.close();await browser.close();await new Promise(resolve=>server.close(resolve));
   }
