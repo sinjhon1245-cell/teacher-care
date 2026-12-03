@@ -65,7 +65,7 @@ const listen = () => new Promise(resolve => server.listen(0,'127.0.0.1',resolve)
     await page.evaluate(() => {App.setRegion('incheon');App.setState({onboarding:false});App.nav('home');});
     const source=fs.readFileSync(path.join(ROOT,'tools/ui-check.js'),'utf8');
     let combos=0;
-    for (const width of [360,375,390,768,769,881,961,1024,1440]) {
+    for (const width of [360,375,390,430,768,769,881,920,921,961,1024,1280,1440]) {
       await page.setViewportSize({width,height:900});
       const result = await page.evaluate(async code => await eval(code), source);
       combos+=result.조합;
@@ -74,7 +74,7 @@ const listen = () => new Promise(resolve => server.listen(0,'127.0.0.1',resolve)
       assert.equal(result.조합,80,'Unexpected region/menu combinations for '+width);
       assert.equal(result.실패,0,'UI regression at '+width+'px');
     }
-    assert.equal(combos,720);
+    assert.equal(combos,1040,'13 widths × 16 regions × 5 menus');
     for (const width of [375,768,1440]) {
       await page.setViewportSize({width,height:900});
       await page.evaluate(() => {App.setRegion('incheon');App.setState({onboarding:false});App.nav('home');window.scrollTo(0,0)});
@@ -93,6 +93,181 @@ const listen = () => new Promise(resolve => server.listen(0,'127.0.0.1',resolve)
       }
       await page.evaluate(() => {document.documentElement.style.fontSize='';App.nav('home')});
     }
+    // 위 200% 검사의 문서 너비(scrollWidth)는 html·body의 overflow-x: clip 때문에 넘쳐도 0px이에요. 그래서 아래에서 실제 요소를 하나씩 재요.
+    // 먼저 그 요소 검사(ui-check.js의 tcOffscreenElements)가 화면보다 넓은 요소를 정말 잡는지 확인해요
+    const probe=await page.evaluate(() => {
+      const d=document.createElement('div');d.className='qa-wide-probe';d.style.cssText='width:3000px;height:4px';
+      document.querySelector('main').appendChild(d);
+      const r={doc:document.documentElement.scrollWidth-document.documentElement.clientWidth,found:window.tcOffscreenElements().some(x=>x.includes('qa-wide-probe'))};
+      d.remove();return r;
+    });
+    assert.ok(probe.found,'element overflow check must catch an element wider than the screen (document width shows '+probe.doc+'px)');
+    // 200% 글자 × 모바일 360·375·390·430, 태블릿 768·769·920·921, PC 1024·1280·1440 × 16개 지역 × 5개 메뉴:
+    // 화면 밖 요소, 하단 메뉴 칸·글자, 하단 메뉴보다 넉넉한 본문 아래 여백, 고정 헤더 안 요소 겹침
+    const WIDTHS_ALL=[360,375,390,430,768,769,920,921,1024,1280,1440];
+    let text200=0;
+    for (const width of WIDTHS_ALL) {
+      await page.setViewportSize({width,height:width<769?812:900});
+      const r=await page.evaluate(() => {
+        const fails=[];let n=0;let headerH=0;
+        document.documentElement.style.fontSize='32px';
+        for (const id of REGION_ORDER) for (const [pg] of PAGES) {
+          App.setRegion(id);App.nav(pg);window.scrollTo(0,0);n++;
+          const tag=id+'/'+pg+' ';
+          window.tcOffscreenElements().slice(0,3).forEach(o=>fails.push(tag+'화면 밖 요소 '+o));
+          const vw=document.documentElement.clientWidth;
+          const bn=document.querySelector('.bottom-nav');
+          if (bn && getComputedStyle(bn).display!=='none') {
+            bn.querySelectorAll('.bn-btn').forEach(b=>{
+              const br=b.getBoundingClientRect();const label=b.innerText.replace(/\s+/g,' ').trim();
+              if (br.left<-1||br.right>vw+1) fails.push(tag+'하단 메뉴 칸 '+label+' '+Math.round(br.left)+'~'+Math.round(br.right));
+              [...b.children].forEach(c=>{const q=c.getBoundingClientRect();if(q.left<br.left-1||q.right>br.right+1)fails.push(tag+'하단 메뉴 글자 '+label);});
+            });
+            if (parseFloat(getComputedStyle(document.body).paddingBottom)<bn.getBoundingClientRect().height-1) fails.push(tag+'본문 아래 여백이 하단 메뉴보다 작아요');
+          }
+          const sh=document.querySelector('.site-header');
+          if (!sh||getComputedStyle(sh).position!=='sticky') fails.push(tag+'헤더가 고정되지 않았어요');
+          headerH=Math.max(headerH,sh?sh.getBoundingClientRect().height:0);
+          const head=[...document.querySelectorAll('.header-inner > *')].filter(e=>{const q=e.getBoundingClientRect();return q.width&&q.height&&getComputedStyle(e).visibility!=='hidden';});
+          for (let i=0;i<head.length;i++) for (let j=i+1;j<head.length;j++) {
+            const a=head[i].getBoundingClientRect(),b=head[j].getBoundingClientRect();
+            if (a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1) fails.push(tag+'헤더 겹침 '+head[i].className+' × '+head[j].className);
+          }
+        }
+        document.documentElement.style.fontSize='';App.setRegion('incheon');App.nav('home');
+        return {n,fails,headerH:Math.round(headerH)};
+      });
+      text200+=r.n;
+      console.log('200% '+width+': '+r.n+' combinations; header max '+r.headerH+'px; errors='+r.fails.length);
+      if (r.fails.length) console.log(JSON.stringify(r.fails.slice(0,12)));
+      assert.equal(r.n,80);
+      assert.equal(r.fails.length,0,'200% text layout at '+width+'px');
+    }
+    assert.equal(text200,880);
+    // 업데이트 창: 너비 8개 × 글자 100·200%. 창이 화면 안에 있고, 내용 중간까지 내려도 제목·닫기(×)가 창 위쪽에 보여요(고정 머리).
+    // 창 안 요소도 화면 밖으로 나가지 않아요
+    let dialogChecks=0;
+    for (const width of [360,375,390,430,768,1024,1280,1440]) for (const size of ['','32px']) {
+      await page.setViewportSize({width,height:width<769?812:900});
+      const r=await page.evaluate(async size => {
+        App.setRegion('incheon');App.nav('home');document.documentElement.style.fontSize=size;App.render();
+        UpdateUI.open('');
+        await new Promise(res=>setTimeout(res,60));
+        const d=document.getElementById('update-dialog');const vw=document.documentElement.clientWidth,vh=innerHeight;
+        const dr=d.getBoundingClientRect();
+        d.scrollTop=Math.round((d.scrollHeight-d.clientHeight)/2);
+        await new Promise(res=>setTimeout(res,30));
+        const x=d.querySelector('.update-dialog-close').getBoundingClientRect(),t=d.querySelector('.update-dialog-title').getBoundingClientRect();
+        const inside=q=>q.top>=dr.top-1&&q.bottom<=dr.bottom+1&&q.left>=dr.left-1&&q.right<=dr.right+1;
+        const out={open:d.open,inView:dr.left>=-1&&dr.right<=vw+1&&dr.top>=-1&&dr.bottom<=vh+1,scrolled:d.scrollTop>0,close:inside(x),title:inside(t),off:window.tcOffscreenElements(d)};
+        UpdateUI.close();document.documentElement.style.fontSize='';App.render();
+        return out;
+      },size);
+      const tag='update dialog '+width+'px '+(size?'200%':'100%');
+      assert.ok(r.open&&r.inView,tag+' must open inside the screen');
+      assert.ok(r.scrolled,tag+' should be long enough to scroll');
+      assert.ok(r.close&&r.title,tag+' title and close button must stay visible while scrolling');
+      assert.deepEqual(r.off,[],tag+' elements outside the screen');
+      dialogChecks++;
+    }
+    // ── 누른 자리와 키보드 초점(다시 그리기 후) ──
+    // 펼침·선택은 화면 전체를 다시 그려요. 누른 버튼이 같은 화면 높이에 남고, 키보드 초점이 문서 처음으로 가지 않아야 해요.
+    // 다시 그리는 횟수도 세요: 버튼·체크는 한 번, 시·군·구 선택은 결과 칸만 바꿔 0번이에요(전체를 더 그리지 않아요)
+    await page.evaluate(() => {window.__qaRenders=0;const r=App.render;App.__qaRender=r;App.render=function(){window.__qaRenders++;return r.apply(this,arguments);};});
+    const renders=async fn => {await page.evaluate(() => {window.__qaRenders=0;});await fn();await page.waitForTimeout(60);return page.evaluate(() => window.__qaRenders);};
+    const active=() => page.evaluate(() => {const a=document.activeElement;return {tag:a.tagName,id:a.id,cls:a.className,text:(a.innerText||'').replace(/\s+/g,' ').trim(),expanded:a.getAttribute('aria-expanded'),pressed:a.getAttribute('aria-pressed'),current:a.getAttribute('aria-current'),checked:a.checked};});
+    let interactionChecks=0;
+    for (const width of [375,1280]) {
+      await page.setViewportSize({width,height:width<769?812:900});
+      const tag=' at '+width+'px';
+      // (1) 상황별 도움: 위쪽 큰 상황을 펼친 채 아래 큰 상황을 누르면 위가 접혀도 누른 머리가 그 자리에 남고, 그 상황이 펼쳐져요
+      await page.evaluate(() => {App.setRegion('incheon');App.nav('guide',{situ:null,query:'',filters:{}});window.scrollTo(0,0);});
+      const heads=page.locator('main .action-list > li > .action-head');
+      await heads.nth(1).click();
+      const before=await page.evaluate(() => {
+        const hs=[...document.querySelectorAll('main .action-list > li > .action-head')];
+        const i=hs.findIndex((h,k)=>k>1&&h.getAttribute('aria-expanded')==='false');
+        hs[i].scrollIntoView({block:'center'});
+        return {i,top:hs[i].getBoundingClientRect().top,docH:document.documentElement.scrollHeight};
+      });
+      const n1=await renders(() => heads.nth(before.i).click());
+      const after=await page.evaluate(i => {const h=document.querySelectorAll('main .action-list > li > .action-head')[i];return {top:h.getBoundingClientRect().top,expanded:h.getAttribute('aria-expanded'),open:document.querySelectorAll('main .action-list > li > .action-head[aria-expanded="true"]').length,docH:document.documentElement.scrollHeight,vh:innerHeight};},before.i);
+      assert.ok(before.docH-after.docH>500,'guide scenario must collapse a long group above'+tag);
+      assert.equal(after.expanded,'true','tapped situation group opens'+tag);
+      assert.equal(after.open,1,'only one situation group open'+tag);
+      assert.ok(Math.abs(after.top-before.top)<=2,'tapped group head must stay in place (moved '+Math.round(after.top-before.top)+'px)'+tag);
+      assert.equal(n1,1,'one render per group toggle'+tag);
+      // 키보드로 다른 큰 상황을 열어도 초점이 그 머리에 남아요
+      await heads.nth(0).focus();
+      await page.keyboard.press('Enter');
+      let a=await active();
+      assert.ok(a.cls==='action-head'&&a.expanded==='true','situation group keeps keyboard focus'+tag+': '+JSON.stringify(a));
+      // (2) 대응 절차 체크박스: Space로 체크해도 초점이 그 체크박스에 남고, Tab은 다음 체크박스로 가요
+      await page.evaluate(() => {App.nav('proc',{step:0});window.scrollTo(0,0);});
+      const boxes=page.locator('main .check-list input[type=checkbox]');
+      const firstId=await boxes.nth(0).getAttribute('id');const secondId=await boxes.nth(1).getAttribute('id');
+      const was=await boxes.nth(0).isChecked();
+      await boxes.nth(0).focus();
+      const n2=await renders(() => page.keyboard.press('Space'));
+      a=await active();
+      assert.ok(firstId&&a.id===firstId&&a.checked===!was,'procedure checkbox keeps focus and toggles'+tag+': '+JSON.stringify(a));
+      assert.equal(n2,1,'one render per checkbox'+tag);
+      await page.keyboard.press('Tab');
+      a=await active();
+      assert.equal(a.id,secondId,'Tab after checking moves to the next checkbox'+tag);
+      await page.keyboard.press('Shift+Tab');await page.keyboard.press('Space');
+      assert.equal(await boxes.nth(0).isChecked(),was,'checkbox restored'+tag);
+      // (3) 대응 단계 버튼: Enter로 단계를 바꿔도 초점이 그 단계 버튼에 남아요
+      await page.locator('main .stepper-btn').nth(1).focus();
+      const n3=await renders(() => page.keyboard.press('Enter'));
+      a=await active();
+      assert.ok(a.cls.includes('stepper-btn')&&a.current==='step','stepper keeps keyboard focus'+tag+': '+JSON.stringify(a));
+      assert.equal(n3,1);
+      // (4) 지원 찾기 유형 칩: Enter로 골라도 초점이 그 칩에 남아요
+      await page.evaluate(() => {App.nav('support',{supportType:'all',related:null});window.scrollTo(0,0);});
+      const chip=page.locator('main .chip-row .chip').nth(2);
+      const chipLabel=(await chip.innerText()).replace(/\s+/g,' ').trim();
+      await chip.focus();
+      const n4=await renders(() => page.keyboard.press('Enter'));
+      a=await active();
+      assert.ok(a.cls.includes('chip')&&a.pressed==='true'&&a.text===chipLabel,'support type chip keeps keyboard focus'+tag+': '+JSON.stringify(a));
+      assert.equal(n4,1);
+      // (5) 회복·보호 비교 칩
+      await page.evaluate(() => {App.nav('care',{benefit:null,compare:null});window.scrollTo(0,0);});
+      await page.locator('main .chip[aria-expanded]').first().focus();
+      await page.keyboard.press('Enter');
+      a=await active();
+      assert.ok(a.cls.includes('chip')&&a.expanded==='true','comparison chip keeps keyboard focus'+tag+': '+JSON.stringify(a));
+      // (6) 상황별 도움 상세 조건 칩
+      await page.evaluate(() => {App.nav('guide',{situ:null,query:'',filters:{},filterOpen:true});window.scrollTo(0,0);});
+      await page.locator('main [onclick^="App.toggleFilter"]:not([disabled])').first().focus();
+      await page.keyboard.press('Enter');
+      a=await active();
+      assert.ok(a.cls.includes('chip')&&a.pressed==='true','filter chip keeps keyboard focus'+tag+': '+JSON.stringify(a));
+      await page.evaluate(() => App.clearFilters());
+      // (7) 내 교육지원청 찾기: 시·군·구를 바꿔도 선택 상자에 초점이 남고(전체를 다시 그리지 않아요) 결과 칸에 교육지원청이 보여요.
+      //     화살표 키로 다음 시·군·구를 차례로 볼 수 있어요
+      await page.evaluate(() => {App.nav('home');App.setState({area:''});window.scrollTo(0,0);});
+      await page.focus('#finder-area');
+      const n7=await renders(() => page.selectOption('#finder-area',{index:2}));
+      const pick=await page.evaluate(() => ({focus:document.activeElement.id,area:App.state.area,result:(document.querySelector('#finder .result .result-title')||{}).textContent||'',live:(document.querySelector('#finder .result')||{getAttribute:()=>null}).getAttribute('aria-live')}));
+      assert.ok(pick.focus==='finder-area'&&pick.area&&pick.result,'area select keeps focus and shows the office'+tag+': '+JSON.stringify(pick));
+      assert.equal(pick.live,'polite','finder result stays a polite live region'+tag);
+      assert.equal(n7,0,'area select must not re-render the whole page'+tag);
+      const firstArea=pick.area;
+      await page.keyboard.press('ArrowDown');await page.waitForTimeout(60);
+      const next=await page.evaluate(() => ({focus:document.activeElement.id,area:App.state.area}));
+      assert.ok(next.focus==='finder-area'&&next.area&&next.area!==firstArea,'arrow key moves to the next area with focus kept'+tag+': '+JSON.stringify(next));
+      await page.evaluate(() => App.setState({area:''}));
+      // (8) 다른 메뉴로 가면 지금처럼 맨 위에서 시작해요(누른 자리 지키기는 같은 화면 안에서만)
+      await page.evaluate(() => {App.nav('guide',{situ:null});window.scrollTo(0,1200);});
+      const navBtn=width<769?page.locator('.bottom-nav .bn-btn').nth(4):page.locator('.main-nav button, .main-nav a').nth(4);
+      await navBtn.click();await page.waitForTimeout(60);
+      const moved=await page.evaluate(() => ({page:App.state.page,y:Math.round(scrollY)}));
+      assert.ok(moved.page==='support'&&moved.y===0,'menu change still starts at the top'+tag+': '+JSON.stringify(moved));
+      interactionChecks++;
+    }
+    await page.evaluate(() => {App.render=App.__qaRender;delete App.__qaRender;App.setRegion('incheon');App.nav('home');});
     // 지역 선택 화면: 너비 7개 × 글자 100·200%. 칸 수는 너비로 정해요(마지막 줄만 덜 차도 돼요). 지역명 줄바꿈·넘침·누르는 영역·높이·가로 넘침
     let chooserChecks=0;
     for (const width of [375,480,768,769,1024,1280,1440]) for (const size of ['','32px']) {
@@ -167,7 +342,7 @@ const listen = () => new Promise(resolve => server.listen(0,'127.0.0.1',resolve)
     assert.ok(contacts.includes('tel:112') && contacts.includes('tel:0321395'),
       'situation support panel must link 112 and verified Incheon hotline separately');
     assert.equal(errors.length,0,'Uncaught browser errors: '+JSON.stringify(errors));
-    console.log('PASS 720/720 responsive UI combinations (기존 15개 지역 675 포함), 200% text 12 pages, region chooser '+chooserChecks+'/14 (7 widths × 100·200%), 3 screenshots, zero browser JS errors');
+    console.log('PASS 1040/1040 responsive UI combinations (13 widths, element-level overflow), 200% text 12 pages + '+text200+'/880 element-level (11 widths × 16 regions × 5 menus), update dialog '+dialogChecks+'/16, focus and scroll interactions '+interactionChecks+'/2 widths, region chooser '+chooserChecks+'/14 (7 widths × 100·200%), 3 screenshots, zero browser JS errors');
   } finally {
     await page.close();await browser.close();await new Promise(resolve=>server.close(resolve));
   }

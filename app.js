@@ -125,9 +125,39 @@ const App = {
     if (next) this.showToast(REGIONS[next].name + ' 기준으로 안내해요');
   },
 
-  setState(patch) {
+  // from: 누른 컨트롤(onclick의 this). 넘기면 다시 그린 뒤에도 그 컨트롤이 화면의 같은 높이에 남고,
+  // 키보드 초점이 있었으면 초점도 그 컨트롤로 돌아와요(holdPlace·restorePlace)
+  setState(patch, from) {
+    if (from) this.holdPlace(from);
     Object.assign(this.state, patch);
     this.render();
+  },
+
+  // ── 다시 그린 뒤에도 누른 자리 지키기 ──
+  // render()는 #app 전체를 새로 그려요. 그러면 ① 누른 버튼이 새 요소로 바뀌어 키보드 초점이 문서 처음으로 가고,
+  // ② 위쪽에 펼쳐 둔 내용이 접히면 같은 스크롤 위치에 전혀 다른 곳(푸터 등)이 보여요.
+  // 누르기 직전 컨트롤의 화면 높이와 초점 여부를 적어 두었다가, 다시 그린 뒤 같은 컨트롤을 찾아 그 높이로 맞추고 초점을 돌려줘요.
+  // 같은 컨트롤은 id로, id가 없으면 onclick·onchange가 같은 요소 중 몇 번째인지로 찾아요. 같은 화면·같은 지역에서만 맞춰요.
+  holdPlace(el) {
+    const attr = el.id ? '' : ['onclick', 'onchange'].find(a => el.hasAttribute(a));
+    if (!el.isConnected || (!el.id && !attr)) return;
+    const twins = attr ? [...document.querySelectorAll(el.tagName)].filter(x => x.getAttribute(attr) === el.getAttribute(attr)) : [];
+    this._hold = {
+      id: el.id, tag: el.tagName, attr, value: attr ? el.getAttribute(attr) : '', index: twins.indexOf(el),
+      top: el.getBoundingClientRect().top, focused: document.activeElement === el,
+      page: this.state.page, region: this.state.regionId
+    };
+  },
+
+  restorePlace(h) {
+    const S = this.state;
+    if (!h || S.onboarding || S.page !== h.page || S.regionId !== h.region) return;
+    const el = h.id ? document.getElementById(h.id)
+      : [...document.querySelectorAll(h.tag)].filter(x => x.getAttribute(h.attr) === h.value)[h.index];
+    if (!el || !el.getClientRects().length) return;
+    const shift = el.getBoundingClientRect().top - h.top;
+    if (Math.abs(shift) >= 1) window.scrollBy(0, shift);
+    if (h.focused) el.focus({ preventScroll: true });
   },
 
   // 메뉴 이동. 다른 메뉴로 가면 브라우저 기록을 하나 쌓고(push), 같은 메뉴 안의 이동은 현재 기록만 바꿔요(replace).
@@ -222,8 +252,9 @@ const App = {
     if (after) after();
   },
 
-  toggle(key, value) {
-    this.setState({ [key]: this.state[key] === value ? null : value });
+  // 펼치고 접는 머리 버튼은 from(this)을 넘겨요. 하나만 펼치는 목록이라 위쪽이 접혀도 누른 머리가 제자리에 남아요
+  toggle(key, value, from) {
+    this.setState({ [key]: this.state[key] === value ? null : value }, from);
   },
 
   // 회복·보호의 제도 하나를 펼쳐서 보여 줘요(홈·상황별 도움·대응 절차·지원 찾기에서 들어와요)
@@ -345,6 +376,8 @@ const App = {
     const checks = { ...this.state.checks };
     if (checks[key]) delete checks[key]; else checks[key] = true;
     storeSet(STORAGE_CHECKS, JSON.stringify(checks));
+    // 행동 체크(toggleAction)와 같은 방식: 다시 그린 뒤 같은 체크박스에 초점을 둬요
+    this._focusId = `chk-${step}-${id}`;
     this.setState({ checks });
   },
 
@@ -355,18 +388,34 @@ const App = {
     this.setState({ checks });
   },
 
+  // ── 내 교육지원청 찾기: 시·군·구 선택 ──
+  // 검색창과 같은 방식으로 선택 상자는 다시 그리지 않고 결과 칸만 바꿔요.
+  // 화면 전체를 다시 그리면 선택 상자가 새로 만들어져 키보드 초점이 사라지고, 화살표 키로 차례로 살펴볼 수 없어요
+  setArea(value) {
+    this.state.area = String(value || '');
+    const grid = document.querySelector('#finder .finder-grid');
+    const box = document.createElement('div');
+    if (grid && this.state.page === 'home') box.innerHTML = T(this.renderFinder());
+    const now = grid && grid.lastElementChild;
+    const next = box.querySelector('.finder-grid') && box.querySelector('.finder-grid').lastElementChild;
+    if (!now || !next || now.tagName === 'SELECT' || next.tagName === 'SELECT') { this.render(); return; }
+    // 결과끼리 바뀌면 안내 영역(aria-live)은 그대로 두고 내용만 바꿔야 화면 낭독기가 새 결과를 읽어 줘요
+    if (now.classList.contains('result') && next.classList.contains('result')) now.innerHTML = next.innerHTML;
+    else now.replaceWith(next);
+  },
+
   progress(step) {
     const items = STEP_DETAIL[step].checks;
     return { done: items.filter(c => this.state.checks[step + '.' + c.id]).length, total: items.length };
   },
 
   // ── 상황별 도움 상세 조건 ──
-  toggleFilter(group, opt) {
+  toggleFilter(group, opt, from) {
     const f = { ...this.state.filters };
     const set = new Set(f[group] || []);
     set.has(opt) ? set.delete(opt) : set.add(opt);
     if (set.size) f[group] = [...set]; else delete f[group];
-    this.setState({ filters: f, situ: null });
+    this.setState({ filters: f, situ: null }, from);
   },
 
   clearFilters() { this.setState({ filters: {}, situ: null }); },
@@ -441,6 +490,8 @@ const App = {
   render() {
     const S = this.state;
     const R = this.R;
+    const hold = this._hold;
+    this._hold = null;
     document.body.classList.toggle('is-landing', S.onboarding);
     // 헤더를 다시 그리면 지역 변경 메뉴는 닫힌 상태로 그려져요. 시트가 열려 있던 경우의 본문 스크롤 잠금도 함께 풀어요
     document.body.classList.remove('region-sheet-open');
@@ -475,12 +526,14 @@ const App = {
       if (el) el.focus({ preventScroll: true });
       this._focusId = null;
     }
+    // 펼침 머리·칩·단계 버튼을 누른 경우: 누른 버튼을 같은 화면 높이에 두고 초점을 돌려줘요
+    this.restorePlace(hold);
   },
 
   // 비교표를 열면 아래에 펼쳐 둔 제도는 접어요(주소가 지금 보는 비교표를 가리키게)
-  toggleCompare(id) {
+  toggleCompare(id, from) {
     const on = this.state.compare !== id;
-    this.setState({ compare: on ? id : null, benefit: on ? null : this.state.benefit });
+    this.setState({ compare: on ? id : null, benefit: on ? null : this.state.benefit }, from);
   },
 
   // ── 행동 체크(이 기기에만, 체크 여부만 저장) ──
@@ -839,7 +892,7 @@ const App = {
         : `${this.callButtons('btn-primary')}<button class="btn btn-secondary" onclick="App.nav('proc')">대응 절차 보기</button>`;
       return `
         <li class="action ${q.urgent ? 'urgent' : ''} ${open ? 'open' : ''}">
-          <button class="action-head" aria-expanded="${open}" onclick="App.toggle('quick','${q.id}')">
+          <button class="action-head" aria-expanded="${open}" onclick="App.toggle('quick','${q.id}', this)">
             ${q.urgent ? '<span class="tag tag-danger">긴급</span>' : ''}
             <span class="action-label">${q.label}</span>
             <span class="chevron" aria-hidden="true"></span>
@@ -989,7 +1042,7 @@ const App = {
         <p class="muted">교육활동 침해 신고와 지역교권보호위원회 심의는 소속 교육지원청이 담당해요.</p>
         <div class="finder-grid">
           <label class="field-label finder-label" for="finder-area">학교가 있는 ${R.short} 시·군·구</label>
-          <select id="finder-area" class="finder-select" onchange="App.setState({ area: this.value })">
+          <select id="finder-area" class="finder-select" onchange="App.setArea(this.value)">
             <option value="" ${office ? '' : 'selected'}>선택해 주세요</option>
             ${opts}
           </select>
@@ -1018,7 +1071,7 @@ const App = {
       const open = S.faqOpen === i;
       return `
         <li class="faq-item">
-          <button class="faq-btn" aria-expanded="${open}" onclick="App.toggle('faqOpen', ${i})">
+          <button class="faq-btn" aria-expanded="${open}" onclick="App.toggle('faqOpen', ${i}, this)">
             <span>${f.q}</span><span class="chevron" aria-hidden="true"></span>
           </button>
           ${open ? `<p class="faq-answer">${f.a}</p>` : ''}
@@ -1044,7 +1097,7 @@ const App = {
     const stepper = STEPS.map((st, j) => {
       const pj = this.progress(j);
       return `
-        <li><button class="stepper-btn ${j === i ? 'active' : ''} ${pj.done === pj.total ? 'complete' : ''}" ${j === i ? 'aria-current="step"' : ''} onclick="App.setState({ step: ${j} })">
+        <li><button class="stepper-btn ${j === i ? 'active' : ''} ${pj.done === pj.total ? 'complete' : ''}" ${j === i ? 'aria-current="step"' : ''} onclick="App.setState({ step: ${j} }, this)">
           <span class="step-num">${pj.done === pj.total ? '✓' : st.n}</span>
           <span class="stepper-text"><span class="stepper-title">${st.title}</span><span class="stepper-meta">${pj.done}/${pj.total}</span></span>
         </button></li>
@@ -1054,7 +1107,7 @@ const App = {
       const done = !!S.checks[i + '.' + c.id];
       return `
         <li><label class="check ${done ? 'done' : ''}">
-          <input type="checkbox" ${done ? 'checked' : ''} onchange="App.toggleCheck(${i}, '${c.id}')">
+          <input type="checkbox" id="chk-${i}-${c.id}" ${done ? 'checked' : ''} onchange="App.toggleCheck(${i}, '${c.id}')">
           <span>${c.t}</span>
         </label></li>
       `;
@@ -1181,7 +1234,7 @@ const App = {
       const open = S.benefit === b.id;
       return `
         <li class="action prot ${open ? 'open' : ''}" id="bf-${b.id}" data-bf="${b.id}">
-          <button class="action-head" aria-expanded="${open}" onclick="App.toggle('benefit','${b.id}')">
+          <button class="action-head" aria-expanded="${open}" onclick="App.toggle('benefit','${b.id}', this)">
             ${iconSvg(b.icon, 'prot-icon')}
             <span class="action-label bf-head"><span class="bf-title">${b.t}</span><span class="prot-sum">${b.d}</span><span class="bf-badges">${benefitBadges(b)}</span></span>
             <span class="chevron" aria-hidden="true"></span>
@@ -1235,7 +1288,7 @@ const App = {
     const S = this.state;
     const c = COMPARISONS.find(x => x.id === S.compare);
     // aria-controls는 비교표가 화면에 있을 때만(닫혀 있으면 가리킬 요소가 없어요)
-    const btns = COMPARISONS.map(x => `<button type="button" class="chip" aria-expanded="${S.compare === x.id}"${c ? ' aria-controls="compare-panel"' : ''} onclick="App.toggleCompare('${x.id}')">${x.t}</button>`).join('');
+    const btns = COMPARISONS.map(x => `<button type="button" class="chip" aria-expanded="${S.compare === x.id}"${c ? ' aria-controls="compare-panel"' : ''} onclick="App.toggleCompare('${x.id}', this)">${x.t}</button>`).join('');
     let panel = '';
     if (c) {
       const bs = c.ids.map(benefitById);
@@ -1374,7 +1427,7 @@ const App = {
         const n = pool.filter(s => d.test(s, o)).length;
         const on = (S.filters[d.g] || []).includes(o);
         const off = !on && n === 0;
-        return `<button class="chip ${on ? 'active' : ''}" aria-pressed="${on}" ${off ? 'disabled title="현재 검색·조건에서는 해당 상황이 없어요"' : ''} onclick="App.toggleFilter('${d.g}','${o}')">${o} <span class="chip-count">${n}</span></button>`;
+        return `<button class="chip ${on ? 'active' : ''}" aria-pressed="${on}" ${off ? 'disabled title="현재 검색·조건에서는 해당 상황이 없어요"' : ''} onclick="App.toggleFilter('${d.g}','${o}', this)">${o} <span class="chip-count">${n}</span></button>`;
       }).join('');
       return `<div class="filter-row" role="group" aria-label="${d.g}"><span class="filter-label">${d.g}</span><div class="chip-row">${chips}</div></div>`;
     }).join('');
@@ -1396,7 +1449,7 @@ const App = {
         const isOpen = S.situ === key || (!!S.situ && subs.some(x => 'situ:' + x.id === S.situ));
         return `
           <li class="action ${g.urgent ? 'urgent' : ''} ${isOpen ? 'open' : ''}">
-            <button class="action-head" aria-expanded="${isOpen}" onclick="App.toggle('situ', '${key}')">
+            <button class="action-head" aria-expanded="${isOpen}" onclick="App.toggle('situ', '${key}', this)">
               ${g.urgent ? '<span class="tag tag-danger">긴급</span>' : ''}
               <span class="action-label">${g.t}</span>
               <span class="action-count">${subs.length}개 상황</span>
@@ -1419,7 +1472,7 @@ const App = {
       const urgent = s.urgency === URGENCY_ORDER[0];
       return `
         <li class="action ${urgent ? 'urgent' : ''} ${isOpen ? 'open' : ''}">
-          <button class="action-head" aria-expanded="${isOpen}" onclick="App.toggle('situ', '${key}')">
+          <button class="action-head" aria-expanded="${isOpen}" onclick="App.toggle('situ', '${key}', this)">
             <span class="action-label">${s.title}</span>
             ${urgencyBadge(s.urgency)}
             <span class="chevron" aria-hidden="true"></span>
@@ -1572,7 +1625,7 @@ const App = {
     const chips = chipDefs.map(t => {
       const on = selectedId === t.id;
       const n = t.id === 'all' ? R.programs.length : R.programs.filter(p => inType(p, t)).length;
-      return `<button class="chip ${on ? 'active' : ''}" aria-pressed="${on}" onclick="App.setState({ supportType: '${t.id}' })">${t.label} <span class="chip-count">${n}</span></button>`;
+      return `<button class="chip ${on ? 'active' : ''}" aria-pressed="${on}" onclick="App.setState({ supportType: '${t.id}' }, this)">${t.label} <span class="chip-count">${n}</span></button>`;
     }).join('');
     const programs = R.programs.filter(p => relMode ? relTypes.some(t => inType(p, t)) : (!cur || inType(p, cur)));
     const items = programs.map(p => `

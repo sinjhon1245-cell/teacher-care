@@ -4,7 +4,7 @@
 // 사용법
 //   1) 사이트(로컬 또는 배포 주소)를 브라우저로 열어요.
 //   2) 개발자 도구 콘솔에 이 파일 내용을 붙여 넣고 실행해요 → 표와 요약 객체가 나와요.
-//   3) 화면 너비 360·375·390·768·769·881·961·1024·1440에서 각각 실행해요(지역 16곳이면 16 × 5메뉴 × 9너비 = 720개 조합).
+//   3) 화면 너비 360·375·390·430·768·769·881·920·921·961·1024·1280·1440에서 각각 실행해요(지역 16곳이면 16 × 5메뉴 × 13너비 = 1,040개 조합).
 //      결과 객체의 ‘조합’ 값이 실제로 검사한 지역 × 메뉴 수예요(너비마다 따로 세요).
 //      개발자 도구의 기기 모드로 너비를 바꾸고, 바꾼 뒤에는 새로고침 없이 다시 실행해도 돼요.
 // 끝나면 처음 보던 지역·메뉴로 돌아가요.
@@ -17,6 +17,29 @@
   const fails = [];
   let combos = 0;
   const fail = (id, pg, check, detail) => fails.push({ 지역: id, 메뉴: pg, 검사: check, 내용: detail });
+  // 실제로 그려진 요소의 가로 넘침. html·body에 overflow-x: clip이 있어 문서 너비(1번 검사)로는 넘친 요소가 보이지 않아요.
+  // 화면에 보이는 요소마다 좌우 끝이 화면(뷰포트) 안인지 재요. 스크롤·잘림 상자(overflow-x가 visible이 아닌 요소, 예: 대응 단계 가로 스크롤)
+  // 안쪽은 그 상자가 잘라 보여 주므로 상자 자체만 재요. 넘친 요소 아래쪽은 따로 세지 않아요. release-browser-qa.js도 이 함수를 써요
+  const offscreen = window.tcOffscreenElements = (root = document.getElementById('app')) => {
+    const vw = document.documentElement.clientWidth, out = [];
+    const name = el => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '');
+    const walk = (el, clipped) => {
+      for (const c of el.children) {
+        const cs = getComputedStyle(c);
+        if (cs.display === 'none' || c.matches('.sr-only, dialog:not([open])')) continue;
+        if (!clipped && cs.visibility !== 'hidden') {
+          const r = c.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0 && (r.left < -1 || r.right > vw + 1)) {
+            out.push(`${name(c)} ‘${(c.innerText || c.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 20)}’ ${Math.round(r.left)}~${Math.round(r.right)}px(화면 ${vw}px)`);
+            continue;
+          }
+        }
+        walk(c, clipped || cs.overflowX !== 'visible');
+      }
+    };
+    if (root) walk(root, false);
+    return out;
+  };
 
   for (const id of REGION_ORDER) {
     const R = REGIONS[id];
@@ -33,6 +56,8 @@
       // 1) 페이지 가로 넘침
       const docOver = document.documentElement.scrollWidth - document.documentElement.clientWidth;
       if (docOver > 0) fail(id, pg, '페이지 가로 넘침', docOver + 'px');
+      // 1-2) 요소 단위 화면 밖 넘침(헤더·본문·푸터·하단 메뉴·알림 줄 모두)
+      offscreen().slice(0, 5).forEach(o => fail(id, pg, '화면 밖 요소', o));
 
       // 2) 요소 단위 넘침: 버튼·연락처 줄·링크가 부모의 안쪽 여백을 넘지 않아야 해요
       document.querySelectorAll('main .btn, main .cc-line, main .hub-link, main .link-row, main .chip, main .panel-hot, .header-call').forEach(el => {
@@ -74,6 +99,18 @@
       const bnShown = bn && getComputedStyle(bn).display !== 'none';
       if (bnShown !== matchMedia('(max-width: 768px)').matches) fail(id, pg, '하단 메뉴', bnShown ? '넓은 화면에 보여요' : '좁은 화면에 없어요');
       if (bnShown && parseFloat(getComputedStyle(document.body).paddingBottom) < bn.getBoundingClientRect().height - 1) fail(id, pg, '하단 메뉴', '본문 아래 여백이 메뉴보다 작아요');
+      // 9-2) 하단 메뉴 다섯 칸: 칸이 화면 안에 있고, 아이콘·이름이 자기 칸 안에 있어요(글자를 키워도 ‘지원 찾기’가 잘리지 않게)
+      if (bnShown) {
+        const vw = document.documentElement.clientWidth;
+        bn.querySelectorAll('.bn-btn').forEach(b => {
+          const br = b.getBoundingClientRect(), label = b.innerText.replace(/\s+/g, ' ').trim();
+          if (br.left < -1 || br.right > vw + 1) fail(id, pg, '하단 메뉴 칸', `${label} ${Math.round(br.left)}~${Math.round(br.right)}px(화면 ${vw}px)`);
+          [...b.children].forEach(c => {
+            const r = c.getBoundingClientRect();
+            if (r.left < br.left - 1 || r.right > br.right + 1) fail(id, pg, '하단 메뉴 글자', `${label}: ${Math.round(r.left)}~${Math.round(r.right)}px가 칸 ${Math.round(br.left)}~${Math.round(br.right)}px 밖`);
+          });
+        });
+      }
 
       if (pg === 'home') {
         // 3-1) 내 교육지원청 찾기 / 담당 기관 안내: 교육지원청이 있는 지역은 시·군·구 고르기(관할 수와 같은 선택지),
@@ -177,9 +214,12 @@
         });
         const landOver = document.documentElement.scrollWidth - document.documentElement.clientWidth;
         if (landOver > 0) fail(id, pg, '지역 선택 가로 넘침', landOver + 'px');
+        offscreen().slice(0, 5).forEach(o => fail(id, pg, '지역 선택 화면 밖 요소', o));
         if (!document.querySelector('.landing-back')) fail(id, pg, '지역 선택 돌아가기', '없음');
         App.closeRegionChooser();
         await wait(150);
+        // 돌아가기는 history.back()이라 느린 기기·CI에서는 popstate가 더 늦게 올 수 있어요. 최대 2초 더 기다린 뒤 같은 기준으로 판단해요
+        for (let t = 0; t < 40 && App.state.onboarding; t++) await wait(50);
         if (App.state.onboarding || App.state.regionId !== id || !document.getElementById('contacts')) fail(id, pg, '지역 선택 돌아가기', '원래 홈으로 돌아오지 않았어요');
       }
 
