@@ -2295,8 +2295,8 @@ const SUPPORT_TYPES = [
       who: '교육활동과 관련해 고소·고발, 아동학대 신고, 민사소송을 겪는 교원',
       when: '경찰 출석요구·고소장·소장을 받은 즉시',
       apply: '{HOT1}로 상담 → 지역 변호사 지원 또는 {MUTUAL}에 소송비용 청구',
-      missed: ['정당한 생활지도가 아동학대로 신고돼 조사·수사가 진행되면, 교육감이 그 사실을 안 날부터 7일 이내(1회 7일 연장 가능) 수사기관 등에 서면 의견을 내야 해요. 학교·교육청에 의견서 제출을 요청하세요.', '교원의 고의·중과실이 있거나 유죄가 확정되면 소송비용을 지원하지 않거나 돌려받을 수 있어요.'],
-      refs: ['jiwi-law', 'jiwi-decree', 'manual'], basis: '교원지위법 제17조·제22조제2항제3호, 같은 법 시행령 제11조, 교육활동 보호 매뉴얼(2026) 84쪽 표준약관'
+      missed: ['정당한 생활지도가 아동학대로 신고돼 조사·수사가 진행되면, 교육감이 그 사실을 안 날부터 7일 이내(1회 7일 연장 가능) 수사기관 등에 서면 의견을 내야 해요. 학교·교육청에 의견서 제출을 요청하세요.', '교원의 고의·중과실이 있거나 유죄가 확정되면 소송비용을 지원하지 않거나 돌려받을 수 있어요. 2027년부터 무고성 아동학대 신고 교원의 변호사비 지원 한도가 상향될 예정이에요. 아직 시행 전이므로 현재 적용 한도로 안내하지 말고 지역별 현행 약관을 확인하세요.'],
+      refs: ['jiwi-law', 'jiwi-decree', 'manual', 'teacher-protection-policy-2027'], basis: '교원지위법 제17조·제22조제2항제3호, 같은 법 시행령 제11조, 교육활동 보호 매뉴얼(2026) 84쪽 표준약관, 관계부처 합동 2026. 11. 26. 정책 발표(2027년 상향 예정·미시행)'
     } },
   { id: 'mutual', label: '교원보호공제', desc: '배상책임·소송비·물적 피해·위협 시 보호', areas: ['교원보호공제'], situ: ['교원보호공제'],
     guide: {
@@ -2376,7 +2376,8 @@ const COMMON_PUBLIC_SOURCES = [
   { id: 'geps-counsel', title: '공무원연금공단 — 재활급여 심리상담비(상담 전 사전승인·지급기준)', url: 'https://www.geps.or.kr/bizInformation_accidentreturn_pay_mental', verifiedAt: '2026-11-07', region: 'common', uses: ['guide', 'care'] },
   { id: 'gukga', title: '국가공무원법 제70조(직권 면직 — 휴직 기간이 끝나도 복귀하지 못하면 면직 사유)·제73조(휴직의 효력) — 휴직 사유 소멸·기간 종료 후 30일 이내 신고와 복직', url: 'https://www.law.go.kr/법령/국가공무원법', verifiedAt: '2026-10-03', region: 'common', uses: ['guide', 'procedure', 'care', 'support'] },
   { id: 'school-complaint-law', title: '「초·중등교육법」(법률 제21580호, 2026. 10. 29. 시행) 제35조제3항(학교장 필요 조치)·제37조(학교민원대응팀 등)', url: 'https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=285599&chrClsCd=010202&urlMode=lsInfoP&efYd=20261029&ancYnChk=0', verifiedAt: '2026-10-29', sourceUpdatedAt: '2026-04-28', region: 'common', uses: ['guide', 'support'] },
-  { id: 'school-complaint-decree', title: '「초·중등교육법 시행령」(대통령령 제36785호, 2026. 10. 29. 시행) 제65조(퇴거요청 등 조치 절차)', url: 'https://www.law.go.kr/법령/초ㆍ중등교육법시행령', verifiedAt: '2026-10-29', sourceUpdatedAt: '2026-10-27', region: 'common', uses: ['guide', 'support'] }
+  { id: 'school-complaint-decree', title: '「초·중등교육법 시행령」(대통령령 제36785호, 2026. 10. 29. 시행) 제65조(퇴거요청 등 조치 절차)', url: 'https://www.law.go.kr/법령/초ㆍ중등교육법시행령', verifiedAt: '2026-10-29', sourceUpdatedAt: '2026-10-27', region: 'common', uses: ['guide', 'support'] },
+  { id: 'teacher-protection-policy-2027', title: '관계부처 합동 「교원 대상 무고성 아동학대 신고 제도개선 방안」(2026. 11. 26. 발표 — 2027년 변호사비 지원 한도 상향 예정, 미시행)', url: 'https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791236', verifiedAt: '2026-12-06', sourceUpdatedAt: '2026-11-26', region: 'common', uses: ['support'] }
 ];
 
 // 내부 교차검증에 쓴 자료(화면에 출력하지 않아요). 공통 기준이 여러 시·도 자료에서도 같은지 확인한 기록이에요.

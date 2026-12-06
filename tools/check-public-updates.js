@@ -120,7 +120,8 @@ for (const t of ['2026-12-04', '2027-01-04', '2027-03-15', '2027-12-01', '2029-0
     assert.ok(html.indexOf(`data-history-kind="review" data-history-date="${UpdateUI.latestReview().checkedAt}"`) < firstMonth, `${t}: 최신 정기점검은 접지 않음`);
   }
   if (t === '2026-12-04') assert.equal(blocks.length, 0, '공개 이력이 모두 최근 3개월이면 접지 않음');
-  if (t === '2027-03-15') assert.deepEqual(blocks.map(b => b.label.replace(/\s+/g, ' ').trim().split(' 정보')[0]), ['2026년 10월'], '2027-03-15: 최신 정기점검(11월)이 든 달은 펼치고 10월만 접음');
+  // 12월 정기점검이 최신이므로 3월 15일에는 11월·10월이 모두 3개월보다 오래된 달로 접혀요.
+  if (t === '2027-03-15') assert.deepEqual(blocks.map(b => b.label.replace(/\s+/g, ' ').trim().split(' 정보')[0]), ['2026년 11월', '2026년 10월'], '2027-03-15: 최신 정기점검(12월)이 든 달은 펼치고 그 이전 달은 접음');
   if (t === '2027-01-04') assert.equal(blocks.length, 0, '2027-01-04: 첫 공개(10. 4.)가 든 10월은 아직 3개월이 안 된 날짜가 있어 펼쳐 둠');
 }
 // 정기점검은 최근인데 정보 변경은 오래된 경우: 최신 정보 변경이 든 달(2026년 12월)은 펼치고, 그 앞 달은 최신순으로 하나씩 접어요
