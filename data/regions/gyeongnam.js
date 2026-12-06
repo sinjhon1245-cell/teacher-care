@@ -66,7 +66,7 @@ registerRegion({
     { title: '함양교육지원청 업무안내(교육지원과 교육활동보호)', url: 'https://hyedu.gne.go.kr/hyedu/jo/jobshare/selectJobShareView.do?mi=6570', verifiedAt: '2026-10-16', region: 'gyeongnam', uses: ['finder'] },
     { title: '거창교육지원청 업무안내(교육지원과 초등·중등교육담당 교권보호)', url: 'https://gcedu.gne.go.kr/gcedu/jo/jobshare/selectJobShareView.do?mi=6467', verifiedAt: '2026-10-16', region: 'gyeongnam', uses: ['finder'] },
     { title: '합천교육지원청 업무안내(교육지원과 초등·중등교육담당 교권보호)', url: 'https://hcedu.gne.go.kr/hcedu/jo/jobshare/selectJobShareView.do?mi=6568', verifiedAt: '2026-10-16', region: 'gyeongnam', uses: ['finder'] },
-    { title: '「초·중등교육법」(법률 제21580호, 2026. 4. 28. 공포, 2026. 10. 29. 시행) 제37조(학교 민원대응팀·관할청 학교민원대응지원팀)', url: 'https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=285599&chrClsCd=010202&urlMode=lsInfoP&efYd=20261029&ancYnChk=0', verifiedAt: '2026-10-26', sourceUpdatedAt: '2026-04-28', region: 'gyeongnam', uses: ['support'] }
+    { title: '「초·중등교육법」(법률 제21580호, 2026. 4. 28. 공포, 2026. 10. 29. 시행) 제37조(학교 민원대응팀·관할청 학교민원대응지원팀)', url: 'https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=285599&chrClsCd=010202&urlMode=lsInfoP&efYd=20261029&ancYnChk=0', verifiedAt: '2026-10-26', sourceUpdatedAt: '2026-04-28', region: 'gyeongnam', uses: ['support'] },
     { title: '경남교육청 「교육활동 보호 관련 참고 법률 모음」(2021. 3. 10. 게시 — 고시 제2020-1호 첨부 존재 확인, 현행 효력 미확정)', url: 'https://www.gne.go.kr/forteacher/user/bbs/BD_selectBbs.do?q_bbsDocNo=1203188&q_bbsSn=1305', verifiedAt: '2026-12-06', sourceUpdatedAt: '2021-03-10', region: 'gyeongnam', uses: ['support'] },
   ],
 
