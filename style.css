@@ -556,6 +556,7 @@ details[open] > summary > .chevron::before { transform: translateY(2px) rotate(2
 .update-title { margin: 0 0 4px; font-size: var(--fs-h4); }
 .update-summary { margin: 0; font-size: 1rem; }
 .update-details { margin: 8px 0 0 18px; font-size: var(--fs-sm); color: var(--muted); display: grid; gap: 2px; }
+.update-details li { min-width: 0; overflow-wrap: anywhere; word-break: normal; }
 .update-review-details { margin-top: 8px; }
 .update-review-details > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 6px; color: var(--primary-hover); font-size: var(--fs-sm); font-weight: 600; }
 .update-review-details > summary::before { content: '▸'; }
