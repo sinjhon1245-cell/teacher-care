@@ -60,3 +60,25 @@
 3. 수정 브랜치에서 `node tools/check-data.js`, `node tools/check-support-structure.js`, `node tools/check-public-updates.js`, `node tools/check-links.js` 실행.
 4. 360px 업데이트 대화상자 overflow 수정 후 `node tools/release-browser-qa.js` 재실행.
 5. 모든 검사 통과 및 공식 근거 대조 완료 전에는 main 병합·Production 배포·정책 확정 금지.
+
+## 2026-12-06 후속 확인 및 회귀검사 결과
+- 인천교육청 2026-11-26 공식 보도자료를 다시 확인했습니다. 학교장이 교육활동 침해에 따른 보호조치가 필요하다고 인정한 교원까지 대상 확대, 상해진단서·진단서·소견서 발급비 포함, 인정 유형별 제출서류 정비와 학교장 의견서 서식 신설, 시행 전 접수 신청·이미 지급된 비용·구상권 행사는 종전 규정 적용을 확인했습니다.
+  - 공식 URL: https://www.ice.go.kr/ice/na/ntt/selectNttInfo.do?bbsAllView=Y&bbsId=1519&mi=&nttSn=3389667
+  - 확인일: 2026-12-06
+  - 최종 고시 HWP의 세부 지원 한도·중복지원 제한·신청기한·접수 절차는 여전히 직접 대조하지 못했습니다. 해당 값은 변경하지 않았습니다.
+- 인천 개정고시 게시물(2026-11-27)과 11-26 보도자료의 게시물 페이지를 재확인했습니다. 해당 출처의 `verifiedAt`만 2026-12-06으로 갱신했으며, 인천 전체 지역·연락처·관할의 확인일 및 개별 사업의 전체 `verifiedAt`은 갱신하지 않았습니다.
+- 정부 2026-11-26 관계부처 합동 발표에서 2027년 교원보호공제 법률비용 한도 상향(수사 단계 최대 500만 원, 심급별 최대 1,000만 원)이 계획임을 확인했습니다. 현행 보장액으로 표시하지 않고, 공통 안내에는 숫자를 직접 노출하지 않는 미시행 정책 설명만 둡니다.
+  - 공식 URL: https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791236
+  - 확인일: 2026-12-06
+- 모바일 업데이트 내역 대화상자의 360px/100% 넘침 문제는 `.update-details li { min-width: 0; overflow-wrap: anywhere; }`로 보완했습니다.
+- 수정 전 head `ed2b9f1fe43bbe156222499e464807a58cd030b5`의 회귀검사:
+  - Public updates and data regression: PASS.
+  - Full legal and release regression: PASS.
+  - responsive-browser: PASS. 1040/1040 UI 조합, 200% 텍스트 확대 880/880 요소 검사, 업데이트 대화상자 16/16, 업데이트 이력 8/8, 지원 카드 구조 4/4, 브라우저 JS 오류 0.
+  - 데이터·출처: PASS(오류 0, 주의 52). 링크 514개 중 확인 필요 71개, redirect 29개. 주의·미확인 링크는 자동으로 정상 처리하지 않았습니다.
+- 이 회귀검사는 위 head 기준입니다. 이후 인천 지역 데이터와 출처 확인일, 공통 정책 출처 확인일, 이 문서가 추가된 새 head에서 동일 검사를 다시 실행해야 합니다.
+
+## 최종 승인 게이트
+- 수정 브랜치의 최신 head에서 모든 GitHub Actions 및 Vercel Preview 검사가 통과해야 합니다.
+- 인천 고시 HWP와 경기 2026-12-01 개정 공제약관 원문은 아직 확보·대조되지 않았으므로, 관련 금액·중복지원·신청기한은 미확정으로 유지합니다.
+- PR은 Draft 상태로 유지합니다. main 병합, Production 배포, 정책 확정은 별도 승인 전까지 하지 않습니다.
