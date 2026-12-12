@@ -49,6 +49,8 @@ jobs:
           node tools/check-phase-c1-status.js
           node --check tools/check-support-structure.js
           node tools/check-support-structure.js
+          node --check tools/check-ux-copy-20261212.js
+          node tools/check-ux-copy-20261212.js
       - name: Full data, official links and maintenance report
         run: node tools/check-all.js --verbose
 

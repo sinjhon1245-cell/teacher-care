@@ -765,7 +765,7 @@ const App = {
           <p class="landing-sub">교육활동 보호·대응 정보를 확인할 근무 지역을 선택해 주세요.</p>
           <ul class="region-cards" aria-label="근무 지역 선택">${cards}</ul>
           <button class="link-btn landing-skip" onclick="App.skipOnboarding()">공통 대응 먼저 보기</button>
-          <p class="landing-safety">지금 위험한 상황이라면 <a href="tel:112">112</a> 신고가 우선입니다.</p>
+          <p class="landing-safety">지금 위험한 상황이라면 <a href="tel:112">112</a> 신고가 먼저예요.</p>
         </div>
       </main>
     `;
@@ -809,7 +809,7 @@ const App = {
           <button type="button" class="link-btn small panel-switch" id="region-switch" onclick="App.openRegionChooser('region-switch')">지역 다시 선택<span aria-hidden="true"> ›</span></button>
         </div>
         ${this.contactBlock(R)}
-        <button class="btn btn-secondary cc-more" onclick="App.nav('support')">지원 방법 보기</button>
+        <button class="btn btn-secondary cc-more" onclick="App.nav('support')">지원 찾기</button>
       </aside>
     `;
     return `
@@ -1519,7 +1519,7 @@ const App = {
         </div>
         <button class="btn btn-secondary" onclick="App.clearGuideTools()">검색·필터 초기화</button>
       </div>
-      ${matches.length ? `<ul class="action-list">${resultRows}</ul>` : '<p class="note">검색어나 선택한 조건에 맞는 상황이 없어요. 검색어를 조금 짧게 입력하거나 조건을 줄여 다시 찾아보세요.</p>'}
+      ${matches.length ? `<ul class="action-list">${resultRows}</ul>` : '<p class="note" id="guide-empty">검색어나 선택한 조건에 맞는 상황이 없어요. 검색어를 조금 짧게 입력하거나 조건을 줄여 다시 찾아보세요. 상담·치료비·변호사·경호 같은 지원은 <button class="link-btn" onclick="App.nav(\'support\')">지원 찾기</button>에서 찾을 수 있어요.</p>'}
     `;
   },
 
@@ -1819,7 +1819,7 @@ const App = {
           ${link('helpful', '도움이 되었어요', 'fb-btn')}
           ${link('needs-improvement', '보완이 필요해요', 'fb-btn')}
         </div>
-        <p class="fb-more">정보가 바뀌었거나 잘못된 내용을 발견하셨다면 알려주세요.</p>
+        <p class="fb-more">정보가 바뀌었거나 잘못된 내용을 발견하셨다면 알려 주세요.</p>
         <p class="fb-more-link">${link('general', '의견 보내기 <span aria-hidden="true">↗</span>', 'fb-link')}</p>
         <p class="fb-privacy">학생·보호자·교직원의 이름, 학교명, 연락처 등 개인을 식별할 수 있는 정보나 구체적인 사건 내용은 입력하지 마세요.</p>
       </section>
@@ -2266,7 +2266,7 @@ function sourceLine(R, item) {
   const when = scope ? `${fmtDate(scope.date)} ${scope.label}` : `${fmtDate(item.verifiedAt || latestDate(srcs.length ? srcs : [R]) || R.verifiedAt)} ${item.change ? '전체 자료 확인' : '자료 확인'}`;
   const changed = item.change ? `${fmtDate(item.change.checkedAt)} 변경 확인 · ` : '';
   const links = srcs.filter(s => s.url).map((s, i, arr) =>
-    `<a href="${s.url}" target="_blank" rel="noopener" title="${escapeAttr(s.title)}">근거 자료${arr.length > 1 ? ' ' + (i + 1) : ''}</a>`);
+    `<a href="${s.url}" target="_blank" rel="noopener" title="${escapeAttr(s.title)}" aria-label="${escapeAttr(`근거 자료${arr.length > 1 ? ' ' + (i + 1) : ''}: ${s.title} (새 창)`)}">근거 자료${arr.length > 1 ? ' ' + (i + 1) : ''}</a>`);
   // 원문 게시물이 사라진 항목은 날짜 옆에 짧게 알려요(reviewStatus: source-unavailable)
   const gone = item.reviewStatus === 'source-unavailable' ? ' · 원문 게시물을 지금 열 수 없어요' : '';
   return `${changed}${when}${gone}${links.length ? ' · ' + links.join(' · ') : ''}`;
@@ -2352,7 +2352,7 @@ function buildFeedbackUrl(st, type) {
 // 상세(상황·제도·지원 유형) 아래의 한 줄 의견 링크. 큰 카드는 서비스 안내에만 있어요
 function feedbackLine(st, label) {
   if (!feedbackEnabled()) return '';
-  return `<p class="fb-line">정보가 달라졌거나 보완이 필요하면 알려주세요. <a href="${escapeAttr(buildFeedbackUrl(st, 'general'))}" target="_blank" rel="noopener" aria-label="${escapeAttr(label)} 의견 보내기 (의견 양식, 새 창)">의견 보내기 <span aria-hidden="true">↗</span></a></p>`;
+  return `<p class="fb-line">정보가 달라졌거나 보완이 필요하면 알려 주세요. <a href="${escapeAttr(buildFeedbackUrl(st, 'general'))}" target="_blank" rel="noopener" aria-label="${escapeAttr(label)} 의견 보내기 (의견 양식, 새 창)">의견 보내기 <span aria-hidden="true">↗</span></a></p>`;
 }
 
 function latestDate(sources) {
@@ -2583,7 +2583,7 @@ const UpdateUI = {
     return `<div class="update-dialog-body">
       <div class="update-dialog-head">
         <h2 class="update-dialog-title" id="update-dialog-title" tabindex="-1">지원 정보 변경 내역</h2>
-        <button type="button" class="update-dialog-close" aria-label="업데이트 내역 닫기" onclick="UpdateUI.close()"><span aria-hidden="true">×</span></button>
+        <button type="button" class="update-dialog-close" aria-label="지원 정보 변경 내역 닫기" onclick="UpdateUI.close()"><span aria-hidden="true">×</span></button>
       </div>
       <p class="update-dialog-note">실제 지원 정보 변경과 주간 정기점검을 날짜순(최신순)으로 안내해 드려요. 정기점검은 정보를 확인한 기록이며, 지원 내용이 바뀌었다는 뜻은 아니에요. 이전 변경 내역의 금액과 조건은 당시 기준이므로 신청할 때는 지역별 최신 안내를 확인해 주세요.</p>
       <ol class="update-list">${items}</ol>
