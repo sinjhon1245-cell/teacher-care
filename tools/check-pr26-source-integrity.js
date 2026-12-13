@@ -30,12 +30,19 @@ assert.ok(!j.sources.some(x=>/nttSn=5172350/.test(x.url)),'removed Jeonnam notic
 const gw=g.programs.find(x=>x.t==='마음 건강 치료비(정신건강의학과)');
 const dj=d.programs.find(x=>x.t==='학교 민원대응팀·교육지원청 학교민원대응지원팀');
 assert.ok(gw && dj);
-assert.equal(gw.reviewBy,'2026-11-02','Gangwon review due date cannot be extended without policy evidence');
+// 2026-12-13: 2026년 청구 기간(11. 30.) 종료를 신청서·시행계획 원문으로 다시 확인한 뒤에만 다음 확인일을 '차년도 안내'(12월) 뒤로 옮겼어요
+assert.equal(gw.reviewBy,'2027-01-15','Gangwon review due date moves only to the next-year notice check after the closed claim window was re-verified');
+assert.equal(gw.status,'2026 청구 마감','Gangwon card must say the 2026 claim window is closed, not that it is still running');
+assert.ok(gw.validUntil==='2026-11-30' && gw.verifiedAt<=gw.validUntil,'Gangwon claim window end stays as published');
+assert.ok(gw.source.slice(0,2).every(i=>g.sources[i].verifiedAt>='2026-12-13'),'Gangwon due date extension requires the application form and plan to be re-read');
+assert.ok(/11월 30일까지만 받았고/.test(gw.sum) && /2027년 지원 여부/.test(gw.sum),'closed claim window and next-year check must be visible');
 assert.equal(dj.reviewBy,'2026-11-02','Daejeon implementation review due date cannot be extended without local contact evidence');
 assert.ok(/교육지원청|공문/.test(dj.apply),'request must remain routed through school and authority');
 const mutual=j.programs.filter(x=>String(x.area).includes('교원보호공제'));
 assert.equal(mutual.length,2);
 assert.ok(mutual.every(x=>['review-needed','source-unavailable'].includes(x.reviewStatus) && !x.amount),'integration terms must remain unverified');
-assert.equal(mutual.find(x=>x.t.startsWith('전남권')).reviewStatus,'source-unavailable','inaccessible Jeonnam original cannot become verified');
+// 2026-12-13: 전남권 원문은 다시 열렸지만 통합 뒤 계약 승계 공지가 없어 verified가 될 수 없어요
+assert.equal(mutual.find(x=>x.t.startsWith('전남권')).reviewStatus,'review-needed','re-opened Jeonnam original still cannot become verified without succession evidence');
+assert.ok(/승계|이어지는지/.test(mutual.find(x=>x.t.startsWith('전남권')).change.text),'Jeonnam mutual-aid card must state that succession is unconfirmed');
 assert.equal(mutual.find(x=>x.t.startsWith('광주권')).reviewStatus,'review-needed','Gwangju merger terms remain unresolved');
 console.log('PASS PR26: 16/192 unchanged, 2 official Gwangju application routes, 2 unresolved due dates retained, merged mutual-aid terms still unverified');

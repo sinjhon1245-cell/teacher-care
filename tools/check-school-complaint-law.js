@@ -44,7 +44,9 @@ assert.ok(!minwon.contact, 'Do not invent a direct school-minwon team number');
 const gwTreatment = REGIONS.gangwon.programs.find(p => p.t === '마음 건강 치료비(정신건강의학과)');
 assert.ok(gwTreatment, 'Gangwon treatment program missing');
 assert.equal(gwTreatment.validUntil, '2026-11-30');
-assert.equal(gwTreatment.reviewBy, '2026-11-02');
+// 2026-12-13: 청구 기간 종료를 원문(신청서·시행계획)으로 다시 확인한 뒤 다음 확인일만 차년도 안내 뒤로 옮겼어요(확인일·기한 문구는 그대로)
+assert.equal(gwTreatment.reviewBy, '2027-01-15');
+assert.equal(gwTreatment.status, '2026 청구 마감', 'Closed Gangwon claim window must not be shown as running');
 assert.equal(gwTreatment.verifiedAt, '2026-10-26', 'Cannot advance verifiedAt without rereading the official attachment');
 assert.ok(gwTreatment.sum.includes('11월 30일까지') && gwTreatment.sum.includes('접수할 수 없어요'), 'Gangwon deadline must be visible in summary');
 const updates = read('data/updates.js');
