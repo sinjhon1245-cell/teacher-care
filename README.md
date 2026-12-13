@@ -270,6 +270,7 @@ docs/
 - 같은 문장을 `sum`·`change.text`·`eligibility`·`timing`·`documents`·`caution`에 되풀이하지 않아요.
 - 실제 지원 정보가 바뀌지 않은 구조 정리라면 공개 업데이트(`UPDATES`)를 추가하지 않아요.
 - `tools/check-data.js`가 형식·날짜·순서·중복을, `tools/check-support-structure.js`가 화면 규칙과 바꾼 카드의 숫자 보존을, `tools/release-browser-qa.js`가 16개 지역 실제 화면을 확인해요.
+- 전국 16개 지역 정보 점검(주간 전국 탐색·4주 순환 상세 점검)은 [docs/maintenance/information-review-guide.md](docs/maintenance/information-review-guide.md)를 따르고, 지역별 현황은 `docs/audit/national-review-status.json`에 적어 `node tools/check-national-review.js`로 확인해요.
 
 ## 운영자용: 일상 점검
 
