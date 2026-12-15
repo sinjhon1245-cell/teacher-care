@@ -66,6 +66,11 @@ const asAdmin = (extra = {}) => ({ ...ORIGIN, cookie, ...extra });
     assert.ok(html.includes('&lt;script&gt;'));
     assert.ok(html.includes('<strong>굵게</strong>'));
     assert.ok(html.includes('<p class="tcn-quote">강조</p>'));
+    // 서명: 줄마다 나눠 보이고(최대 3줄) 글자는 그대로 이스케이프
+    assert.equal(N.signHtml('선생님의 곁에.\n진진쌤 드림.'), '<p class="tcn-sign">선생님의 곁에.<br>진진쌤 드림.</p>');
+    assert.equal(N.signHtml('<b>x</b>'), '<p class="tcn-sign">&lt;b&gt;x&lt;/b&gt;</p>');
+    assert.equal(N.signHtml('a\n\nb\nc\nd'), '<p class="tcn-sign">a<br>b<br>c</p>');
+    assert.equal(N.signHtml(''), '');
     assert.equal(N.safeLink({ label: 'x', url: 'javascript:alert(1)' }), null);
     assert.equal(N.safeLink({ label: 'x', url: 'https://evil.example.com/' }), null);
     assert.equal(N.safeLink({ label: 'x', url: 'http://www.moe.go.kr/' }), null);
@@ -147,7 +152,7 @@ const asAdmin = (extra = {}) => ({ ...ORIGIN, cookie, ...extra });
     letter = r.json.notices[0];
     assert.equal(letter.status, 'draft');
     assert.equal(letter.title, '선생님도 힘들 수 있습니다.');
-    assert.equal(letter.author, '선생님 곁에, 진진쌤 드림.');
+    assert.equal(letter.author, '선생님의 곁에.\n진진쌤 드림.');
     assert.equal(letter.style, 'letter');
     const again = await call(adminNotices, { headers: { cookie } });
     assert.equal(again.json.notices.length, 1);
@@ -169,6 +174,12 @@ const asAdmin = (extra = {}) => ({ ...ORIGIN, cookie, ...extra });
     assert.equal(bad.status, 400);
     const bad2 = await call(adminNotices, { method: 'POST', headers: asAdmin(), body: { action: 'update', id: letter.id, rev: letter.rev, data: { ...letter, startAt: '2027-01-02T00:00:00Z', endAt: '2027-01-01T00:00:00Z' } } });
     assert.equal(bad2.status, 400);
+    const bad3 = await call(adminNotices, { method: 'POST', headers: asAdmin(), body: { action: 'update', id: letter.id, rev: letter.rev, data: { ...letter, author: '1\n2\n3\n4' } } });
+    assert.equal(bad3.status, 400, '서명은 3줄까지');
+    const store = require(path.join(ROOT, 'admin/api/_lib/notices-store'));
+    const { value, errors } = store.clean({ title: 't', body: 'b', author: '  선생님의   곁에. \r\n\n\n 진진쌤 드림.  ' }, null);
+    assert.deepEqual(errors, []);
+    assert.equal(value.author, '선생님의 곁에.\n진진쌤 드림.', '빈 줄·겹친 공백은 정리하고 줄 바꿈은 남겨요');
   });
 
   test('수정 충돌: 오래된 rev로 저장하면 409', async () => {

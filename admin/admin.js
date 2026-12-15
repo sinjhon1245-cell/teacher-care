@@ -797,8 +797,9 @@
               <span class="count" id="c-body"></span>
               <p class="help" id="h-body">빈 줄로 문단을 나눠요. <code>**굵게**</code> 로 굵은 글씨, 문단 앞에 <code>&gt; </code>를 붙이면 옅은 청록 상자로 강조돼요. HTML·스크립트는 글자 그대로 보여요.</p></div>
             <div class="field"><label for="f-author">작성자 표기(서명)</label>
-              <input class="input" id="f-author" name="author" maxlength="${LIMITS.author + 10}" value="${esc(f.author)}" placeholder="예: 선생님 곁에, 진진쌤 드림."${dis} aria-describedby="c-author">
-              <span class="count" id="c-author"></span></div>
+              <textarea class="textarea textarea-sign" id="f-author" name="author" rows="2" maxlength="${LIMITS.author + 10}" placeholder="예: 선생님의 곁에.&#10;진진쌤 드림."${dis} aria-describedby="h-author c-author">${esc(f.author)}</textarea>
+              <span class="count" id="c-author"></span>
+              <p class="help" id="h-author">줄을 바꾸면 서명도 그대로 줄을 나눠 보여요(최대 3줄).</p></div>
           </fieldset>
           <fieldset class="fs"><legend>모양</legend>
             <div class="field"><span class="field-label" id="l-style">형식</span>
@@ -976,6 +977,7 @@
       if (cur.title.trim().length > LIMITS.title) p.push(`제목은 ${LIMITS.title}자 이내로 적어 주세요.`);
       if (cur.body.trim().length > LIMITS.body) p.push(`본문은 ${LIMITS.body}자 이내로 적어 주세요.`);
       if (cur.author.trim().length > LIMITS.author) p.push(`작성자 표기는 ${LIMITS.author}자 이내로 적어 주세요.`);
+      if (cur.author.split('\n').filter(s => s.trim()).length > 3) p.push('작성자 표기는 3줄 이내로 적어 주세요.');
       if (forPublish && !cur.title.trim()) p.push('제목을 적어 주세요.');
       if (forPublish && !cur.body.trim()) p.push('본문을 적어 주세요.');
       const s = inputToIso(cur.start); const e2 = inputToIso(cur.end);

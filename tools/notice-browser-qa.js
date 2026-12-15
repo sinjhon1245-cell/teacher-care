@@ -122,7 +122,7 @@ async function expectPopup(page, title, why) {
     await frame.locator('#notice-dialog[open] #tcn-title').waitFor({ timeout: 6000 });
     assert.equal((await frame.locator('#tcn-title').textContent()).trim(), LETTER);
     assert.equal(await frame.locator('.tcn-kicker').textContent(), '제작자의 편지');
-    assert.equal(await frame.locator('.tcn-sign').textContent(), '선생님 곁에, 진진쌤 드림.');
+    assert.equal(await frame.locator('.tcn-sign').innerHTML(), '선생님의 곁에.<br>진진쌤 드림.', '서명은 두 줄로 나눠 보여요');
     await ap.fill('#f-title', LETTER + ' (미리보기 확인)');
     await ap.waitForTimeout(400);
     assert.equal((await frame.locator('#tcn-title').textContent()).trim(), LETTER + ' (미리보기 확인)');
