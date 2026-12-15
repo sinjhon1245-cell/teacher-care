@@ -61,6 +61,11 @@
       showLogin('로그인이 끝났어요. 다시 로그인해 주세요.');
       throw new ApiError('로그인이 필요해요.', 401, j);
     }
+    if (res.status === 503 && j && j.error === 'protection_unconfirmed' && !o.allow401) {
+      S.auth = null;
+      showLocked(j.message);
+      throw new ApiError(j.message, 503, j);
+    }
     if (!res.ok) {
       const msg = (j && (j.message || (Array.isArray(j.errors) && j.errors.join(' ')))) || `요청을 처리하지 못했어요(${res.status}).`;
       throw new ApiError(msg, res.status, j);
@@ -142,8 +147,10 @@
         <nav class="nav-links">${NAV.map(([k, l]) => `<a href="#/${k}" data-nav="${k}">${ICONS[k]}<span>${l}</span></a>`).join('')}</nav>
         <div class="nav-foot">
           <span class="env-chip ${ns === 'prod' ? 'env-prod' : 'env-dev'}" title="${ns === 'prod' ? '운영 데이터' : '검토용 데이터(운영과 분리)'}">${ns === 'prod' ? '운영' : '검토용 저장 공간'}</span>
-          <span class="nav-user">${S.auth && S.auth.expiresAt ? '로그인 유지 ~ ' + esc(fmtKst(S.auth.expiresAt).slice(5)) : ''}</span>
-          <button type="button" class="btn btn-secondary btn-sm" data-act="logout">로그아웃</button>
+          ${S.auth && S.auth.mode === 'vercel'
+            ? '<span class="nav-user">Vercel 계정으로 접속 중</span>'
+            : `<span class="nav-user">${S.auth && S.auth.expiresAt ? '로그인 유지 ~ ' + esc(fmtKst(S.auth.expiresAt).slice(5)) : ''}</span>
+          <button type="button" class="btn btn-secondary btn-sm" data-act="logout">로그아웃</button>`}
         </div>
       </aside>
       <main class="main" id="main" tabindex="-1"></main>
@@ -159,7 +166,7 @@
     closeEditorGuards();
     const a = S.auth || {};
     const problem = a.configured === false
-      ? '운영자 인증 환경 변수(ADMIN_PASSWORD_HASH·ADMIN_SESSION_SECRET)가 설정되지 않았어요. 설정 안내(docs/admin-operations.md)를 확인해 주세요.'
+      ? '운영자 인증 설정이 올바르지 않아요(ADMIN_PASSWORD_HASH·ADMIN_SESSION_SECRET 값을 확인하거나, 비밀번호 없이 쓰려면 두 변수를 지우세요). 설정 안내(docs/admin-operations.md)를 확인해 주세요.'
       : a.store && a.store !== 'ok' ? '저장소가 연결되지 않았거나 응답하지 않아요. 로그인할 수 없어요.' : '';
     $('#app').innerHTML = `<div class="login"><div class="login-card">
       <div class="brand"><img src="assets/brand/logo-symbol.png" alt="" width="32" height="32"><div><span class="brand-name">선생님 곁에</span><span class="brand-sub">운영자 화면</span></div></div>
@@ -172,7 +179,7 @@
         <p class="errors" id="login-err" hidden></p>
         <button type="submit" class="btn btn-primary" id="login-btn">로그인</button>
       </form>
-      <p class="help">운영자 전용 화면이에요. 로그인은 12시간 유지되고, 비밀번호를 여러 번 틀리면 잠시 막혀요.</p>
+      <p class="help">운영자 전용 화면이에요. 로그인은 90일 동안 유지되고, 비밀번호를 여러 번 틀리면 잠시 막혀요.</p>
     </div></div>`;
     const pw = $('#pw');
     pw.focus();
@@ -193,6 +200,19 @@
         pw.select();
       } finally { btn.disabled = false; }
     });
+  }
+
+  // Vercel 계정 방식에서 접속 보호가 확인되지 않을 때: 비밀번호 칸 없이 잠금 안내만 보여요
+  function showLocked(message) {
+    closeEditorGuards();
+    $('#app').innerHTML = `<div class="login"><div class="login-card">
+      <div class="brand"><img src="assets/brand/logo-symbol.png" alt="" width="32" height="32"><div><span class="brand-name">선생님 곁에</span><span class="brand-sub">운영자 화면</span></div></div>
+      <h1>운영자 기능을 잠갔어요</h1>
+      <div class="box box-caution" role="alert">${esc(message || '접속 보호를 확인하지 못했어요.')}</div>
+      <button type="button" class="btn btn-secondary" id="locked-retry">다시 확인</button>
+      <p class="help">이 화면은 Vercel 계정 인증으로만 열려요. 보호가 확인되면 바로 다시 쓸 수 있어요.</p>
+    </div></div>`;
+    $('#locked-retry').addEventListener('click', () => location.reload());
   }
 
   // ───────────────────────── 라우팅 ─────────────────────────
@@ -1080,18 +1100,24 @@
       <div class="page-head"><div><h1 class="page-title">설정</h1><p class="page-meta">연결 상태는 이 화면을 연 시각(${esc(fmtKst(new Date().toISOString()))}) 기준이에요</p></div>
         <div class="page-actions"><button type="button" class="btn btn-secondary" data-act="refresh">다시 확인</button></div></div>
       <div class="grid-2">
-        <section class="card"><div class="card-head"><h2 class="card-title">로그인</h2></div>
+        ${auth.mode === 'vercel' ? `<section class="card"><div class="card-head"><h2 class="card-title">접속 보호</h2></div>
+          <dl class="kv">
+            <dt>접속 방식</dt><dd>Vercel 계정 인증 — Vercel에 로그인한 팀 구성원만 이 화면과 운영자 API를 열 수 있어요. 별도 비밀번호는 없어요.</dd>
+            <dt>보호 확인</dt><dd>${ok(auth.protection === 'on', '켜져 있음', '확인 안 됨')}<br><span class="muted small">서버가 이 주소를 로그인 없이 직접 열어 Vercel 로그인으로 넘어가는지 확인해요. 보호가 꺼지면 운영자 기능이 자동으로 잠겨요.</span></dd>
+            <dt>로그인 유지</dt><dd>Vercel 로그인을 따라가요. vercel.com에 로그인된 브라우저라면 따로 입력할 것이 없어요.</dd>
+          </dl>
+        </section>` : `<section class="card"><div class="card-head"><h2 class="card-title">로그인</h2></div>
           <dl class="kv">
             <dt>상태</dt><dd>${ok(auth.authenticated, '로그인됨', '로그인 안 됨')}</dd>
             <dt>로그인 시각</dt><dd>${esc(fmtKst(auth.loginAt))}</dd>
-            <dt>자동 로그아웃</dt><dd>${esc(fmtKst(auth.expiresAt))} (12시간)</dd>
+            <dt>자동 로그아웃</dt><dd>${esc(fmtKst(auth.expiresAt))} (90일)</dd>
             <dt>인증 방식</dt><dd>서버가 확인하는 운영자 비밀번호 + 서명한 HttpOnly 쿠키. 비밀번호 원문은 어디에도 저장하지 않아요.</dd>
           </dl>
           <div class="page-actions">
             <button type="button" class="btn btn-secondary" data-act="logout">이 브라우저 로그아웃</button>
             <button type="button" class="btn btn-danger" data-act="logout-all">모든 기기에서 로그아웃</button>
           </div>
-        </section>
+        </section>`}
         <section class="card"><div class="card-head"><h2 class="card-title">서비스 연결</h2></div>
           ${st && st.error ? `<p class="box box-danger">상태를 확인하지 못했어요. ${esc(st.error.message)}</p>` : `<dl class="kv">
             <dt>저장 공간</dt><dd>${st.namespace === 'prod' ? '<span class="env-chip env-prod">운영</span> 공개 사이트와 같은 데이터' : '<span class="env-chip env-dev">검토용</span> 운영 데이터와 분리된 검토용 데이터예요'}</dd>
@@ -1110,7 +1136,9 @@
         </section>
         <section class="card"><div class="card-head"><h2 class="card-title">운영 안내</h2></div>
           <ol class="steps">
-            <li>비밀번호 바꾸기: 저장소의 <code>node tools/admin-password-hash.js</code>로 새 값을 만들고 Vercel 운영자 프로젝트의 <code>ADMIN_PASSWORD_HASH</code>를 바꾼 뒤 다시 배포 → ‘모든 기기에서 로그아웃’.</li>
+            ${auth.mode === 'vercel'
+              ? '<li>접속: vercel.com에 로그인된 브라우저에서 이 주소를 열면 바로 들어와요. Vercel 팀에 사람을 추가하면 그 사람도 들어올 수 있으니 팀 구성원을 늘릴 때 주의해요.</li>'
+              : '<li>비밀번호 바꾸기: 저장소의 <code>node tools/admin-password-hash.js</code>로 새 값을 만들고 Vercel 운영자 프로젝트의 <code>ADMIN_PASSWORD_HASH</code>를 바꾼 뒤 다시 배포 → ‘모든 기기에서 로그아웃’.</li>'}
             <li>삽화 추가: 사이트 assets/notice/에 파일을 넣고 notice.js·notice-shared.js 목록에 함께 등록(코드 배포 필요).</li>
             <li>링크 허용 주소 추가도 같은 두 파일을 함께 고쳐요.</li>
             <li>자세한 안내: 저장소 docs/admin-operations.md</li>
@@ -1148,7 +1176,11 @@
       $('[data-act="reload-page"]').addEventListener('click', () => location.reload());
       return;
     }
-    if (!S.auth.authenticated) { showLogin(''); return; }
+    if (!S.auth.authenticated) {
+      if (S.auth.mode === 'vercel') showLocked(S.auth.message || (S.auth.store !== 'ok' ? '저장소가 연결되지 않았어요.' : ''));
+      else showLogin('');
+      return;
+    }
     shell();
     if (!location.hash) history.replaceState(null, '', '#/dashboard');
     lastHash = location.hash;

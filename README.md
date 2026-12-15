@@ -450,7 +450,8 @@ npx serve .
 공지는 코드를 고치거나 다시 배포하지 않고 운영자 화면에서 쓰고 게시해요(1분 안에 반영). `data/updates.js`의 지원 정보 변경 내역과는 별개예요(그대로 유지).
 설정·사용법·통계 기준·비용은 [`docs/admin-operations.md`](docs/admin-operations.md).
 
-- 로컬: `node tools/dev-server.js`(공개 4300·운영자 4310, 메모리 저장소)
+- 운영자 화면: https://teacher-care-admin.vercel.app/ — Vercel에 로그인된 브라우저로 열면 바로 들어와요(별도 비밀번호 없음, Vercel 팀 구성원만).
+- 로컬: `node tools/dev-server.js`(공개 4300·운영자 4310, 메모리 저장소, 로컬만 비밀번호 방식)
 - 점검: `node tools/check-admin.js`, `node tools/notice-browser-qa.js`, `node tools/sync-admin-shared.js --check`, `node tools/build-catalog.js --check`
 
 ## 만든 사람 표시

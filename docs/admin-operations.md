@@ -20,7 +20,7 @@
 └─ 운영자 화면 — Vercel 프로젝트 teacher-care-admin (Root Directory: admin)
     admin/index.html · admin.js · admin.css               대시보드·이용 분석·공지 관리·설정
     admin/preview.html · preview.js · preview/notice.*    공지 미리보기(공개 사이트와 같은 파일의 복사본)
-    admin/api/auth.js · notices.js · stats.js             로그인·공지 쓰기·통계 읽기(로그인 필요)
+    admin/api/auth.js · notices.js · stats.js             접속 상태·공지 쓰기·통계 읽기(Vercel 로그인 + 보호 확인)
     admin/vercel.json                                      CSP·캐시 금지·검색 제외·액자 금지 머리글
 
 저장소(데이터): Upstash Redis(Vercel Marketplace, 무료 플랜) — 두 프로젝트가 같은 DB를 써요
@@ -30,28 +30,28 @@
 - 공용 서버 코드(`api/_lib/shared/`)와 미리보기 파일은 원본이 저장소 루트 쪽에 있고, `node tools/sync-admin-shared.js`가 `admin/`으로 복사해요. CI가 `--check`로 어긋남을 막아요.
 - 함수 수: 공개 2개 + 운영자 3개(Hobby 한도 12개 안).
 
-## 2. 운영자 화면 주소·인증
+## 2. 운영자 화면 주소·접속
 
 - 주소: `https://teacher-care-admin.vercel.app/` — 공개 사이트 어디에서도 연결하지 않고, `noindex`·`robots` 제외를 걸었어요. 숨은 주소는 보호 수단이 아니에요.
-- 운영자 화면에 들어가려면 **두 겹**을 모두 통과해야 해요.
-- **1겹(Vercel): 배포 보호(Vercel Authentication, 범위 ‘모든 배포’ `all`)**
-  - 운영자 프로젝트는 Production 주소를 포함한 모든 주소가 Vercel 로그인을 요구해요. 팀 JinJin의 구성원은 소유자 1명뿐이라 이 계정만 통과해요.
-  - 공개 프로젝트(`teacher-care`)는 그대로 `all_except_custom_domains`예요(대표 주소는 누구나, Preview는 Vercel 로그인).
-  - 이 보호를 끄거나 범위를 줄이지 마세요(AGENTS.md 1절: 보안 수준 변경은 사전 확인).
-- **2겹(서버): 운영자 비밀번호 로그인**
-  - 비밀번호는 scrypt 해시(`ADMIN_PASSWORD_HASH`)로만 서버 환경 변수에 두고, 원문은 어디에도 저장하지 않아요.
-  - 로그인하면 서명한 쿠키 `__Host-tc_admin`(HttpOnly·Secure·SameSite=Strict, 12시간)을 줘요. 서명 키는 `ADMIN_SESSION_SECRET`.
-  - 모든 운영자 API가 서버에서 쿠키를 확인해요(화면 숨기기·클라이언트 비교가 아니에요). 바꾸는 요청은 같은 주소(Origin)·전용 머리글(`X-TC-Admin`)·`Sec-Fetch-Site`·JSON 형식까지 확인해요.
-  - 같은 접속 출처에서 15분에 5번 틀리면 잠시 막고, 전체 실패가 한 시간 50번을 넘어도 막아요.
-  - ‘모든 기기에서 로그아웃’은 세션 버전을 올려 이전 쿠키를 모두 무효로 만들어요.
+- **접속 방법(기본): Vercel 계정 인증만 — 별도 비밀번호 없음.** vercel.com에 로그인된 브라우저에서 주소를 열면 바로 들어와요. 로그인돼 있지 않으면 Vercel 로그인 화면으로 넘어가요.
+- **보호 장치**
+  - **Vercel 배포 보호(Vercel Authentication, 범위 ‘All Deployments’ `all`)**: Production 주소를 포함한 운영자 프로젝트의 모든 주소·API가, 요청이 함수에 닿기 전에 Vercel 로그인과 팀 구성원 여부를 확인받아요. 팀 JinJin의 구성원은 소유자 1명뿐이라 이 계정만 들어와요. Hobby(무료) 요금제에서 동작하는 것을 확인했어요(2026-12-15).
+  - **서버의 보호 확인(잠금 장치)**: 운영자 API는 요청이 들어온 주소의 정적 파일을 로그인 정보 없이 직접 열어 봐서, Vercel 로그인으로 넘어가는지(401 또는 `vercel.com/sso-api`로 이동) 확인해요. 보호가 꺼졌거나 확인되지 않으면 모든 운영자 기능을 잠가요(503, 화면에는 잠금 안내). 결과는 함수 인스턴스마다 5분(실패는 15초) 기억해요.
+  - **요청 위조 방어**: 바꾸는 요청은 같은 주소(Origin)·전용 머리글(`X-TC-Admin`)·`Sec-Fetch-Site`·JSON 형식까지 확인해요.
   - 응답은 `no-store`·`noindex`·`X-Frame-Options: DENY`, 화면은 CSP(`script-src 'self'`)로 외부 스크립트를 막아요.
+- **지킬 것**
+  - Deployment Protection을 끄거나 범위를 줄이지 마세요(줄이면 운영자 기능이 잠겨요). 공개 프로젝트(`teacher-care`)는 그대로 `all_except_custom_domains`예요(대표 주소는 누구나, Preview는 Vercel 로그인).
+  - Vercel 팀에 사람을 추가하면 그 사람도 운영자 화면에 들어와요.
+  - 운영자 배포의 공유 링크(Share)·자동화 우회 비밀값(Protection Bypass for Automation)을 만들지 마세요. 그 링크·값을 가진 사람은 Vercel 로그인 없이 들어올 수 있어요.
 
-### 비밀번호 바꾸기
+### (선택) 비밀번호를 한 겹 더 두기
 
-1. 내 컴퓨터 저장소 폴더에서 `node tools/admin-password-hash.js` → 새 비밀번호를 두 번 입력(화면에 안 보여요).
-2. 두 값이 **클립보드에만** 복사돼요(화면·파일·로그에 남지 않아요).
-3. Vercel → `teacher-care-admin` → Settings → Environment Variables에서 기존 `ADMIN_PASSWORD_HASH`·`ADMIN_SESSION_SECRET`을 지우고, Key 칸에 붙여 넣어 두 변수를 다시 만들어요(Production·Preview, Sensitive).
-4. Deployments → 최신 Production 배포 → Redeploy. 기존 로그인은 모두 끝나요.
+기본은 비밀번호가 없어요. Vercel 로그인 위에 비밀번호를 더 두고 싶을 때만:
+
+1. 내 컴퓨터 저장소 폴더에서 `node tools/admin-password-hash.js` → 비밀번호를 두 번 입력(길이 제한 없음, 화면에 안 보여요). 두 값이 **클립보드에만** 복사돼요.
+2. Vercel → `teacher-care-admin` → Settings → Environment Variables의 Key 칸에 붙여 넣어 `ADMIN_PASSWORD_HASH`·`ADMIN_SESSION_SECRET`을 만들어요(Production·Preview, Sensitive).
+3. Deployments → 최신 Production 배포 → Redeploy. 이때부터는 비밀번호 로그인만 받아요(로그인 90일 유지, 같은 접속 출처 15분 5회·전체 1시간 50회 실패 시 잠시 막음, ‘모든 기기에서 로그아웃’ 가능).
+4. 다시 비밀번호 없이 쓰려면 두 변수를 지우고 Redeploy해요. `ADMIN_PASSWORD_HASH`가 있는데 값이 잘못되면 Vercel 방식으로 넘어가지 않고 막아요.
 
 ## 3. 설정 상태와 처음 설정 순서
 
@@ -59,17 +59,19 @@
 | --- | --- |
 | 공개 프로젝트 | `teacher-care` (Root Directory: 저장소 루트, 저장소 루트 `.vercelignore`가 `/admin`을 뺌) |
 | 운영자 프로젝트 | `teacher-care-admin` (Root Directory: `admin`, `admin/.vercelignore` 사용, Production 브랜치 `main`) |
-| 저장소 | Upstash Redis(Vercel Marketplace, Free 플랜) — 두 프로젝트에 같은 DB 연결(Production·Preview) |
-| 운영자 환경 변수 | `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET`(Sensitive), 저장소 연결이 넣는 `KV_REST_API_URL`·`KV_REST_API_TOKEN` 등 |
+| 저장소 | Upstash Redis `teacher-care-redis`(Vercel Marketplace, Free 플랜, 지역 iad1, 자동 업그레이드·Prod Pack 꺼짐) — 두 프로젝트에 같은 DB 연결(Production·Preview) |
+| 운영자 접속 | Vercel Authentication ‘All Deployments’(비밀번호 없음, 2절) |
+| 운영자 환경 변수 | 저장소 연결이 넣는 `KV_REST_API_URL`·`KV_REST_API_TOKEN`·`KV_REST_API_READ_ONLY_TOKEN` 등만. 선택한 경우에만 `ADMIN_PASSWORD_HASH`·`ADMIN_SESSION_SECRET` |
 
 - **`.vercelignore` 주의:** Vercel은 Root Directory 안에 `.vercelignore`가 없으면 **저장소 루트의 파일을 써요.** 그래서 `admin/.vercelignore`를 지우면 운영자 배포에서 `admin/`이 통째로 빠져 모든 주소가 404가 돼요(2026-12-15 첫 배포에서 확인). 두 파일 모두 지우지 마세요.
-- 예전 Upstash DB `upstash-kv-crimson-pocket`은 쓰이지 않은 채 보관(archived)됐어요(사이트 코드가 이 DB를 쓴 적이 없어 옮길 데이터가 없어요). 지우지 않고 그대로 두고, 새 무료 DB를 연결했어요.
+- 예전 Upstash DB `upstash-kv-crimson-pocket`은 쓰이지 않은 채 보관(archived)됐어요(사이트 코드가 이 DB를 쓴 적이 없어 옮길 데이터가 없어요). DB는 지우지 않고 그대로 두고, `teacher-care` 프로젝트와의 연결만 풀어(같은 이름의 환경 변수가 겹치지 않게) 새 무료 DB `teacher-care-redis`를 연결했어요(2026-12-15).
+- **Upstash 무료 DB는 요청이 약 30일 없으면 보관·삭제돼요**(15일째 경고 메일). 공개 사이트가 매일 통계·공지를 읽고 쓰므로 운영 중에는 해당하지 않지만, 사이트를 오래 멈추면 다시 생길 수 있어요.
 
 처음부터 다시 만들 때의 순서
 1. Vercel → Storage → Create Database → Upstash for Redis → **Free** 플랜(자동 업그레이드·Prod Pack 끄기) → `teacher-care`·`teacher-care-admin`에 연결(Production·Preview).
 2. 운영자 프로젝트: 같은 GitHub 저장소 → 이름 `teacher-care-admin`, Root Directory `admin`, Framework `Other`, 빌드 명령 없음 → Deployment Protection의 Vercel Authentication을 ‘All Deployments’로.
-3. 위 ‘비밀번호 바꾸기’ 1~3으로 환경 변수를 넣고 다시 배포.
-4. 운영자 주소 → Vercel 로그인 → 운영자 비밀번호 로그인 → 설정 화면에서 ‘저장소 연결됨’·‘공개 공지 API 응답함’ 확인.
+3. 다시 배포 → 운영자 주소를 Vercel에 로그인된 브라우저로 열기 → 설정 화면에서 ‘보호 확인: 켜져 있음’·‘저장소 연결됨’·‘공개 공지 API 응답함’ 확인.
+4. 로그인하지 않은 상태(시크릿 창)로 운영자 주소와 `/api/notices`를 열어 Vercel 로그인 화면으로 넘어가는지 확인.
 5. 공개 사이트에서 `/admin/index.html`·`/api/auth`가 404인지 확인.
 
 ## 4. 공지 쓰기·수정·예약·게시·종료
@@ -151,18 +153,20 @@ Vercel Web Analytics는 이 프로젝트에서 꺼져 있었고(과거 기록 �
 | --- | --- | --- |
 | Upstash Redis 명령 | 방문 1회 ≈ 7~10개(세션 3~4 + 화면·항목 조회마다 1). 공지 읽기는 CDN이 30초 보관해 지역 CDN마다 30초에 최대 1개 | 월 50만 개(무료 플랜) |
 | Vercel 함수 호출 | 방문 1회 ≈ 5~8회(통계) + 공지 읽기(CDN 보관 덕분에 적음) | Hobby 포함량 안(정확한 수치는 Vercel 요금 페이지에서 확인) |
-| 저장 용량 | 하루 해시 1개(수백 필드) × 400일 + 공지 | 256MB |
+| 저장 용량 | 하루 해시 1개(수백 필드) × 400일 + 공지 | 250MB |
+| 운영자 보호 확인 | 운영자 API를 쓸 때 함수 인스턴스마다 5분에 1번 정적 파일 요청(함수 호출 아님) | 영향 거의 없음 |
 
 - 하루 방문 300회 ≈ 월 10~17만 명령, 1,000회 ≈ 월 30~36만 명령으로 무료 한도 안이에요. 하루 1,300회를 넘게 꾸준히 오면 한도에 가까워져요.
-- 한도를 넘으면(무료 플랜은 과금 없이 제한될 수 있음 — Upstash 정책 확인 필요) 통계가 덜 쌓이고 공지가 잠시 안 보일 수 있지만, 공개 사이트의 안내·연락처는 그대로예요. 그때는 통계 표본 수집이나 유료 전환 중 하나를 골라 승인받아 진행해요.
+- **한도를 넘으면**: Upstash 무료 플랜은 넘는 명령을 오류(`ERR max requests limit exceeded`)로 거절하고, 초당 한도(1만)는 잠시 늦춰 처리해요. 결제 수단을 넣고 직접 업그레이드하기 전에는 요금이 생기지 않아요(이 DB는 결제 수단 없음·자동 업그레이드 꺼짐). 이때 공개 사이트는 공지만 조용히 빠지고 통계가 덜 쌓일 뿐, 안내·연락처·모든 화면은 그대로예요(저장소 장애 시험으로 확인: `check-admin.js`, `notice-browser-qa.js`). 한도에 가까워지면 통계 표본 수집이나 유료 전환 중 하나를 골라 승인받아 진행해요.
+- 근거: Upstash 문서(요금·FAQ·max requests limit), Vercel Storage의 플랜 표시(Free: 월 50만 명령·초당 1만·250MB, 결제 수단 불필요). 2026-12-15 확인.
 
 ## 8. 로컬 확인·점검
 
 ```bash
 node tools/dev-server.js          # 공개 http://localhost:4300 · 운영자 http://localhost:4310 (메모리 저장소)
-                                  # 로컬 비밀번호: local-dev-only (TC_DEV_ADMIN_PASSWORD로 바꿀 수 있어요)
+                                  # 로컬은 Vercel 보호가 없어 비밀번호 방식: local-dev-only (TC_DEV_ADMIN_PASSWORD로 바꿀 수 있어요)
                                   # 장애 시험: http://localhost:4300/__dev/store?mode=down → ?mode=memory
-node tools/check-admin.js         # 공지·인증·통계 API 점검 20개(메모리 저장소)
+node tools/check-admin.js         # 공지·인증(Vercel 방식·비밀번호 방식)·통계 API 점검 25개(메모리 저장소)
 node tools/notice-browser-qa.js   # 팝업 규칙·운영자 화면 브라우저 점검 21개(Playwright 필요, QA_SCREEN_DIR로 캡처)
 node tools/sync-admin-shared.js   # 공용 파일을 admin/으로 복사(--check: 어긋나면 실패)
 node tools/build-catalog.js       # 데이터의 화면·항목 목록으로 catalog.json 갱신(--check)
@@ -189,12 +193,12 @@ node tools/build-catalog.js       # 데이터의 화면·항목 목록으로 cat
 - 책과 새싹: *Minimal flat line illustration of an open book with a small green sprout growing from its pages, deep teal (#1D5C57) 2px outlines, beige (#F3EDE3) and soft mint (#E6F0EC) fills, transparent background, 4:3, no text, no people, calm and hopeful.*
 - 햇살 드는 책상: *Minimal flat line illustration of a tidy teacher's desk by a window with soft morning light, a mug and a notebook, deep teal (#1D5C57) 2px outlines, warm beige (#F3EDE3) and pale peach (#F7E8D8) fills, transparent background, 4:3, no text, no people, gentle and restful.*
 
-## 10. 배포·승인 체크리스트
+## 10. 배포 체크리스트
 
-운영자 승인이 필요한 일: Upstash DB 되살리기·연결, `teacher-care-admin` 프로젝트 만들기·환경 변수, 배포 보호 범위, `main` 병합(Production 배포), 첫 공지 실제 게시.
+개발 흐름과 먼저 확인받는 일은 `AGENTS.md` 1절을 따라요. 운영자 공지의 실제 게시는 운영자가 직접 해요.
 
-1. Draft PR의 Preview에서 공개 사이트 회귀 확인(지역 선택·홈·메뉴·공유 주소·모바일), `/admin/index.html` 404 확인.
-2. 저장소·운영자 프로젝트 준비(3절) → 운영자 Preview에서 로그인·공지 저장·미리보기 확인(`tc:dev` 공간이라 운영 데이터와 섞이지 않아요).
-3. 배포일에 asset version(`index.html`)을 그날 값으로, 공개 `data/updates.js` 항목과 `tools/release-browser-qa.js`의 최신 id를 함께 맞춰요(공개 내역에 넣을지는 운영자가 정해요).
-4. 승인 후 squash 병합 → Vercel Production 배포·커밋·asset version 확인 → 운영자 화면 설정에서 ‘공개 공지 API 응답함’ 확인.
-5. 첫 공지 게시 기간을 정해 게시(승인 후) → 공개 사이트에서 홈 진입 시 한 번 뜨는지 확인.
+1. PR의 Preview에서 공개 사이트 회귀 확인(지역 선택·홈·메뉴·공유 주소·모바일), `/admin/index.html`·`/api/auth` 404 확인.
+2. 운영자 Preview(`tc:dev` 공간이라 운영 데이터와 섞이지 않아요)에서 공지 저장·미리보기·예약·게시·수정·종료와 공개 Preview의 팝업·통계를 확인하고, 시험 공지는 보관 → 영구 삭제로 정리해요.
+3. 배포일에 asset version(`index.html`)을 그날 값으로. 공개 지원 정보가 바뀌었을 때만 `data/updates.js` 항목과 `tools/release-browser-qa.js`의 최신 id를 함께 맞춰요.
+4. CI 통과 → squash 병합 → 두 프로젝트의 Production 배포 커밋·asset version 확인 → 운영자 화면 설정에서 ‘보호 확인: 켜져 있음’·‘저장소 연결됨’·‘공개 공지 API 응답함’·저장 공간 ‘운영’ 확인. 운영(`tc:prod`)에서는 시험 공지·시험 방문을 만들지 않아요.
+5. 첫 공지(제작자의 편지)는 운영자가 직접 내용을 고친 뒤 게시해요 → 공개 사이트에서 지역을 고른 뒤 홈에 들어갈 때 한 번 뜨는지 확인.

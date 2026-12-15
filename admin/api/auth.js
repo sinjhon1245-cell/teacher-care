@@ -1,5 +1,7 @@
-// 운영자 로그인 상태·로그인·로그아웃 — /api/auth
-//   GET                             → { authenticated, expiresAt, configured, store, namespace }
+// 운영자 접속 상태·로그인·로그아웃 — /api/auth
+//   GET                             → { authenticated, mode, protection, expiresAt, loginAt, configured, store, namespace }
+//                                      mode: 'vercel'(Vercel 계정으로 접속, 비밀번호 없음) | 'password' | null
+//   아래 POST는 비밀번호 방식에서만 쓰여요(Vercel 방식에서는 로그인·로그아웃이 Vercel 계정으로 이뤄져요)
 //   POST { action: 'login', password }      → 세션 쿠키 발급
 //   POST { action: 'logout' }               → 이 브라우저 로그아웃
 //   POST { action: 'logout-all' }           → 모든 기기의 세션 무효(로그인 필요)
@@ -14,13 +16,22 @@ const { guard, reply } = require('./_lib/guard');
 module.exports = async function handler(req, res) {
   if (req.method === 'GET') {
     const kv = kvFromEnv();
+    const mode = auth.mode();
     let session = null;
+    let protection = null;
     let store = kv ? 'ok' : 'unavailable';
-    if (kv) { try { session = await auth.checkSession(req, kv); } catch (e) { store = 'error'; } }
+    if (mode === 'vercel') {
+      protection = await auth.protectionStatus(req);
+      if (protection === 'on' && kv) session = { mode };
+    } else if (mode === 'password' && kv) {
+      try { session = await auth.checkSession(req, kv); } catch (e) { store = 'error'; }
+    }
     reply(res, 200, {
-      authenticated: !!session, expiresAt: session ? new Date(session.exp * 1000).toISOString() : null,
-      loginAt: session ? new Date(session.iat * 1000).toISOString() : null,
-      configured: auth.configured(), store, namespace: namespace()
+      authenticated: !!session, mode, protection,
+      message: protection && protection !== 'on' ? auth.PROTECTION_MESSAGE[protection] : null,
+      expiresAt: session && session.exp ? new Date(session.exp * 1000).toISOString() : null,
+      loginAt: session && session.iat ? new Date(session.iat * 1000).toISOString() : null,
+      configured: !!mode, store, namespace: namespace()
     });
     return;
   }
@@ -45,7 +56,9 @@ module.exports = async function handler(req, res) {
   if (body.action !== 'login') { reply(res, 400, { error: 'bad_request' }); return; }
   const kv = kvFromEnv();
   if (!kv) { reply(res, 503, { error: 'store_unavailable', message: '저장소가 연결되지 않아 로그인할 수 없어요.' }); return; }
-  if (!auth.configured()) { reply(res, 503, { error: 'auth_not_configured', message: '운영자 인증 환경 변수가 설정되지 않았어요.' }); return; }
+  const mode = auth.mode();
+  if (mode === 'vercel') { reply(res, 400, { error: 'password_not_used', message: '이 운영자 화면은 Vercel 계정으로 접속해요. 비밀번호가 없어요.' }); return; }
+  if (!mode) { reply(res, 503, { error: 'auth_not_configured', message: '운영자 인증 설정이 올바르지 않아요.' }); return; }
   try {
     if (await auth.loginBlocked(req, kv)) { reply(res, 429, { error: 'too_many_attempts', message: '로그인 실패가 많아 잠시 막았어요. 15분 뒤 다시 시도해 주세요.' }); return; }
     const ok = typeof body.password === 'string' && await auth.verifyPassword(body.password, process.env.ADMIN_PASSWORD_HASH);

@@ -67,6 +67,7 @@ Explore → Plan → Implement → Test → PR → Merge → Production → Veri
 - 비밀값(관리자 비밀번호·해시·세션 서명 키·Redis 토큰·API 토큰)은 Vercel 환경 변수에만 둬요. 저장소(공개)·브라우저 코드·채팅·로그·PR·이슈에 쓰지 않아요.
 - 비밀번호처럼 사람이 정하는 값은 운영자가 직접 입력해요(`node tools/admin-password-hash.js`는 값을 화면에 띄우지 않고 클립보드에만 복사해요). AI 도구가 대신 입력하지 않아요.
 - 운영자 화면·운영자 API는 서버에서 인증해요(숨은 주소·robots·클라이언트 비교로 보호하지 않아요). 쓰기 요청은 인증·입력 검증·요청 위조 방어를 거치고 응답은 `no-store`예요.
+- 운영자 접속은 Vercel 계정 인증이에요(운영자 프로젝트 Deployment Protection ‘All Deployments’, 2026-12-15부터 비밀번호 없음). 서버가 그 보호가 켜져 있는지 직접 확인하고, 확인되지 않으면 운영자 기능을 잠가요. 이 보호를 끄거나 범위를 줄이지 않고, 운영자 배포의 공유 링크·자동화 우회 비밀값(Protection Bypass)을 만들지 않아요. Vercel 팀 구성원 추가는 운영자 권한 추가와 같아요(1절 ‘민감한 권한 변경’).
 - 운영자 공지 본문은 제한된 서식만 허용하고 HTML은 글자로 보여요. 링크·삽화는 허용 목록만.
 - Redis 키 공간은 Production `tc:prod:`, Preview·로컬 `tc:dev:`로 나눠요. Preview·시험에서 운영 키를 건드리지 않아요.
 

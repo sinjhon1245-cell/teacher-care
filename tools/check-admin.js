@@ -298,6 +298,96 @@ const asAdmin = (extra = {}) => ({ ...ORIGIN, cookie, ...extra });
     assert.equal(r.status, 429);
   });
 
+  // ── Vercel 계정 방식(비밀번호 없음): 서버가 Vercel 접속 보호를 직접 확인하고, 확인 안 되면 잠가요 ──
+  const realFetch = global.fetch;
+  const probeCalls = [];
+  // 주소별로 ‘로그인 없이 열었을 때’의 응답을 흉내 내요
+  const PROBE = {
+    'vp-on.test': () => ({ status: 302, location: 'https://vercel.com/sso-api?url=https%3A%2F%2Fvp-on.test%2Findex.html' }),
+    'vp-401.test': () => ({ status: 401 }),
+    'vp-off.test': () => ({ status: 200 }),
+    'vp-evil.test': () => ({ status: 302, location: 'https://evil.test/sso-api' }),
+    'vp-down.test': () => { throw new Error('network'); }
+  };
+  const useVercelMode = () => {
+    delete process.env.ADMIN_PASSWORD_HASH;
+    process.env.VERCEL_ENV = 'preview';
+    global.fetch = async (url, init) => {
+      probeCalls.push([url, init && init.redirect, init && init.headers && init.headers.cookie]);
+      const host = new URL(url).host;
+      const r = (PROBE[host] || (() => { throw new Error('unexpected ' + url); }))();
+      return { status: r.status, headers: new Headers(r.location ? { location: r.location } : {}), body: null };
+    };
+  };
+  const restorePasswordMode = () => { global.fetch = realFetch; delete process.env.VERCEL_ENV; process.env.ADMIN_PASSWORD_HASH = HASH; };
+  const V = host => ({ host, origin: 'https://' + host, 'x-tc-admin': '1', 'content-type': 'application/json' });
+
+  test('Vercel 방식: 보호가 확인되면 비밀번호 없이 들어오고, 확인은 로그인 정보 없이 같은 주소로 해요', async () => {
+    useVercelMode();
+    assert.equal(adminAuth.mode(), 'vercel');
+    const me = await call(adminAuthApi, { headers: { host: 'vp-on.test' } });
+    assert.equal(me.json.authenticated, true);
+    assert.equal(me.json.mode, 'vercel');
+    assert.equal(me.json.protection, 'on');
+    assert.equal(me.json.namespace, 'dev');
+    assert.deepEqual(probeCalls[0], ['https://vp-on.test/index.html', 'manual', undefined]);
+    const list = await call(adminNotices, { headers: { host: 'vp-on.test' } });
+    assert.equal(list.status, 200);
+    assert.match(list.headers['cache-control'], /no-store/);
+    assert.equal(probeCalls.length, 1, '확인 결과는 잠시 기억해요');
+    assert.equal((await call(adminNotices, { headers: { host: 'vp-401.test' } })).status, 200);
+    assert.equal((await call(adminStats, { url: '/api/stats?from=2026-01-01', headers: { host: 'vp-on.test' } })).status, 200);
+  });
+
+  test('Vercel 방식: 바꾸는 요청은 여전히 요청 위조 방어를 거쳐요', async () => {
+    const body = { action: 'create', data: { type: 'popup', style: 'plain', title: '위조 시험', body: '본문' } };
+    assert.equal((await call(adminNotices, { method: 'POST', headers: { ...V('vp-on.test'), origin: 'https://evil.test' }, body })).status, 403);
+    assert.equal((await call(adminNotices, { method: 'POST', headers: { ...V('vp-on.test'), 'x-tc-admin': '' }, body })).status, 403);
+    assert.equal((await call(adminNotices, { method: 'POST', headers: { ...V('vp-on.test'), 'sec-fetch-site': 'cross-site' }, body })).status, 403);
+    const ok = await call(adminNotices, { method: 'POST', headers: V('vp-on.test'), body });
+    assert.equal(ok.status, 200);
+    const arc = await call(adminNotices, { method: 'POST', headers: V('vp-on.test'), body: { action: 'archive', id: ok.json.notice.id, rev: ok.json.notice.rev } });
+    assert.equal(arc.status, 200);
+    const del = await call(adminNotices, { method: 'POST', headers: V('vp-on.test'), body: { action: 'purge', id: ok.json.notice.id, rev: arc.json.notice.rev } });
+    assert.equal(del.status, 200);
+  });
+
+  test('Vercel 방식: 보호가 꺼졌거나 확인되지 않으면 모든 운영자 기능을 잠가요', async () => {
+    for (const host of ['vp-off.test', 'vp-evil.test', 'vp-down.test']) {
+      const r = await call(adminNotices, { headers: { host } });
+      assert.equal(r.status, 503, host);
+      assert.equal(r.json.error, 'protection_unconfirmed', host);
+      assert.equal(r.json.protection, host === 'vp-off.test' ? 'off' : 'unknown', host);
+      const w = await call(adminNotices, { method: 'POST', headers: V(host), body: { action: 'create', data: { type: 'popup', title: 'x', body: 'y' } } });
+      assert.equal(w.status, 503, host);
+      assert.equal((await call(adminStats, { url: '/api/stats?from=2026-01-01', headers: { host } })).status, 503, host);
+      const me = await call(adminAuthApi, { headers: { host } });
+      assert.equal(me.json.authenticated, false, host);
+      assert.ok(me.json.message, host);
+    }
+  });
+
+  test('Vercel 방식: 비밀번호 로그인은 받지 않아요', async () => {
+    const r = await call(adminAuthApi, { method: 'POST', headers: V('vp-on.test'), body: { action: 'login', password: 'anything' } });
+    assert.equal(r.status, 400);
+    assert.equal(r.json.error, 'password_not_used');
+    assert.equal(r.headers['set-cookie'], undefined);
+  });
+
+  test('설정이 없거나 잘못되면 Vercel 방식으로 넘어가지 않고 막아요', async () => {
+    delete process.env.VERCEL_ENV; // 로컬·알 수 없는 환경 + 비밀번호 없음
+    assert.equal(adminAuth.mode(), null);
+    assert.equal((await call(adminNotices, { headers: { host: 'vp-on.test' } })).status, 503);
+    process.env.VERCEL_ENV = 'production';
+    process.env.ADMIN_PASSWORD_HASH = 'not-a-valid-hash'; // 비밀번호를 두려다 잘못 넣은 경우
+    assert.equal(adminAuth.mode(), null);
+    const r = await call(adminNotices, { headers: { host: 'vp-on.test' } });
+    assert.equal(r.status, 503);
+    assert.equal(r.json.error, 'auth_not_configured');
+    restorePasswordMode();
+    assert.equal(adminAuth.mode(), 'password');
+  });
+
   let failed = 0;
   for (const [name, fn] of results) {
     try { await fn(); console.log('✓', name); } catch (e) { failed++; console.error('✗', name, '\n ', e && e.message); }
