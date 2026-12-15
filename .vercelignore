@@ -1,0 +1,7 @@
+# 공개 사이트(Vercel 프로젝트 teacher-care, Root Directory = 저장소 루트)에는 운영자 화면을 올리지 않아요.
+# 운영자 화면은 Root Directory가 admin/인 별도 프로젝트(teacher-care-admin)로 배포해요(docs/admin-operations.md).
+# 운영자 프로젝트는 admin/.vercelignore를 따로 써요(그 파일이 없으면 이 파일이 적용돼 운영자 화면이 비어요).
+/admin
+# 저장소 개발 원칙 문서는 사이트에 올리지 않아요
+/AGENTS.md
+/CLAUDE.md
