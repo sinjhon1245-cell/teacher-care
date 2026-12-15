@@ -422,7 +422,7 @@ npx serve .
 - 예전 체크리스트 키(`teacher-care-checks`, `icn-gyeote-checks`)는 삭제된 목록의 순번으로 저장돼 새 항목과 맞지 않아 옮기지 않고 지워요.
 - `teacher-care-notice-hidden-v1`: 공지 id별 숨김(7일·계속). `teacher-care-stat-day-v1`: 오늘 첫 방문 여부를 가리는 날짜 하나(탭 세션에는 `teacher-care-stat-session-v1`·`teacher-care-notice-session-v1` 표시만).
 
-서버로 보내는 것은 집계 이용 통계뿐이에요(`stats.js` → `api/collect.js`): 본 화면·펼친 항목의 id, 고른 지역 id, 기기 종류, 유입 경로 범주. 서버는 날짜별 건수만 더하고 IP·쿠키·주소 전체·입력 내용은 저장하지 않아요. 브라우저의 추적 거부(GPC·DNT)를 켜면 보내지 않아요. 자세한 기준은 `docs/admin-operations.md` 6절.
+서버로 보내는 것은 집계 이용 통계뿐이에요(`stats.js` → `api/collect.js`): 본 화면·펼친 항목의 id, 고른 지역 id, 기기 종류, 유입 경로 범주. 서버는 날짜별 건수만 더하고 IP·쿠키·주소 전체·입력 내용은 저장하지 않아요. 브라우저의 추적 거부(GPC·DNT)를 켜면 보내지 않아요. 날짜별 건수(개인 식별 정보 없음)는 서비스 운영 기록으로 영구 보존해요(2026-12-16부터, 자동 삭제 없음). 자세한 기준은 `docs/admin-operations.md` 6절.
 
 ## 업데이트 알림·내역
 

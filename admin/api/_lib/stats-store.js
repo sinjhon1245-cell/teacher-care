@@ -275,12 +275,13 @@ async function persistAll(kv, { today, apply }) {
   const withTtl = keys.filter((k, i) => Number(ttls[i]) > 0);
   const existing = ttls.filter(t => Number(t) !== -2).length;
   let persisted = 0;
-  if (apply) {
-    if (withTtl.length) persisted = (await pipe(kv, withTtl.map(k => ['PERSIST', k]))).filter(x => Number(x) === 1).length;
-    // 다 풀었으면 오늘을 기록해 두고 다음 점검은 오늘부터 살펴봐요
-    const again = withTtl.length ? await pipe(kv, withTtl.map(k => ['TTL', k])) : [];
-    if (again.every(t => Number(t) <= 0)) await kv.cmd('SET', key('meta', 'ttlClearThrough'), today);
+  let clear = !withTtl.length;
+  if (apply && withTtl.length) {
+    persisted = (await pipe(kv, withTtl.map(k => ['PERSIST', k]))).filter(x => Number(x) === 1).length;
+    clear = (await pipe(kv, withTtl.map(k => ['TTL', k]))).every(t => Number(t) <= 0);
   }
+  // 살펴본 범위에 만료가 하나도 없으면 오늘을 기록해 두고, 다음 점검은 오늘부터 살펴봐요(점검 비용이 날마다 늘지 않게)
+  if (clear && since && clearRaw !== today) await kv.cmd('SET', key('meta', 'ttlClearThrough'), today);
   return { since, from: start, checked: keys.length, existing, withTtl: withTtl.length, persisted, samples: withTtl.slice(0, 5).map(k => k.replace(/^tc:[a-z]+:/, '')) };
 }
 
