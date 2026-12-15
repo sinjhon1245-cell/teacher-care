@@ -78,11 +78,17 @@
         <h2 class="tcn-title" id="tcn-title" tabindex="-1">${esc(n.title)}</h2>
         ${date ? `<p class="tcn-date"><time datetime="${esc(n.date)}">${date}</time></p>` : ''}
         <div class="tcn-text">${bodyHtml(n.body)}</div>
-        ${n.author ? `<p class="tcn-sign">${esc(n.author)}</p>` : ''}
+        ${signHtml(n.author)}
         ${linkHtml}
       </div>
       ${foot}
     </div>`;
+  }
+
+  // 서명: 줄을 바꾼 만큼 나눠 보여요(최대 3줄). 글자는 그대로 이스케이프해요
+  function signHtml(author) {
+    const lines = String(author || '').split('\n').map(s => s.trim()).filter(Boolean).slice(0, 3);
+    return lines.length ? `<p class="tcn-sign">${lines.map(esc).join('<br>')}</p>` : '';
   }
 
   // ── 이 기기의 숨김 설정(저장이 막힌 브라우저에서는 이번 접속 동안만 기억해요) ──
@@ -235,7 +241,7 @@
 
   window.TCNotice = {
     // 공용 그리기(운영자 미리보기도 사용)
-    bodyHtml, cardHtml, safeLink,
+    bodyHtml, cardHtml, safeLink, signHtml,
 
     // app.js init()에서 한 번: 공지를 받기 시작해요(화면 그리기를 막지 않아요). deepLink: 세부 화면 공유 주소로 들어온 접속
     start(opts) {

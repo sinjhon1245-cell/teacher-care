@@ -250,6 +250,7 @@ fieldset { margin: 0; padding: 0; border: none; min-width: 0; }
   background: var(--surface); font-size: 1rem; line-height: 1.5;
 }
 .textarea { min-height: 280px; resize: vertical; line-height: 1.7; }
+.textarea.textarea-sign { min-height: 0; height: auto; resize: none; }
 .input:focus, .textarea:focus, .select:focus { outline: 2px solid var(--primary); outline-offset: 0; border-color: var(--primary); }
 .input[aria-invalid="true"], .textarea[aria-invalid="true"] { border-color: var(--danger); }
 .row-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }

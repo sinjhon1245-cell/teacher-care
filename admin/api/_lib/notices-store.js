@@ -42,6 +42,13 @@ function stateOf(n, now = Date.now()) {
   return 'live';
 }
 
+// 서명은 줄을 바꿔 최대 3줄까지(빈 줄은 지우고 줄 안의 공백은 하나로)
+function signLines(s, errors) {
+  const lines = s.split('\n').map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  if (lines.length > 3) errors.push('작성자 표기는 3줄 이내로 적어 주세요.');
+  return lines.slice(0, 3).join('\n');
+}
+
 // 입력 검사·정리. forPublish면 제목·본문이 꼭 있어야 해요
 function clean(input, prev) {
   const errors = [];
@@ -62,7 +69,7 @@ function clean(input, prev) {
     style: N.STYLES.includes(src.style) ? src.style : 'plain',
     title: str(src.title, N.LIMITS.title, '제목'),
     body: str(src.body, N.LIMITS.body, '본문'),
-    author: str(src.author, N.LIMITS.author, '작성자 표기'),
+    author: signLines(str(src.author, N.LIMITS.author, '작성자 표기'), errors),
     image: N.IMAGES.includes(src.image) ? src.image : '',
     link: null,
     startAt: date(src.startAt, '게시 시작 일시'),
