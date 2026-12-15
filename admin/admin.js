@@ -850,7 +850,7 @@
             <div class="seg" role="group" aria-label="화면 크기">${[['pc', 'PC'], ['mobile', '모바일']].map(([k, l]) => `<button type="button" data-device="${k}" aria-pressed="${S.pv.device === k}">${l}</button>`).join('')}</div>
             <div class="seg" role="group" aria-label="여는 방식">${[['auto', '첫 화면 팝업'], ['manual', '공지사항에서 열기']].map(([k, l]) => `<button type="button" data-pmode="${k}" aria-pressed="${S.pv.mode === k}">${l}</button>`).join('')}</div>
           </div>
-          <div class="preview-stage" id="pv-stage"><iframe id="pv-frame" title="공지 창 미리보기" src="preview.html" sandbox="allow-scripts" loading="eager" tabindex="-1"></iframe></div>
+          <div class="preview-stage" id="pv-stage"><iframe id="pv-frame" title="공지 창 미리보기" src="preview.html" sandbox="allow-scripts allow-same-origin" loading="eager" tabindex="-1"></iframe></div>
           <p class="preview-cap">공개 사이트와 같은 파일(notice.js·notice.css)로 그려요. 미리보기의 버튼은 눌러도 저장되지 않아요. 바탕 화면은 자리만 흉내 낸 그림이에요.</p>
         </aside>
       </div>
@@ -888,7 +888,10 @@
       if (state) { const d = ed.dirty(); state.textContent = d ? '저장하지 않은 변경이 있어요' : (notice ? '저장됨' : ''); state.classList.toggle('dirty', d); }
     }
 
-    // 미리보기(sandbox iframe에 내용만 전달)
+    // 미리보기(같은 주소의 preview.html에 내용만 전달)
+    // - allow-same-origin: Vercel 접속 보호 쿠키가 미리보기의 CSS·스크립트·그림 요청에도 붙어야 해서 필요해요
+    //   (출처가 없는 틀이면 쿠키가 빠져 모두 Vercel 로그인으로 넘어가요)
+    // - preview.html의 CSP가 그대로 막아 줘요: 스크립트는 같은 주소 파일만, 네트워크 연결·양식 전송 없음
     const frame = $('#pv-frame');
     let pvTimer = 0;
     function sendPreview() {
@@ -896,7 +899,7 @@
       pvTimer = setTimeout(() => {
         const cur = payloadOf(readForm());
         const msg = { type: 'tc-preview', mode: S.pv.mode, notice: { ...cur, date: cur.startAt || new Date().toISOString() } };
-        if (frame.contentWindow) frame.contentWindow.postMessage(msg, '*'); // sandbox 틀은 출처가 없어 '*'로 보내요(비밀값 없음)
+        if (frame.contentWindow) frame.contentWindow.postMessage(msg, location.origin);
       }, 120);
     }
     function fitPreview() {
@@ -915,7 +918,7 @@
       stage.style.height = Math.ceil(Hd * scale + (mobile ? 12 : 2)) + 'px';
     }
     function onMessage(e) {
-      if (e.source !== frame.contentWindow) return;
+      if (e.source !== frame.contentWindow || e.origin !== location.origin) return;
       if (e.data && e.data.type === 'tc-preview-ready') sendPreview();
     }
     window.addEventListener('message', onMessage);

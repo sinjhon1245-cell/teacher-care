@@ -6,6 +6,9 @@
 // - 운영자 비밀번호(로컬 전용): 환경 변수 TC_DEV_ADMIN_PASSWORD, 없으면 local-dev-only
 // - 장애 시험: http://localhost:4300/__dev/store?mode=down (모든 저장소 명령 실패) / ?mode=memory (복구)
 // - admin/vercel.json의 보안 머리글(CSP 등)을 그대로 붙여 로컬에서도 같은 제한으로 확인해요
+// - 운영자 화면의 정적 파일은 Vercel 접속 보호를 흉내 내요: 첫 화면(/)이 SameSite=Lax 쿠키를 주고, 그 쿠키 없이
+//   오는 파일 요청은 401. 쿠키가 빠지는 요청(예: 출처 없는 sandbox 틀 안의 CSS·스크립트)을 로컬에서도 잡아내요.
+//   운영자 API는 앱의 인증을 시험하도록 이 흉내에서 빼요
 'use strict';
 
 const http = require('http');
@@ -57,6 +60,15 @@ function serve(root, port, label, isAdmin) {
       return;
     }
     if (p.startsWith('/api/')) { res.writeHead(404).end(); return; }
+    if (isAdmin) {
+      const gated = /(?:^|;\s*)tc_dev_gate=1(?:;|$)/.test(req.headers.cookie || '');
+      if (p === '/' || p === '/index.html') {
+        if (!gated) res.setHeader('Set-Cookie', 'tc_dev_gate=1; Path=/; HttpOnly; SameSite=Lax');
+      } else if (!gated) {
+        res.writeHead(401, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' }).end('접속 보호(Vercel 흉내): 첫 화면을 먼저 여세요');
+        return;
+      }
+    }
     // 공개 사이트에서는 admin/ 폴더를 내보내지 않아요(.vercelignore와 같게)
     if (!isAdmin && (p === '/admin' || p.startsWith('/admin/'))) { res.writeHead(404).end('not found'); return; }
     const full = path.resolve(root, '.' + (p.endsWith('/') ? p + 'index.html' : p));

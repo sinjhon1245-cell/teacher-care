@@ -27,10 +27,10 @@
   }
 
   window.addEventListener('message', e => {
-    if (e.source !== window.parent) return; // 이 틀을 연 운영자 화면이 보낸 것만
+    if (e.source !== window.parent || e.origin !== location.origin) return; // 이 틀을 연 운영자 화면이 보낸 것만
     show(e.data);
   });
   // 공개 화면과 달리 미리보기 안의 링크는 열지 않아요
   document.addEventListener('click', e => { if (e.target.closest('a')) e.preventDefault(); });
-  window.parent.postMessage({ type: 'tc-preview-ready' }, '*');
+  window.parent.postMessage({ type: 'tc-preview-ready' }, location.origin);
 })();
