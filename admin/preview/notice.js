@@ -244,7 +244,9 @@
       if (!/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
       const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
       const timer = setTimeout(() => ctrl && ctrl.abort(), FETCH_TIMEOUT_MS);
-      fetch(API, { headers: { Accept: 'application/json' }, credentials: 'omit', signal: ctrl ? ctrl.signal : undefined })
+      // credentials 'same-origin'(기본값): 공개 사이트는 쿠키를 쓰지 않아 보내는 것이 없어요.
+      // Vercel 로그인이 필요한 Preview 배포에서는 그 보호 쿠키가 붙어야 공지를 받아요(서버는 쿠키를 읽지 않아요)
+      fetch(API, { headers: { Accept: 'application/json' }, credentials: 'same-origin', signal: ctrl ? ctrl.signal : undefined })
         .then(r => (r.ok ? r.json() : null))
         .then(j => {
           R.data = clean(j && j.notices);
