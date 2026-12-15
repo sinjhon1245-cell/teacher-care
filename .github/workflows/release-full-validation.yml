@@ -104,6 +104,10 @@ jobs:
         run: node tools/notice-browser-qa.js
         env:
           QA_SCREEN_DIR: /tmp/teacher-care-release-qa/notice
+      - name: Operator analytics and data management (retention, backup, restore)
+        run: node tools/stats-browser-qa.js
+        env:
+          QA_SCREEN_DIR: /tmp/teacher-care-release-qa/stats
       - name: Save responsive screenshots
         if: always()
         uses: actions/upload-artifact@v4

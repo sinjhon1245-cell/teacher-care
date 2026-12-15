@@ -223,6 +223,7 @@ node tools/dev-server.js          # 공개 http://localhost:4300 · 운영자 ht
                                   # 장애 시험: http://localhost:4300/__dev/store?mode=down → ?mode=memory
 node tools/check-admin.js         # 공지·인증(Vercel 방식·비밀번호 방식)·통계·보존·백업·복원 API 점검 32개(메모리 저장소)
 node tools/notice-browser-qa.js   # 팝업 규칙·운영자 화면 브라우저 점검 21개(Playwright 필요, QA_SCREEN_DIR로 캡처)
+node tools/stats-browser-qa.js    # 상세 이용 분석·데이터 관리(전체 기간·CSV·백업·복원) 브라우저 점검 10개
 node tools/sync-admin-shared.js   # 공용 파일을 admin/으로 복사(--check: 어긋나면 실패)
 node tools/build-catalog.js       # 데이터의 화면·항목 목록으로 catalog.json 갱신(--check)
 ```
