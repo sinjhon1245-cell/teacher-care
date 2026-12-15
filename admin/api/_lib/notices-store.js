@@ -2,7 +2,7 @@
 // 저장소 키(tc:{prod|dev}:…)
 //   notices          해시: 공지 id → 공지 전체(JSON). 초안·중지·종료·보관 공지와 작성·수정 시각이 들어 있어요(공개 안 됨)
 //   notices:public   문자열: ‘게시’ 상태 공지의 공개용 칸만 모은 묶음. 공개 API는 이것만 읽고 게시 기간을 요청 시각으로 판정해요
-//   notices:log      목록: 작성·수정·게시·중지·종료·보관 이력(최근 500건)
+//   notices:log      목록: 작성·수정·게시·중지·종료·보관 이력(영구 보존 · 2026-12-16부터 개수 제한 없음. 화면에는 최근 것만 보여요)
 //   notices:seeded   첫 공지(제작자의 편지) 초안을 만들었는지
 // 상태(status): draft 임시 저장 · published 게시(시작 전이면 ‘예약’) · paused 게시 중지 · ended 종료 · archived 보관(삭제)
 'use strict';
@@ -113,8 +113,7 @@ async function write(kv, list, n, action, extra) {
   await kv.pipeline([
     ['HSET', key('notices'), n.id, JSON.stringify(n)],
     ['SET', key('notices', 'public'), JSON.stringify(snapshot(next))],
-    ['LPUSH', key('notices', 'log'), logEntry(action, n, extra)],
-    ['LTRIM', key('notices', 'log'), 0, 499]
+    ['LPUSH', key('notices', 'log'), logEntry(action, n, extra)]
   ]);
   return n;
 }
@@ -124,8 +123,7 @@ async function remove(kv, list, n) {
   await kv.pipeline([
     ['HDEL', key('notices'), n.id],
     ['SET', key('notices', 'public'), JSON.stringify(snapshot(next))],
-    ['LPUSH', key('notices', 'log'), logEntry('purge', n)],
-    ['LTRIM', key('notices', 'log'), 0, 499]
+    ['LPUSH', key('notices', 'log'), logEntry('purge', n)]
   ]);
 }
 
@@ -139,9 +137,48 @@ async function seedFirstLetter(kv) {
   return write(kv, list, n, 'create', { note: '첫 공지 초안 준비' });
 }
 
+// 화면용: 최근 500건에서 찾아요(전체 이력은 백업 readLogAll)
 async function readLog(kv, id, limit = 200) {
   const rows = (await kv.cmd('LRANGE', key('notices', 'log'), 0, 499) || []).map(r => { try { return JSON.parse(r); } catch (e) { return null; } }).filter(Boolean);
   return (id ? rows.filter(r => r.id === id) : rows).slice(0, limit);
 }
 
-module.exports = { STATUSES, newId, listAll, getOne, stateOf, clean, publishProblems, snapshot, write, remove, seedFirstLetter, readLog };
+// 백업용: 이력 전체를 저장된 글자 그대로(새 것이 앞)
+async function readLogAll(kv) {
+  return (await kv.cmd('LRANGE', key('notices', 'log'), 0, -1)) || [];
+}
+
+// 백업에서 되살리기 — 지금 없는 것만 더해요(있는 공지·이력은 그대로).
+// 되살린 공지는 바로 게시되지 않게 ‘보관함’으로 넣어요(원래 상태는 이력에 남겨요). 게시는 운영자가 직접 해요.
+async function restoreFromBackup(kv, backup, { apply }) {
+  const items = Array.isArray(backup && backup.items) ? backup.items.filter(n => n && typeof n === 'object' && typeof n.id === 'string' && /^n-[A-Za-z0-9-]{1,40}$/.test(n.id)) : [];
+  const logIn = Array.isArray(backup && backup.log) ? backup.log.filter(r => typeof r === 'string' && r.length <= 4000) : [];
+  const list = await listAll(kv);
+  const have = new Set(list.map(n => n.id));
+  const missing = items.filter(n => !have.has(n.id));
+  const curLog = await readLogAll(kv);
+  const seen = new Set(curLog);
+  const addLog = [...new Set(logIn.filter(r => !seen.has(r) && parse(r) && parse(r).at))];
+  const report = { notices: items.length, missingNotices: missing.length, logInBackup: logIn.length, missingLog: addLog.length };
+  if (!apply || (!missing.length && !addLog.length)) return report;
+  const now = new Date().toISOString();
+  const restored = missing.map(n => ({ ...n, status: 'archived', restoredAt: now }));
+  const notes = missing.map(n => logEntry('restore-backup', { ...n, status: 'archived' }, { note: '백업 파일에서 되살림(보관함)', from: n.status }));
+  // 이력은 시각 순으로 다시 엮어 임시 키에 쓴 뒤 바꿔 끼워요(새 것이 앞)
+  const merged = curLog.concat(addLog).concat(notes);
+  const at = r => { const v = parse(r); return v ? String(v.at || '') : ''; };
+  merged.sort((a, b) => (at(a) < at(b) ? 1 : at(a) > at(b) ? -1 : 0));
+  const next = list.concat(restored);
+  const tmp = key('notices', 'log', 'restore');
+  const cmds = [['DEL', tmp]];
+  for (let i = 0; i < merged.length; i += 200) cmds.push(['RPUSH', tmp, ...merged.slice(i, i + 200)]);
+  cmds.push(['RENAME', tmp, key('notices', 'log')]);
+  if (restored.length) {
+    cmds.unshift(['HSET', key('notices'), ...restored.flatMap(n => [n.id, JSON.stringify(n)])]);
+    cmds.push(['SET', key('notices', 'public'), JSON.stringify(snapshot(next))]);
+  }
+  await kv.pipeline(cmds);
+  return { ...report, applied: true };
+}
+
+module.exports = { STATUSES, newId, listAll, getOne, stateOf, clean, publishProblems, snapshot, write, remove, seedFirstLetter, readLog, readLogAll, restoreFromBackup };

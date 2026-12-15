@@ -22,6 +22,7 @@ const collect = require(path.join(ROOT, 'api/collect'));
 const adminNotices = require(path.join(ROOT, 'admin/api/notices'));
 const adminAuthApi = require(path.join(ROOT, 'admin/api/auth'));
 const adminStats = require(path.join(ROOT, 'admin/api/stats'));
+const adminData = require(path.join(ROOT, 'admin/api/data'));
 const shared = require(path.join(ROOT, 'api/_lib/shared/notice-shared'));
 const { kvFromEnv } = require(path.join(ROOT, 'api/_lib/shared/redis'));
 
@@ -294,6 +295,135 @@ const asAdmin = (extra = {}) => ({ ...ORIGIN, cookie, ...extra });
     assert.equal(r.json.items.benefit.rows.length, 0);
     assert.deepEqual(r.json.items.benefit.hidden, { items: 1, count: 1 });
     assert.equal(r.json.regions.rows.length, 0);
+  });
+
+  // ── v1.1: 집계 영구 보존 · 긴 기간 조회 · 백업·복원 ──
+  const kstToday = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  const dayKeyOf = d => 'tc:dev:st:' + d.replace(/-/g, '');
+  const getAll = async (url, headers) => { for (let i = 0; i < 30; i++) { const r = await call(adminStats, { url, headers }); if (r.status !== 202) return r; } throw new Error('pending'); };
+  const dataPost = (body, extra = {}) => call(adminData, { method: 'POST', headers: asAdmin(extra), body });
+
+  test('영구 보존: 수집은 날짜별 집계에 만료 시간을 걸지 않아요', async () => {
+    const H = { origin: 'https://site.test', host: 'site.test', 'content-type': 'text/plain', 'user-agent': 'Mozilla/5.0' };
+    await call(collect, { method: 'POST', headers: H, body: { t: 'ss', d: 'desktop', f: 'direct', n: 1 } });
+    const kv = kvFromEnv();
+    assert.equal(Number(await kv.cmd('TTL', dayKeyOf(kstToday()))), -1);
+    const src = fs.readFileSync(path.join(ROOT, 'api/collect.js'), 'utf8');
+    assert.ok(!/EXPIRE/.test(src.replace(/\/\/.*$/gm, '')), 'collect.js에 EXPIRE가 없어요');
+  });
+
+  test('데이터 관리 API: 로그인·요청 위조 방어·no-store', async () => {
+    assert.equal((await call(adminData, { url: '/api/data?status=1' })).status, 401);
+    const r = await call(adminData, { method: 'POST', headers: { ...ORIGIN, cookie, 'x-tc-admin': '' }, body: { action: 'persist' } });
+    assert.equal(r.status, 403);
+    const ok = await call(adminData, { url: '/api/data?status=1', headers: { cookie } });
+    assert.equal(ok.status, 200);
+    assert.match(ok.headers['cache-control'], /no-store/);
+    assert.equal(ok.json.retention, 'permanent');
+  });
+
+  test('보존 점검: 이전 버전이 건 만료를 풀고 값은 그대로예요', async () => {
+    const kv = kvFromEnv();
+    const k = dayKeyOf(kstToday());
+    const before = await kv.cmd('HGETALL', k);
+    await kv.cmd('EXPIRE', k, 400 * 86400);
+    const st = await call(adminData, { url: '/api/data?status=1', headers: { cookie } });
+    assert.ok(st.json.expiry.withTtl >= 1);
+    const r = await dataPost({ action: 'persist' });
+    assert.equal(r.status, 200);
+    assert.ok(r.json.persisted >= 1);
+    assert.equal(Number(await kv.cmd('TTL', k)), -1);
+    assert.deepEqual(await kv.cmd('HGETALL', k), before);
+    const again = await call(adminData, { url: '/api/data?status=1', headers: { cookie } });
+    assert.equal(again.json.expiry.withTtl, 0);
+  });
+
+  test('복원(병합)·전체 기간 조회: 지난 기록을 채우고, 월·연·요일 합계가 날짜별 합계와 같아요', async () => {
+    const past = { '20240210': { 'ss|mobile|kakao': 7, 'uv|mobile': 6, 'pv|home|seoul': 9, 'it|situ|physical-assault': 3 }, '20240305': { 'ss|desktop|search': 2, 'uv|desktop': 2, 'pv|care|busan': 4 }, '20250701': { 'ss|mobile|direct': 5, 'uv|mobile': 5, 'pv|guide|incheon': 6, 'it|benefit|special-leave': 8 } };
+    const dry = await dataPost({ action: 'restore', dryRun: true, source: 'dev', days: past });
+    assert.equal(dry.status, 200);
+    assert.equal(dry.json.newDays, 3);
+    const kv = kvFromEnv();
+    assert.equal(await kv.cmd('EXISTS', 'tc:dev:st:20240210'), 0, '점검은 바꾸지 않아요');
+    assert.equal((await dataPost({ action: 'restore', source: 'dev', days: past })).json.newDays, 3);
+    assert.equal((await dataPost({ action: 'restore', source: 'dev', days: past })).json.raised, 0, '두 번 복원해도 그대로');
+    assert.equal((await dataPost({ action: 'restore', source: 'prod', days: past })).status, 400, '다른 저장 공간 백업은 확인 없이 안 받아요');
+    assert.equal(await kv.cmd('GET', 'tc:dev:st:since'), '2024-02-10', '수집 시작일은 더 이른 날로만');
+    const all = await getAll('/api/stats?range=all', { cookie });
+    assert.equal(all.status, 200);
+    assert.equal(all.json.from, '2024-02-10');
+    assert.equal(all.json.granularity, 'month');
+    const t = all.json.totals;
+    const sum = (rows, k) => rows.reduce((a, r) => a + (r[k] || 0), 0);
+    assert.equal(sum(all.json.months, 'visits'), t.visits);
+    assert.equal(sum(all.json.years, 'pageviews'), t.pageviews);
+    assert.equal(sum(all.json.weekdays, 'itemViews'), t.itemViews);
+    assert.equal(sum(all.json.months, 'visitors'), t.visitorsDailySum);
+    const daily = await getAll('/api/stats?range=all&daily=1', { cookie });
+    assert.equal(daily.json.days.length, daily.json.span);
+    assert.equal(sum(daily.json.days, 'visits'), t.visits);
+    assert.equal(daily.json.days.find(d => d.date === '2024-02-10').visits, 7);
+    // 같은 결과를 두 번(요약이 생긴 뒤에도) 돌려줘요
+    const again = await getAll('/api/stats?range=all', { cookie });
+    assert.deepEqual(again.json.totals, t);
+    // 2024년만: 연도 합계
+    const y24 = await getAll('/api/stats?from=2024-01-01&to=2024-12-31&compare=yoy', { cookie });
+    assert.equal(y24.json.totals.visits, 9);
+    assert.equal(y24.json.compare.hasData, false, '비교 기간이 수집 시작 전이면 데이터 없음');
+    assert.equal(y24.json.days[0].visitors, null, '수집 시작 전 날짜는 데이터 없음');
+    // 비교 기간 5회 미만은 숨겨요
+    const y25 = await getAll('/api/stats?from=2025-07-01&to=2025-07-01&compare=prev', { cookie });
+    assert.equal(y25.json.items.benefit.rows[0].count, 8);
+  });
+
+  test('요약 검증: 월·연 요약이 날짜별 원본과 다르면 원본 기준으로 고쳐요', async () => {
+    const kv = kvFromEnv();
+    await kv.cmd('HSET', 'tc:dev:sm:202402', 'ss|mobile|kakao', '999', '_chk', '1');
+    let cursor = null; let rebuilt = 0;
+    do { const r = await dataPost({ action: 'verify', cursor }); assert.equal(r.status, 200); rebuilt += r.json.rebuilt; cursor = r.json.next; } while (cursor);
+    assert.ok(rebuilt >= 1);
+    const all = await getAll('/api/stats?from=2024-02-01&to=2024-02-29', { cookie });
+    assert.equal(all.json.totals.visits, 7);
+  });
+
+  test('백업 내보내기: 날짜별 원본·공지 전체·공지 이력 전체 · 마지막 백업 기록', async () => {
+    const meta = await dataPost({ action: 'export-meta' });
+    assert.equal(meta.status, 200);
+    assert.equal(meta.json.format, 'teacher-care-backup');
+    assert.ok(Array.isArray(meta.json.notices.items) && meta.json.notices.items.length > 0);
+    assert.ok(Array.isArray(meta.json.notices.log) && meta.json.notices.log.length > 0);
+    assert.equal((await dataPost({ action: 'export-days', from: '2024-01-01', to: '2025-12-31' })).status, 400, '한 번에 400일까지');
+    const d = await dataPost({ action: 'export-days', from: '2024-02-01', to: '2024-12-31' });
+    assert.deepEqual(d.json.days['20240210'], { 'ss|mobile|kakao': 7, 'uv|mobile': 6, 'pv|home|seoul': 9, 'it|situ|physical-assault': 3 });
+    assert.equal((await dataPost({ action: 'backup-done', sha256: 'x' })).status, 400);
+    const done = await dataPost({ action: 'backup-done', sha256: 'a'.repeat(64), summary: { days: 3, through: kstToday(), since: '2024-02-10' } });
+    assert.equal(done.status, 200);
+    const st = await call(adminData, { url: '/api/data?status=1', headers: { cookie } });
+    assert.equal(st.json.lastBackup.sha256, 'a'.repeat(64));
+    assert.equal(st.json.backupDue, false);
+  });
+
+  test('공지 이력은 500건을 넘어도 지우지 않고, 백업에서 없는 공지만 보관함으로 되살려요', async () => {
+    const kv = kvFromEnv();
+    const filler = Array.from({ length: 510 }, (_, i) => JSON.stringify({ at: '2020-01-01T00:00:' + String(i % 60).padStart(2, '0') + '.000Z', action: 'update', id: 'n-old', title: 'x' + i, status: 'draft' }));
+    for (let i = 0; i < filler.length; i += 100) await kv.cmd('RPUSH', 'tc:dev:notices:log', ...filler.slice(i, i + 100));
+    const before = Number(await kv.cmd('LLEN', 'tc:dev:notices:log'));
+    const c = await call(adminNotices, { method: 'POST', headers: asAdmin(), body: { action: 'create', notice: { title: '이력 점검', body: '본문' } } });
+    assert.equal(c.status, 200);
+    assert.equal(Number(await kv.cmd('LLEN', 'tc:dev:notices:log')), before + 1);
+    const ghost = { id: 'n-20990101-abcdef', status: 'published', type: 'popup', style: 'plain', title: '되살릴 공지', body: '본문', author: '', image: '', link: null, startAt: null, endAt: null, keepInList: false, priority: 1, rev: 1, createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' };
+    const logLine = JSON.stringify({ at: '2026-01-01T00:00:00.000Z', action: 'create', id: ghost.id, title: ghost.title, status: 'draft' });
+    const dry = await dataPost({ action: 'restore-notices', dryRun: true, source: 'dev', notices: { items: [ghost], log: [logLine] } });
+    assert.equal(dry.json.missingNotices, 1); assert.equal(dry.json.missingLog, 1);
+    const r = await dataPost({ action: 'restore-notices', source: 'dev', notices: { items: [ghost], log: [logLine] } });
+    assert.equal(r.status, 200);
+    const n = JSON.parse(await kv.cmd('HGET', 'tc:dev:notices', ghost.id));
+    assert.equal(n.status, 'archived', '바로 게시되지 않아요');
+    const pub = await call(publicNotices, { url: '/api/notices' });
+    assert.ok(!pub.json.notices.some(x => x.id === ghost.id));
+    const again = await dataPost({ action: 'restore-notices', source: 'dev', notices: { items: [ghost], log: [logLine] } });
+    assert.equal(again.json.missingNotices, 0); assert.equal(again.json.missingLog, 0);
+    assert.equal(Number(await kv.cmd('LLEN', 'tc:dev:notices:log')), before + 3, '이력 2건(원래 이력·되살림 기록)만 늘어요');
   });
 
   test('모든 기기 로그아웃: 그전 세션 쿠키는 더 이상 통하지 않아요', async () => {

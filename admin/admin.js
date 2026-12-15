@@ -19,8 +19,12 @@
   function dayLabel(date) {
     const t = Date.parse(date + 'T00:00:00Z');
     const d = new Date(t);
-    return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 (${WD[d.getUTCDay()]})`;
+    const y = d.getUTCFullYear() !== Number(kstToday().slice(0, 4)) ? `${d.getUTCFullYear()}년 ` : '';
+    return `${y}${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 (${WD[d.getUTCDay()]})`;
   }
+  function monthLabel(ym) { const [y, m] = ym.split('-'); return `${y}년 ${Number(m)}월`; }
+  function monthShort(ym) { const [y, m] = ym.split('-'); return `${y.slice(2)}.${m}`; }
+  const dotDate = d => (d ? d.replace(/-/g, '.') : '');
   function shortDay(date) { const [, m, d] = date.split('-'); return `${Number(m)}.${Number(d)}`; }
   function fmtKst(iso, opts) {
     const t = Date.parse(iso || '');
@@ -113,7 +117,8 @@
     stats: null,           // 마지막 통계 응답
     statsAt: null,
     notices: null,         // 마지막 공지 목록
-    an: { preset: 30, from: null, to: null, metric: 'visitors' },
+    an: { period: '30', year: null, from: null, to: null, compare: '', metric: 'visitors' },
+    since: null,           // 수집 시작일(마지막으로 받은 값)
     dashMetric: 'visitors',
     listTab: 'active',
     ed: null,              // 편집 중 공지 상태
@@ -125,7 +130,7 @@
     paused: '게시 중지', ended: '종료', archived: '보관함'
   };
   const TYPE_LABEL = { popup: '첫 화면 팝업', general: '공지사항 목록만' };
-  const LOG_LABEL = { create: '새로 씀', update: '수정', publish: '게시', pause: '게시 중지', end: '종료', archive: '보관함으로 옮김', restore: '보관함에서 되돌림', duplicate: '복제해 만듦', purge: '영구 삭제' };
+  const LOG_LABEL = { create: '새로 씀', update: '수정', publish: '게시', pause: '게시 중지', end: '종료', archive: '보관함으로 옮김', restore: '보관함에서 되돌림', duplicate: '복제해 만듦', purge: '영구 삭제', 'restore-backup': '백업에서 되살림(보관함)' };
   const badge = st => `<span class="badge st-${esc(st)}">${esc(STATE_LABEL[st] || st)}</span>`;
   const metricLabel = { visitors: '방문자', visits: '방문', pageviews: '화면 조회' };
   const metricUnit = { visitors: '명', visits: '회', pageviews: '회' };
@@ -137,7 +142,8 @@
     notices: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>',
     settings: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'
   };
-  const NAV = [['dashboard', '대시보드'], ['analytics', '이용 분석'], ['notices', '공지 관리'], ['settings', '설정']];
+  ICONS.data = '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>';
+  const NAV = [['dashboard', '한눈에 보기'], ['analytics', '상세 이용 분석'], ['notices', '공지 관리'], ['data', '데이터 관리'], ['settings', '설정']];
 
   function shell() {
     const ns = S.auth && S.auth.namespace;
@@ -220,7 +226,7 @@
     const p = String(h || '').replace(/^#\/?/, '').split('/').filter(Boolean);
     if (!p.length) return { page: 'dashboard' };
     if (p[0] === 'notices' && p[1]) return { page: 'editor', id: p[1] === 'new' ? null : decodeURIComponent(p[1]) };
-    if (['dashboard', 'analytics', 'notices', 'settings'].includes(p[0])) return { page: p[0] };
+    if (['dashboard', 'analytics', 'notices', 'data', 'settings'].includes(p[0])) return { page: p[0] };
     return { page: 'dashboard' };
   }
 
@@ -238,6 +244,7 @@
       else if (r.page === 'analytics') await pageAnalytics(main);
       else if (r.page === 'notices') await pageNotices(main);
       else if (r.page === 'editor') await pageEditor(main, r.id);
+      else if (r.page === 'data') await pageData(main);
       else if (r.page === 'settings') await pageSettings(main);
     } catch (e) {
       if (e && e.status === 401) return;
@@ -264,15 +271,27 @@
   function closeEditorGuards() { if (S.ed && S.ed.cleanup) S.ed.cleanup(); S.ed = null; }
 
   // ───────────────────────── 통계 계산 ─────────────────────────
-  async function loadStats(from, to) {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  // 오래된 기간의 월별 요약을 서버가 만드는 중(202)이면 잠시 뒤 다시 불러요(요약은 날짜별 원본에서 계산한 사본)
+  async function loadPending(path) {
+    for (let i = 0; i < 40; i++) {
+      const j = await api(path);
+      if (!j || !j.pending) return j;
+      const b = $('.boot'); if (b) b.textContent = j.message || '요약을 만드는 중이에요…';
+      await sleep(350);
+    }
+    throw new ApiError('요약을 만드는 데 시간이 오래 걸려요. 잠시 뒤 다시 열어 주세요.', 202, null);
+  }
+  async function loadStats(params) {
     const q = new URLSearchParams();
-    if (from) q.set('from', from);
-    if (to) q.set('to', to);
-    const j = await api('/api/stats?' + q.toString());
+    Object.entries(params || {}).forEach(([k, v]) => { if (v) q.set(k, v); });
+    const j = await loadPending('/api/stats?' + q.toString());
     S.stats = j;
     S.statsAt = new Date().toISOString();
+    if (j.since) S.since = j.since;
     return j;
   }
+  async function loadDataStatus() { return loadPending('/api/data?status=1'); }
   // 여러 날 더하기: 모든 날이 ‘데이터 없음’이면 null, 일부만 있으면 있는 날만 더하고 partial 표시
   function sumDays(days, key) {
     const have = days.filter(d => d[key] != null);
@@ -289,6 +308,15 @@
     rows.sort((a, b) => b.count - a.count);
     return { rows, hidden: { items: hiddenItems, count: hiddenCount } };
   }
+  // 비교 기간 대비 변화(글자만, 색으로 좋고 나쁨을 나타내지 않아요)
+  function chgText(cur, prev, small) {
+    if (small) return '이전 5회 미만';
+    if (prev == null) return '';
+    if (prev === 0) return cur ? '이전 0' : '';
+    const d = cur - prev;
+    if (!d) return '변화 없음';
+    return `${d > 0 ? '+' : '−'}${fmtN(Math.abs(d))} (${d > 0 ? '+' : '−'}${Math.abs(Math.round(d / prev * 100))}%)`;
+  }
 
   // ── 순위 목록(가로 막대, 한 색) ──
   function rankHtml(data, opts) {
@@ -300,11 +328,12 @@
     const items = rows.map(r => {
       const val = o.percent && total ? Math.round(r.count / total * 100) + '%' : fmtN(r.count);
       const kind = r.kind && o.kindLabels ? `<span class="rank-kind">${esc(o.kindLabels[r.kind] || r.kind)}</span>` : '';
-      return `<li><span class="rank-label">${kind}${esc(r.label)}</span><span class="rank-value">${esc(val)}</span>
+      const c = o.compare ? chgText(r.count, r.prev, r.prevSmall) : '';
+      return `<li><span class="rank-label">${kind}${esc(r.label)}</span><span class="rank-value">${esc(val)}${c ? `<small>${esc(c)}</small>` : ''}</span>
         <span class="rank-track" aria-hidden="true"><span class="rank-fill" data-w="${(r.count / max * 100).toFixed(1)}"></span></span></li>`;
     }).join('');
     const none = !rows.length ? `<p class="empty">아직 5회 이상 조회된 항목이 없어요.</p>` : '';
-    const more = o.limit && data.rows.length > o.limit ? `<p class="rank-more">외 ${fmtN(data.rows.length - o.limit)}개 항목 · 이용 분석에서 모두 볼 수 있어요</p>` : '';
+    const more = o.limit && data.rows.length > o.limit ? `<p class="rank-more">외 ${fmtN(data.rows.length - o.limit)}개 항목 · 상세 이용 분석에서 모두 볼 수 있어요</p>` : '';
     const hidden = data.hidden && data.hidden.items
       ? `<p class="rank-more">5회 미만 ${fmtN(data.hidden.items)}개 항목(합계 ${fmtN(data.hidden.count)}회)은 소수 이용이 드러나지 않게 이름을 숨겼어요</p>` : '';
     return `${none}${rows.length ? `<ol class="rank">${items}</ol>` : ''}${more}${hidden}`;
@@ -325,6 +354,9 @@
   }
   const tickFmt = v => (v >= 10000 ? (v / 10000).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '만' : v.toLocaleString('ko-KR'));
 
+  // 날짜별 줄({date}) 또는 월별 줄({month, partial})을 같은 모양으로 그려요
+  const axisOf = d => (d.date ? shortDay(d.date) : monthShort(d.month));
+  const tipOf = d => (d.date ? dayLabel(d.date) : monthLabel(d.month) + (d.partial ? ' (일부 기간)' : ''));
   function trendChart(host, days, metric) {
     host.innerHTML = '';
     host.classList.add('chart');
@@ -372,7 +404,7 @@
     const every = Math.max(1, Math.ceil(n / Math.max(1, Math.floor(pw / 46))));
     days.forEach((d, i) => {
       if ((n - 1 - i) % every !== 0) return;
-      svg += `<text class="ax" x="${cx(i).toFixed(1)}" y="${H - 6}" text-anchor="middle">${esc(shortDay(d.date))}</text>`;
+      svg += `<text class="ax" x="${cx(i).toFixed(1)}" y="${H - 6}" text-anchor="middle">${esc(axisOf(d))}</text>`;
     });
     // 마지막 값 하나만 막대 위에 적어요(나머지는 툴팁·표)
     let li = -1;
@@ -381,7 +413,8 @@
     svg += `<line class="hover-line" x1="0" x2="0" y1="${M.t}" y2="${base}" visibility="hidden"/>`;
 
     const total = sumDays(days, metric);
-    const label = `${metricLabel[metric]} 일별 추이, ${shortDay(days[0].date)}부터 ${shortDay(days[n - 1].date)}까지. 합계 ${total.value == null ? '데이터 없음' : fmtN(total.value)}. 왼쪽·오른쪽 화살표로 날짜별 값을 들을 수 있어요.`;
+    const unitWord = days[0].date ? '일별' : '월별';
+    const label = `${metricLabel[metric]} ${unitWord} 추이, ${tipOf(days[0])}부터 ${tipOf(days[n - 1])}까지. 합계 ${total.value == null ? '데이터 없음' : fmtN(total.value)}. 왼쪽·오른쪽 화살표로 ${days[0].date ? '날짜' : '달'}별 값을 들을 수 있어요.`;
     host.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" tabindex="0" aria-label="${esc(label)}">${svg}</svg>`);
     const tip = document.createElement('div');
     tip.className = 'tip';
@@ -401,7 +434,7 @@
       v.textContent = d[metric] == null ? '데이터 없음' : fmtN(d[metric]) + metricUnit[metric];
       const k = document.createElement('span'); k.className = 'tip-key';
       const m = document.createElement('span'); m.textContent = metricLabel[metric] + (d[metric] == null ? ' · 수집 시작 전' : '');
-      const dt = document.createElement('span'); dt.className = 'tip-date'; dt.textContent = dayLabel(d.date);
+      const dt = document.createElement('span'); dt.className = 'tip-date'; dt.textContent = tipOf(d);
       tip.append(v, k, m, document.createElement('br'), dt);
       tip.hidden = false;
       const scale = el.getBoundingClientRect().width / W;
@@ -433,10 +466,19 @@
   }
 
   function dailyTable(days) {
+    const monthly = !days[0] || !days[0].date;
     return `<details class="table-view"><summary>표로 보기</summary><div class="table-scroll"><table class="tbl">
-      <thead><tr><th scope="col">날짜(KST)</th><th scope="col" class="r">방문자</th><th scope="col" class="r">방문</th><th scope="col" class="r">화면 조회</th><th scope="col" class="r">항목 조회</th></tr></thead>
-      <tbody>${days.slice().reverse().map(d => `<tr><td>${esc(dayLabel(d.date))}</td>${['visitors', 'visits', 'pageviews', 'itemViews'].map(k => `<td class="r">${d[k] == null ? '<span class="muted">데이터 없음</span>' : fmtN(d[k])}</td>`).join('')}</tr>`).join('')}</tbody>
+      <thead><tr><th scope="col">${monthly ? '월(KST)' : '날짜(KST)'}</th><th scope="col" class="r">${monthly ? '일별 방문자 합계' : '방문자'}</th><th scope="col" class="r">방문</th><th scope="col" class="r">화면 조회</th><th scope="col" class="r">항목 조회</th></tr></thead>
+      <tbody>${days.slice().reverse().map(d => `<tr><td>${esc(tipOf(d))}</td>${['visitors', 'visits', 'pageviews', 'itemViews'].map(k => `<td class="r">${d[k] == null ? '<span class="muted">데이터 없음</span>' : fmtN(d[k])}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></div></details>`;
+  }
+  // 월별·연도별 합계 표(방문자는 날마다의 방문자를 더한 값)
+  function periodTable(rows, kind) {
+    const head = kind === 'year' ? '연도' : '월';
+    return `<div class="table-scroll"><table class="tbl">
+      <thead><tr><th scope="col">${head}</th><th scope="col" class="r">일별 방문자 합계</th><th scope="col" class="r">방문</th><th scope="col" class="r">화면 조회</th><th scope="col" class="r">항목 조회</th></tr></thead>
+      <tbody>${rows.slice().reverse().map(r => `<tr><td>${esc(kind === 'year' ? r.year + '년' : monthLabel(r.month))}${r.partial && r.visitors != null ? ' <span class="muted small">일부 기간</span>' : ''}</td>${['visitors', 'visits', 'pageviews', 'itemViews'].map(k => `<td class="r">${r[k] == null ? '<span class="muted">데이터 없음</span>' : fmtN(r[k])}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table></div>`;
   }
 
   // 그래프는 상자 너비에 맞춰 다시 그려요
@@ -456,10 +498,17 @@
     return '';
   }
 
-  // ───────────────────────── 대시보드 ─────────────────────────
+  // ───────────────────────── 한눈에 보기(대시보드) ─────────────────────────
+  const fmtBytes = b => (b >= 1048576 ? (b / 1048576).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + 'MB' : Math.max(1, Math.round(b / 1024)).toLocaleString('ko-KR') + 'KB');
+  const pct = r => (r * 100 < 0.1 ? '0.1% 미만' : (r * 100).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '%');
+
   async function pageDashboard(main) {
     main.innerHTML = '<div class="page"><p class="boot">불러오는 중…</p></div>';
-    const [stats, nl] = await Promise.all([loadStats(), api('/api/notices').catch(e => ({ error: e }))]);
+    const [stats, nl, ds] = await Promise.all([
+      loadStats({}),
+      api('/api/notices').catch(e => ({ error: e })),
+      loadDataStatus().catch(e => ({ error: e }))
+    ]);
     if (nl && nl.notices) S.notices = nl.notices;
     const days = stats.days;
     const today = days[days.length - 1];
@@ -473,24 +522,29 @@
       return pv.value == null ? '수집 시작 전' : `방문 <b>${fmtN(vs.value)}</b> · 화면 조회 <b>${fmtN(pv.value)}</b>`;
     };
     const partial = (list) => sumDays(list, 'visitors').partial ? '수집 시작일 이후만 더했어요' : '';
+    const okDs = ds && !ds.error;
+    const allTile = okDs && ds.since
+      ? tile('전체 기간 · 일별 방문자 합계', { value: ds.totals.visitorsDailySum }, '명', `방문 <b>${fmtN(ds.totals.visits)}</b> · 화면 조회 <b>${fmtN(ds.totals.pageviews)}</b>`, `${esc(dotDate(ds.since))}부터 ${fmtN(ds.spanDays)}일`)
+      : tile('전체 기간 · 일별 방문자 합계', { value: null }, '명', okDs ? '수집 시작 전' : '불러오지 못했어요');
     const items = allItems(stats);
     const devTotal = Object.values(stats.devices.visits).reduce((a, b) => a + b, 0);
     const devRows = { rows: Object.entries(stats.devices.visits).map(([id, count]) => ({ id, label: stats.devices.labels[id] || id, count })).sort((a, b) => b.count - a.count), hidden: { items: 0, count: 0 } };
 
     main.innerHTML = `<div class="page">
       <div class="page-head">
-        <div><h1 class="page-title">대시보드</h1>
-          <p class="page-meta">한국 시간(KST) 기준 · 마지막 새로고침 ${esc(fmtKst(S.statsAt))} · 수집 시작 ${stats.since ? esc(stats.since.replace(/-/g, '.')) : '아직 없음'}</p></div>
-        <div class="page-actions"><button type="button" class="btn btn-secondary" data-act="refresh">새로고침</button><a class="btn btn-primary" href="#/notices/new">공지 쓰기</a></div>
+        <div><h1 class="page-title">한눈에 보기</h1>
+          <p class="page-meta">한국 시간(KST) 기준 · 마지막 새로고침 ${esc(fmtKst(S.statsAt))} · 수집 시작 ${stats.since ? esc(dotDate(stats.since)) : '아직 없음'}</p></div>
+        <div class="page-actions"><button type="button" class="btn btn-secondary" data-act="refresh">새로고침</button><a class="btn btn-secondary" href="#/analytics">상세 이용 분석</a><a class="btn btn-primary" href="#/notices/new">공지 쓰기</a></div>
       </div>
       ${collectNote(stats)}
-      <section class="tiles" aria-label="방문자 요약">
+      <section class="tiles tiles-5" aria-label="방문자 요약">
         ${tile('오늘 방문자', sumDays([today], 'visitors'), '명', subOf([today]))}
         ${tile('어제 방문자', sumDays([yday], 'visitors'), '명', subOf([yday]))}
         ${tile('최근 7일 · 일별 방문자 합계', sumDays(d7, 'visitors'), '명', subOf(d7), partial(d7))}
         ${tile('최근 30일 · 일별 방문자 합계', sumDays(days, 'visitors'), '명', subOf(days), partial(days))}
+        ${allTile}
       </section>
-      <p class="help">방문자는 그날 처음 온 기기 수예요. 7일·30일은 날마다의 방문자를 더한 값이라, 같은 기기가 이틀 오면 2로 세요(기간 전체의 중복 없는 방문자 수는 개인 식별 없이 셀 수 없어 지원하지 않아요).</p>
+      <p class="help">방문자는 그날 처음 온 기기 수예요. 7일·30일·전체 기간은 날마다의 방문자를 더한 값이라, 같은 기기가 이틀 오면 2로 세요(기간 전체의 중복 없는 방문자 수는 개인 식별 없이 셀 수 없어 지원하지 않아요).</p>
       <section class="card" aria-labelledby="dash-trend">
         <div class="card-head"><h2 class="card-title" id="dash-trend">최근 30일 추이</h2>${metricSeg(S.dashMetric, 'dmetric')}</div>
         <div id="dash-chart"></div>
@@ -504,6 +558,7 @@
           <h3 class="card-subhead">유입 경로</h3><div class="rk">${rankHtml(stats.referrers, { limit: 6 })}</div></section>
       </div>
       ${noticeSummary(nl)}
+      ${keepSummary(ds, today)}
     </div>`;
     applyBars(main);
     const draw = () => { const host = $('#dash-chart'); if (host) trendChart(host, days, S.dashMetric); };
@@ -516,6 +571,23 @@
       $$('[data-dmetric]', main).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
       draw();
     };
+  }
+
+  // 수집·보존 상태(짧게). 자세한 것은 데이터 관리
+  function keepSummary(ds, today) {
+    const head = '<div class="card-head"><h2 class="card-title" id="dash-keep">수집·보존 상태</h2><a class="btn btn-secondary btn-sm" href="#/data">데이터 관리로</a></div>';
+    if (!ds || ds.error) return `<section class="card" aria-labelledby="dash-keep">${head}<p class="box box-caution">상태를 불러오지 못했어요. ${esc(ds && ds.error ? ds.error.message : '')}</p></section>`;
+    const todayHas = today && (today.visits || today.pageviews || today.itemViews);
+    const ttlOk = !ds.expiry.withTtl;
+    const b = ds.lastBackup;
+    return `<section class="card" aria-labelledby="dash-keep">${head}
+      <dl class="kv">
+        <dt>오늘 수집</dt><dd>${todayHas ? '<span class="dot-ok">기록되고 있어요</span>' : '<span class="dot-warn">오늘 기록 없음</span> <span class="muted small">아직 방문이 없거나 수집이 멈췄을 수 있어요</span>'}</dd>
+        <dt>보존</dt><dd>${ttlOk ? '<span class="dot-ok">영구 보존 · 자동 삭제 없음</span>' : `<span class="dot-bad">만료가 남은 기록 ${fmtN(ds.expiry.withTtl)}개</span> <span class="muted small">데이터 관리에서 ‘만료 시간 풀기’를 눌러 주세요</span>`}</dd>
+        <dt>마지막 백업</dt><dd>${b ? `${esc(fmtKst(b.at))} <span class="muted small">(${fmtN(ds.backupAgeDays)}일 전 · ${esc(dotDate(b.through))}까지)</span>` : '<span class="muted">아직 없음</span>'}${ds.backupDue ? ' <span class="dot-warn">백업할 때예요</span>' : ''}</dd>
+        <dt>저장 공간</dt><dd>${esc(fmtBytes(ds.storage.estimatedBytes))} / ${esc(fmtBytes(ds.storage.limitBytes))} 무료 한도 <span class="muted small">(추정 ${esc(pct(ds.storage.ratio))})</span></dd>
+      </dl>
+    </section>`;
   }
 
   function currentPopup(list) {
@@ -542,71 +614,143 @@
     </section>`;
   }
 
-  // ───────────────────────── 이용 분석 ─────────────────────────
+  // ───────────────────────── 상세 이용 분석 ─────────────────────────
+  // 더 모으면 볼 수 있는 지표(지금은 모으지 않아요 — 모으려면 운영자 승인, 공개 ‘이용 통계 안내’·README 문구도 함께 바꿔요)
+  const NEED_COLLECT = [
+    ['시간대별 이용(0~23시)', '날짜별 건수에 ‘한국 시간 몇 시’ 칸을 더하면 볼 수 있어요(시 단위 건수만).'],
+    ['공식 사이트·신청 안내 링크 누름', '어느 링크 묶음을 눌렀는지 건수만 셀 수 있어요. 실제 신청 여부는 알 수 없어요.'],
+    ['전화 버튼 누름', '누른 횟수만 셀 수 있어요. 실제 통화·상담 여부는 알 수 없어요(번호는 저장하지 않아요).'],
+    ['공유·주소 복사', '공유 단추를 누른 횟수만 셀 수 있어요.'],
+    ['검색 사용 · 결과 없음', '검색한 횟수와 결과가 없던 횟수만 셀 수 있어요. 검색어는 모으지 않아요.'],
+    ['공지 표시 · 닫기 · 다시 보기', '공지 창이 열리고 닫힌 횟수만 셀 수 있어요.'],
+    ['지원 사업(개별 카드)별 조회', '지금은 ‘지원 유형’ 단위까지만 세요.']
+  ];
+  // 개인정보를 모으지 않는 설계라 일부러 빼 둔 지표
   const UNSUPPORTED = [
-    ['기간 전체의 순 방문자(중복 제거)', '기기를 날마다 구분하는 식별값을 저장하지 않아요. 7일·30일 값은 ‘일별 방문자 합계’로만 보여 줘요.'],
-    ['수집 시작 전 기간', 'Vercel Web Analytics가 꺼져 있었고 다른 방문 기록도 없어 과거 수치를 만들 수 없어요(‘데이터 없음’).'],
+    ['기간 전체의 순 방문자(중복 제거)', '기기를 날마다 구분하는 식별값을 저장하지 않아요. 7일·30일·전체 기간 값은 ‘일별 방문자 합계’로만 보여 줘요.'],
+    ['수집 시작 전 기간', '그 전에는 방문 기록을 모으지 않았어요. 없는 과거 수치를 만들어 채우지 않아요(‘데이터 없음’).'],
     ['체류 시간 · 이탈률 · 이용 경로', '한 사람의 이동을 이어 붙여야 해서 수집하지 않아요.'],
     ['실제 접속 위치(시·도)', 'IP·위치를 쓰지 않아요. ‘선택한 지역’은 이용자가 사이트에서 고른 교육청이에요.'],
     ['검색어 · 체크리스트 선택 · 입력 내용', '민감할 수 있어 수집하지 않아요.'],
-    ['외부 링크·전화 버튼 클릭', '이번 범위에서 수집하지 않아요(필요하면 같은 방식으로 건수만 추가할 수 있어요).'],
-    ['5회 미만 항목·지역의 이름', '소수 이용이 드러나지 않게 이름을 숨기고 ‘5회 미만 n개’로 묶어요.']
+    ['조건을 겹친 표(지역 × 항목 등)', '작은 수가 겹쳐 특정 이용이 드러날 수 있어 만들지 않아요.'],
+    ['5회 미만 항목·지역의 이름', '소수 이용이 드러나지 않게 이름을 숨기고 ‘5회 미만 n개’로 묶어요(비교 기간 값도 같아요).']
   ];
+  const PERIODS = [['today', '오늘'], ['yesterday', '어제'], ['7', '7일'], ['30', '30일'], ['90', '90일'], ['365', '1년'], ['year', '연도별'], ['all', '전체 기간'], ['custom', '사용자 지정']];
+  const COMPARES = [['', '비교 안 함'], ['prev', '이전 기간'], ['yoy', '전년 같은 기간']];
+
+  function anRange(a) {
+    const today = kstToday();
+    switch (a.period) {
+      case 'today': return { from: today, to: today };
+      case 'yesterday': { const y = shiftDate(today, -1); return { from: y, to: y }; }
+      case '7': case '30': case '90': return { from: shiftDate(today, -(Number(a.period) - 1)), to: today };
+      case '365': return { from: shiftDate(today, -364), to: today };
+      case 'year': { const y = a.year || today.slice(0, 4); return { from: `${y}-01-01`, to: y === today.slice(0, 4) ? today : `${y}-12-31` }; }
+      case 'all': return { all: true };
+      default: return { from: a.from || shiftDate(today, -29), to: a.to || today };
+    }
+  }
 
   async function pageAnalytics(main) {
     const a = S.an;
     const today = kstToday();
-    const to = a.preset ? today : (a.to || today);
-    const from = a.preset ? shiftDate(today, -(a.preset - 1)) : (a.from || shiftDate(today, -29));
+    const rg = anRange(a);
     if (!main.querySelector('.page')) main.innerHTML = '<div class="page"><p class="boot">불러오는 중…</p></div>';
     else main.querySelector('.page').classList.add('is-loading');
-    const stats = await loadStats(from, to);
-    const days = stats.days;
-    const tot = k => sumDays(days, k);
-    const tile = (label, v, unit) => `<div class="tile"><p class="tile-label">${esc(label)}</p>${v.value == null ? '<p class="tile-value is-empty">데이터 없음</p>' : `<p class="tile-value">${fmtN(v.value)}<span class="unit">${unit}</span></p>`}${v.partial ? '<p class="tile-sub">수집 시작일 이후만 더했어요</p>' : ''}</div>`;
+    const cmp = a.period === 'all' ? '' : a.compare;
+    const stats = await loadStats(rg.all ? { range: 'all' } : { from: rg.from, to: rg.to, compare: cmp });
+    const from = stats.from; const to = stats.to;
+    const noData = !stats.since || stats.since > to;
+    const T = stats.totals; const P = stats.compare && stats.compare.hasData ? stats.compare.totals : null;
+    const tile = (label, key, unit) => {
+      const v = T[key];
+      const sub = [];
+      if (!noData && stats.since > from) sub.push('수집 시작일 이후만 더했어요');
+      if (stats.compare) {
+        if (!stats.compare.hasData) sub.push('비교 기간은 수집 시작 전(데이터 없음)');
+        else sub.push(`${stats.compare.mode === 'yoy' ? '전년 같은 기간' : '이전 기간'} <b>${fmtN(P[key])}</b>${chgText(v, P[key]) ? ' · ' + esc(chgText(v, P[key])) : ''}${stats.compare.partial ? ' · 일부만 수집됨' : ''}`);
+      }
+      return `<div class="tile"><p class="tile-label">${esc(label)}</p>${noData ? '<p class="tile-value is-empty">데이터 없음</p>' : `<p class="tile-value">${fmtN(v)}<span class="unit">${unit}</span></p>`}${sub.map(x => `<p class="tile-sub">${x}</p>`).join('')}</div>`;
+    };
+    const C = !!P;
     const devTotal = Object.values(stats.devices.visits).reduce((x, y) => x + y, 0);
-    const devRows = { rows: Object.entries(stats.devices.visits).map(([id, count]) => ({ id, label: stats.devices.labels[id] || id, count })).sort((x, y) => y.count - x.count), hidden: { items: 0, count: 0 } };
-    const devTable = `<details class="table-view"><summary>표로 보기</summary><div class="table-scroll"><table class="tbl"><thead><tr><th>기기</th><th class="r">방문</th><th class="r">방문자</th></tr></thead><tbody>
-      ${['mobile', 'desktop', 'tablet'].map(k => `<tr><td>${esc(stats.devices.labels[k])}</td><td class="r">${fmtN(stats.devices.visits[k] || 0)}</td><td class="r">${fmtN(stats.devices.visitors[k] || 0)}</td></tr>`).join('')}
+    const devPrev = stats.devices.prevVisits || {};
+    const devRows = { rows: Object.entries(stats.devices.visits).map(([id, count]) => ({ id, label: stats.devices.labels[id] || id, count, prev: C ? (devPrev[id] || 0) : undefined })).sort((x, y) => y.count - x.count), hidden: { items: 0, count: 0 } };
+    const devTable = `<details class="table-view"><summary>표로 보기</summary><div class="table-scroll"><table class="tbl"><thead><tr><th>기기</th><th class="r">방문</th><th class="r">방문자(일별 합계)</th>${C ? '<th class="r">비교 기간 방문</th>' : ''}</tr></thead><tbody>
+      ${['mobile', 'desktop', 'tablet'].map(k => `<tr><td>${esc(stats.devices.labels[k])}</td><td class="r">${fmtN(stats.devices.visits[k] || 0)}</td><td class="r">${fmtN(stats.devices.visitors[k] || 0)}</td>${C ? `<td class="r">${fmtN(devPrev[k] || 0)}</td>` : ''}</tr>`).join('')}
       </tbody></table></div></details>`;
     const kinds = Object.keys(stats.items);
+    const series = stats.days || stats.months;
+    const sinceY = Number((stats.since || S.since || today).slice(0, 4));
+    const years = []; for (let y = Number(today.slice(0, 4)); y >= Math.min(sinceY, Number(today.slice(0, 4))); y--) years.push(String(y));
+    const wdUnit = { visitors: '명', visits: '회', pageviews: '회', itemViews: '회' };
+    const wdMetric = a.metric === 'itemViews' ? 'visits' : a.metric;
+    const wdRows = { rows: stats.weekdays.map(w => ({ id: String(w.weekday), label: WD[w.weekday] + '요일', count: w.days ? Math.round(w[wdMetric] / w.days * 10) / 10 : 0, days: w.days, total: w[wdMetric] })), hidden: { items: 0, count: 0 } };
+    const items = allItems(stats);
+    const rangeText = `${esc(dotDate(from))} ~ ${esc(dotDate(to))} (${fmtN(stats.span)}일)`;
 
     main.innerHTML = `<div class="page">
       <div class="page-head">
-        <div><h1 class="page-title">이용 분석</h1>
-          <p class="page-meta">${esc(from.replace(/-/g, '.'))} ~ ${esc(to.replace(/-/g, '.'))} · 한국 시간(KST) 기준 · 마지막 새로고침 ${esc(fmtKst(S.statsAt))} · 수집 시작 ${stats.since ? esc(stats.since.replace(/-/g, '.')) : '아직 없음'}</p></div>
-        <div class="page-actions"><button type="button" class="btn btn-secondary" data-act="csv-daily">일별 CSV</button><button type="button" class="btn btn-secondary" data-act="csv-rank">항목별 CSV</button></div>
+        <div><h1 class="page-title">상세 이용 분석</h1>
+          <p class="page-meta">${rangeText} · 한국 시간(KST) 기준 · 마지막 새로고침 ${esc(fmtKst(S.statsAt))} · 수집 시작 ${stats.since ? esc(dotDate(stats.since)) : '아직 없음'}</p></div>
+        <div class="page-actions">
+          <button type="button" class="btn btn-secondary" data-act="csv-daily">일별 CSV</button>
+          <button type="button" class="btn btn-secondary" data-act="csv-monthly">월별 CSV</button>
+          <button type="button" class="btn btn-secondary" data-act="csv-yearly">연도별 CSV</button>
+          <button type="button" class="btn btn-secondary" data-act="csv-rank">항목별 CSV</button>
+        </div>
       </div>
       <div class="filters" role="group" aria-label="기간">
-        <div class="seg">${[7, 30, 90].map(p => `<button type="button" data-preset="${p}" aria-pressed="${a.preset === p}">최근 ${p}일</button>`).join('')}<button type="button" data-preset="0" aria-pressed="${!a.preset}">직접 선택</button></div>
-        <form class="range" id="range-form"${a.preset ? ' hidden' : ''}>
+        <div class="seg seg-wrap">${PERIODS.map(([k, l]) => `<button type="button" data-period="${k}" aria-pressed="${a.period === k}">${l}</button>`).join('')}</div>
+        <label class="range"${a.period === 'year' ? '' : ' hidden'} id="year-pick">연도 <select class="select select-sm" id="r-year">${years.map(y => `<option value="${y}"${(a.year || today.slice(0, 4)) === y ? ' selected' : ''}>${y}년</option>`).join('')}</select></label>
+        <form class="range" id="range-form"${a.period === 'custom' ? '' : ' hidden'}>
           <label for="r-from">시작</label><input type="date" id="r-from" value="${esc(from)}" max="${esc(today)}">
           <label for="r-to">끝</label><input type="date" id="r-to" value="${esc(to)}" max="${esc(today)}">
           <button type="submit" class="btn btn-secondary btn-sm">적용</button>
-          <span class="help">최대 366일</span>
         </form>
       </div>
+      ${a.period === 'all' ? '' : `<div class="filters" role="group" aria-label="비교"><div class="seg">${COMPARES.map(([k, l]) => `<button type="button" data-compare="${k}" aria-pressed="${(a.compare || '') === k}">${l}</button>`).join('')}</div>
+        ${stats.compare ? `<span class="help">비교 기간 ${esc(dotDate(stats.compare.from))} ~ ${esc(dotDate(stats.compare.to))}</span>` : ''}</div>`}
+      <p class="help">조회 기간은 화면에 보여 줄 범위일 뿐이에요. 통계 보존·삭제와는 상관없어요(날짜별 집계는 영구 보존).</p>
       ${collectNote(stats)}
       <section class="tiles" aria-label="기간 합계">
-        ${tile('일별 방문자 합계', tot('visitors'), '명')}${tile('방문', tot('visits'), '회')}${tile('화면 조회', tot('pageviews'), '회')}${tile('항목 조회', tot('itemViews'), '회')}
+        ${tile('일별 방문자 합계', 'visitorsDailySum', '명')}${tile('방문', 'visits', '회')}${tile('화면 조회', 'pageviews', '회')}${tile('항목 조회', 'itemViews', '회')}
       </section>
-      <section class="card"><div class="card-head"><h2 class="card-title">일별 추이</h2>${metricSeg(a.metric, 'ametric')}</div><div id="an-chart"></div>${dailyTable(days)}</section>
+      <section class="card"><div class="card-head"><h2 class="card-title">${stats.days ? '일별' : '월별'} 추이</h2>${metricSeg(a.metric, 'ametric')}</div>
+        ${stats.days ? '' : '<p class="help">400일보다 긴 기간은 달마다 묶어 보여 줘요. 날짜별 값은 일별 CSV로 받을 수 있어요.</p>'}
+        <div id="an-chart"></div>${dailyTable(series)}</section>
       <div class="grid-2">
-        <section class="card"><div class="card-head"><h2 class="card-title">메뉴별 화면 조회</h2></div><div class="rk">${rankHtml(stats.pages)}</div></section>
-        <section class="card"><div class="card-head"><h2 class="card-title">선택한 지역(교육청)</h2><span class="card-sub">사이트에서 고른 지역 · 접속 위치 아님 · 화면 조회 기준</span></div><div class="rk">${rankHtml(stats.regions)}</div></section>
-        ${kinds.map(k => `<section class="card"><div class="card-head"><h2 class="card-title">${esc(stats.kindLabels[k] || k)}</h2><span class="card-sub">펼쳐 본 횟수</span></div><div class="rk">${rankHtml(stats.items[k])}</div></section>`).join('')}
-        <section class="card"><div class="card-head"><h2 class="card-title">기기</h2><span class="card-sub">방문 비율</span></div><div class="rk">${rankHtml(devRows, { percent: true, total: devTotal })}</div>${devTable}</section>
-        <section class="card"><div class="card-head"><h2 class="card-title">유입 경로</h2><span class="card-sub">방문 기준 · 주소 대신 범주만</span></div><div class="rk">${rankHtml(stats.referrers)}</div></section>
+        <section class="card"><div class="card-head"><h2 class="card-title">요일별 하루 평균</h2><span class="card-sub">${esc(metricLabel[wdMetric])} · 요일마다 그 요일 날수로 나눈 값</span></div>
+          <div class="rk">${noData ? '<p class="empty">데이터 없음</p>' : rankHtml(wdRows)}</div>
+          <details class="table-view"><summary>표로 보기</summary><div class="table-scroll"><table class="tbl"><thead><tr><th>요일</th><th class="r">하루 평균</th><th class="r">합계</th><th class="r">날수</th></tr></thead><tbody>
+            ${wdRows.rows.map(r => `<tr><td>${esc(r.label)}</td><td class="r">${fmtN(r.count)}${wdUnit[wdMetric]}</td><td class="r">${fmtN(r.total)}</td><td class="r">${fmtN(r.days)}</td></tr>`).join('')}
+          </tbody></table></div></details></section>
+        <section class="card"><div class="card-head"><h2 class="card-title">연도별 · 월별 합계</h2><span class="card-sub">방문자는 일별 방문자 합계</span></div>
+          <h3 class="card-subhead">연도별</h3>${periodTable(stats.years, 'year')}
+          <details class="table-view"><summary>월별 ${fmtN(stats.months.length)}개월 보기</summary>${periodTable(stats.months, 'month')}</details></section>
+        <section class="card"><div class="card-head"><h2 class="card-title">메뉴별 화면 조회</h2>${C ? '<span class="card-sub">작은 글씨: 비교 기간 대비</span>' : ''}</div><div class="rk">${rankHtml(stats.pages, { compare: C })}</div></section>
+        <section class="card"><div class="card-head"><h2 class="card-title">많이 본 내용 순위</h2><span class="card-sub">펼쳐 본 횟수 · 상위 20개</span></div><div class="rk">${rankHtml(items, { limit: 20, kindLabels: stats.kindLabels, compare: C })}</div></section>
+        <section class="card"><div class="card-head"><h2 class="card-title">선택한 지역(교육청)</h2><span class="card-sub">사이트에서 고른 지역 · 접속 위치 아님 · 화면 조회 기준</span></div><div class="rk">${rankHtml(stats.regions, { compare: C })}</div></section>
+        ${kinds.map(k => `<section class="card"><div class="card-head"><h2 class="card-title">${esc(stats.kindLabels[k] || k)}</h2><span class="card-sub">펼쳐 본 횟수</span></div><div class="rk">${rankHtml(stats.items[k], { compare: C })}</div></section>`).join('')}
+        <section class="card"><div class="card-head"><h2 class="card-title">기기</h2><span class="card-sub">방문 비율</span></div><div class="rk">${rankHtml(devRows, { percent: true, total: devTotal, compare: C })}</div>${devTable}</section>
+        <section class="card"><div class="card-head"><h2 class="card-title">유입 경로</h2><span class="card-sub">방문 기준 · 주소 대신 범주만</span></div><div class="rk">${rankHtml(stats.referrers, { compare: C })}</div></section>
       </div>
       <section class="card"><div class="card-head"><h2 class="card-title">지표 기준</h2></div>
         <dl class="kv">
-          <dt>방문자</dt><dd>그날(한국 시간) 처음 사이트를 연 기기 수. 기기에 ‘마지막 방문 날짜’만 남겨 판단하고, 기기를 알아보는 값은 만들지 않아요.</dd>
+          <dt>방문자</dt><dd>그날(한국 시간) 처음 사이트를 연 기기 수. 기기에 ‘마지막 방문 날짜’만 남겨 판단하고, 기기를 알아보는 값은 만들지 않아요. 여러 날을 더한 값은 ‘일별 방문자 합계’로, 기간 전체의 순 방문자 수가 아니에요.</dd>
           <dt>방문</dt><dd>브라우저 탭에서 사이트를 연 횟수(같은 탭에서 새로고침하면 다시 세지 않아요).</dd>
           <dt>화면 조회</dt><dd>홈·대응 절차·상황별 도움·회복·보호·지원 찾기 화면과 지역 선택 첫 화면을 본 횟수. 지역을 바꿔도 1회로 세요.</dd>
           <dt>항목 조회</dt><dd>제도·비교표·상황·지원 유형·대응 단계를 펼쳐 본 횟수(공유 주소의 benefit·compare·situ·type·step 값 기준).</dd>
           <dt>선택한 지역</dt><dd>이용자가 사이트에서 고른 교육청. 실제 접속 위치가 아니에요.</dd>
-          <dt>제외</dt><dd>검색 로봇, 다른 사이트에서 보낸 요청, ‘추적 안 함(GPC·DNT)’을 켠 브라우저는 세지 않아요. 날짜별 기록은 400일 뒤 지워져요.</dd>
+          <dt>비교</dt><dd>이전 기간은 바로 앞의 같은 길이 기간, 전년 같은 기간은 1년 전 같은 날짜예요. 비교 기간 값도 5회 미만이면 숨겨요.</dd>
+          <dt>제외</dt><dd>검색 로봇, 다른 사이트에서 보낸 요청, ‘추적 안 함(GPC·DNT)’을 켠 브라우저는 세지 않아요.</dd>
+          <dt>보존</dt><dd>날짜별 집계는 영구 보존해요(자동 삭제 없음). 월별·연도별 값은 날짜별 집계에서 계산해요.</dd>
         </dl>
+      </section>
+      <section class="card"><div class="card-head"><h2 class="card-title">더 모으면 볼 수 있는 지표</h2><span class="card-sub">지금은 모으지 않아요 · 모으려면 운영자 승인과 공개 안내 문구 수정이 먼저예요</span></div>
+        <div class="table-wrap"><table class="tbl unsupported stack"><thead><tr><th scope="col">지표</th><th scope="col">상태 · 설명</th></tr></thead><tbody>
+        ${NEED_COLLECT.map(([k, v]) => `<tr><td>${esc(k)}</td><td><span class="badge st-scheduled">추가 수집 필요</span> ${esc(v)}</td></tr>`).join('')}
+        </tbody></table></div>
       </section>
       <section class="card"><div class="card-head"><h2 class="card-title">지원하지 않는 지표</h2><span class="card-sub">개인정보를 모으지 않는 설계라 일부러 빼 둔 것들이에요</span></div>
         <div class="table-wrap"><table class="tbl unsupported stack"><thead><tr><th scope="col">지표</th><th scope="col">상태 · 이유</th></tr></thead><tbody>
@@ -615,70 +759,103 @@
       </section>
     </div>`;
     applyBars(main);
-    const draw = () => { const host = $('#an-chart'); if (host) trendChart(host, days, a.metric); };
+    const draw = () => { const host = $('#an-chart'); if (host) trendChart(host, series, a.metric); };
     draw();
     onResize(draw);
-    main.onclick = e => {
-      const p = e.target.closest('[data-preset]');
+    const reload = () => pageAnalytics(main).catch(err => toast(err.message, true));
+    main.onclick = async e => {
+      const p = e.target.closest('[data-period]');
       if (p) {
-        const v = Number(p.dataset.preset);
-        if (!v) { a.preset = 0; a.from = from; a.to = to; $('#range-form').hidden = false; $$('[data-preset]', main).forEach(x => x.setAttribute('aria-pressed', String(x === p))); $('#r-from').focus(); return; }
-        a.preset = v; pageAnalytics(main).catch(err => toast(err.message, true));
+        const v = p.dataset.period;
+        $$('[data-period]', main).forEach(x => x.setAttribute('aria-pressed', String(x === p)));
+        if (v === 'custom') { a.period = 'custom'; a.from = from; a.to = to; $('#range-form').hidden = false; $('#year-pick').hidden = true; $('#r-from').focus(); return; }
+        a.period = v;
+        if (v === 'year' && !a.year) a.year = today.slice(0, 4);
+        reload();
         return;
       }
+      const c = e.target.closest('[data-compare]');
+      if (c) { a.compare = c.dataset.compare; reload(); return; }
       const m = e.target.closest('[data-ametric]');
       if (m) { a.metric = m.dataset.ametric; $$('[data-ametric]', main).forEach(x => x.setAttribute('aria-pressed', String(x === m))); draw(); return; }
       const act = e.target.closest('[data-act]');
-      if (act && act.dataset.act === 'csv-daily') downloadCsv(`teacher-care-daily_${from}_${to}.csv`, dailyCsv(stats));
-      if (act && act.dataset.act === 'csv-rank') downloadCsv(`teacher-care-items_${from}_${to}.csv`, rankCsv(stats));
+      if (!act) return;
+      const name = `${from}_${to}`;
+      try {
+        if (act.dataset.act === 'csv-daily') {
+          const full = stats.days ? stats : await loadStats(rg.all ? { range: 'all', daily: '1' } : { from, to, daily: '1' });
+          downloadCsv(`teacher-care-daily_${name}.csv`, dailyCsv(full));
+        }
+        if (act.dataset.act === 'csv-monthly') downloadCsv(`teacher-care-monthly_${name}.csv`, periodCsv(stats, 'month'));
+        if (act.dataset.act === 'csv-yearly') downloadCsv(`teacher-care-yearly_${name}.csv`, periodCsv(stats, 'year'));
+        if (act.dataset.act === 'csv-rank') downloadCsv(`teacher-care-items_${name}.csv`, rankCsv(stats));
+      } catch (err) { if (err.status !== 401) toast(err.message, true); }
     };
+    $('#r-year').addEventListener('change', e => { a.year = e.target.value; reload(); });
     $('#range-form').addEventListener('submit', e => {
       e.preventDefault();
       const f = $('#r-from').value; const t = $('#r-to').value;
       if (!f || !t || f > t) { toast('시작 날짜가 끝 날짜보다 늦지 않게 골라 주세요.', true); return; }
-      a.preset = 0; a.from = f; a.to = t;
-      pageAnalytics(main).catch(err => toast(err.message, true));
+      a.period = 'custom'; a.from = f; a.to = t;
+      reload();
     });
   }
 
-  // ── CSV(엑셀에서 한글이 깨지지 않게 BOM) ──
+  // ── CSV(엑셀에서 한글이 깨지지 않게 BOM). 화면과 같은 보호 기준(5회 미만 숨김·일별 방문자 합계 표기) ──
   function csvCell(v) {
     let s = v == null ? '' : String(v);
     if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // 수식으로 실행되지 않게
     return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
-  const csv = rows => '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+  const csv = rows => '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+  function csvFoot(rows, stats) {
+    rows.push([]);
+    rows.push(['기간(KST)', `${stats.from} ~ ${stats.to}`]);
+    rows.push(['수집 시작일', stats.since || '없음']);
+    rows.push(['내려받은 시각(KST)', fmtKst(new Date().toISOString())]);
+    rows.push(['보존', '날짜별 집계 영구 보존(자동 삭제 없음)']);
+  }
   function dailyCsv(stats) {
     const rows = [['날짜(KST)', '방문자(그날 처음 온 기기)', '방문(탭 세션)', '화면 조회', '항목 조회', '비고']];
     stats.days.forEach(d => rows.push([d.date, d.visitors, d.visits, d.pageviews, d.itemViews, d.visitors == null ? '데이터 없음(수집 시작 전)' : '']));
     rows.push([]);
     rows.push(['기간 합계', stats.totals.visitorsDailySum, stats.totals.visits, stats.totals.pageviews, stats.totals.itemViews, '방문자는 일별 방문자 합계(중복 제거 아님)']);
-    rows.push(['수집 시작일', stats.since || '없음']);
-    rows.push(['내려받은 시각(KST)', fmtKst(new Date().toISOString())]);
+    csvFoot(rows, stats);
+    return csv(rows);
+  }
+  function periodCsv(stats, kind) {
+    const list = kind === 'year' ? stats.years : stats.months;
+    const rows = [[kind === 'year' ? '연도' : '월(KST)', '일별 방문자 합계(중복 제거 아님)', '방문(탭 세션)', '화면 조회', '항목 조회', '비고']];
+    list.forEach(r => rows.push([kind === 'year' ? r.year : r.month, r.visitors, r.visits, r.pageviews, r.itemViews, r.visitors == null ? '데이터 없음(수집 시작 전)' : r.partial ? '일부 기간' : '']));
+    csvFoot(rows, stats);
     return csv(rows);
   }
   function rankCsv(stats) {
-    const rows = [['구분', '항목', '건수', '비고']];
+    const C = stats.compare && stats.compare.hasData;
+    const rows = [['구분', '항목', '건수', ...(C ? ['비교 기간 건수', '변화'] : []), '비고']];
     const add = (group, data, note) => {
-      data.rows.forEach(r => rows.push([group, r.label, r.count, note || '']));
-      if (data.hidden && data.hidden.items) rows.push([group, `5회 미만 ${data.hidden.items}개 항목(이름 숨김)`, data.hidden.count, '소수 이용 보호']);
+      data.rows.forEach(r => rows.push([group, r.label, r.count, ...(C ? [r.prevSmall ? '5회 미만' : r.prev, r.prevSmall ? '' : r.prev == null ? '' : r.count - r.prev] : []), note || '']));
+      if (data.hidden && data.hidden.items) rows.push([group, `5회 미만 ${data.hidden.items}개 항목(이름 숨김)`, data.hidden.count, ...(C ? ['', ''] : []), '소수 이용 보호']);
     };
     add('메뉴(화면 조회)', stats.pages);
     add('선택한 지역(화면 조회)', stats.regions, '사이트에서 고른 지역 · 접속 위치 아님');
     Object.keys(stats.items).forEach(k => add(stats.kindLabels[k] + '(펼친 횟수)', stats.items[k]));
-    Object.entries(stats.devices.visits).forEach(([k, v]) => rows.push(['기기(방문)', stats.devices.labels[k] || k, v, '']));
-    Object.entries(stats.devices.visitors).forEach(([k, v]) => rows.push(['기기(방문자)', stats.devices.labels[k] || k, v, '']));
+    Object.entries(stats.devices.visits).forEach(([k, v]) => rows.push(['기기(방문)', stats.devices.labels[k] || k, v, ...(C ? [(stats.devices.prevVisits || {})[k] || 0, v - ((stats.devices.prevVisits || {})[k] || 0)] : []), '']));
+    Object.entries(stats.devices.visitors).forEach(([k, v]) => rows.push(['기기(방문자 · 일별 합계)', stats.devices.labels[k] || k, v, ...(C ? ['', ''] : []), '']));
     add('유입 경로(방문)', stats.referrers);
-    rows.push([]);
-    rows.push(['기간(KST)', `${stats.from} ~ ${stats.to}`]);
+    if (C) rows.push(['비교 기간(KST)', `${stats.compare.from} ~ ${stats.compare.to}`]);
+    csvFoot(rows, stats);
     return csv(rows);
   }
-  function downloadCsv(name, text) {
-    const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+  function downloadBlob(name, blob) {
+    const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url; a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function downloadCsv(name, text) {
+    downloadBlob(name, new Blob([text], { type: 'text/csv;charset=utf-8' }));
     toast(name + ' 파일을 내려받았어요.');
   }
 
@@ -1094,6 +1271,268 @@
     }
   }
 
+  // ───────────────────────── 데이터 관리 ─────────────────────────
+  // 이용 통계 집계·공지·공지 이력은 영구 보존해요. 이 화면에는 지우는 단추가 없어요.
+  const DATA_LOG_LABEL = { persist: '만료 시간 풀기', verify: '요약 검증', backup: '전체 백업 내려받기', restore: '통계 복원', 'restore-notices': '공지 복원' };
+  const BACKUP_FORMAT = 'teacher-care-backup';
+
+  // 키를 정렬한 JSON(백업 확인값 계산용 · 같은 내용이면 늘 같은 글자)
+  function canonical(v) {
+    if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
+    if (v && typeof v === 'object') return '{' + Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => JSON.stringify(k) + ':' + canonical(v[k])).join(',') + '}';
+    return JSON.stringify(v === undefined ? null : v);
+  }
+  async function sha256Hex(text) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  function backupBody(doc) { const o = { ...doc }; delete o.integrity; return o; }
+  function summarizeDays(days) {
+    const t = { days: 0, fields: 0, visitorsDailySum: 0, visits: 0, pageviews: 0, itemViews: 0, first: null, last: null };
+    for (const [d, f] of Object.entries(days || {})) {
+      t.days++;
+      const iso = `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`;
+      if (!t.first || iso < t.first) t.first = iso;
+      if (!t.last || iso > t.last) t.last = iso;
+      for (const [k, v] of Object.entries(f || {})) {
+        t.fields++;
+        const n = Number(v) || 0;
+        if (k.startsWith('uv|')) t.visitorsDailySum += n; else if (k.startsWith('ss|')) t.visits += n; else if (k.startsWith('pv|')) t.pageviews += n; else if (k.startsWith('it|')) t.itemViews += n;
+      }
+    }
+    return t;
+  }
+
+  async function buildBackup(progress) {
+    const meta = await api('/api/data', { body: { action: 'export-meta' } });
+    const days = {};
+    if (meta.since) {
+      for (let f = meta.since; f <= meta.through; f = shiftDate(f, 366)) {
+        const t = shiftDate(f, 365) < meta.through ? shiftDate(f, 365) : meta.through;
+        progress(`날짜별 기록 받는 중 · ${dotDate(f)} ~ ${dotDate(t)}`);
+        const r = await api('/api/data', { body: { action: 'export-days', from: f, to: t } });
+        Object.assign(days, r.days);
+      }
+    }
+    const sum = summarizeDays(days);
+    const doc = {
+      format: BACKUP_FORMAT, formatVersion: meta.formatVersion, statsSchema: meta.statsSchema, rollupVersion: meta.rollupVersion,
+      namespace: meta.namespace, tz: meta.tz, since: meta.since, through: meta.through, createdAt: meta.createdAt,
+      about: '선생님 곁에 운영 데이터 전체 백업. 날짜별 이용 통계 집계(개인 식별 정보 없음)와 공지·공지 이력. 공개 저장소·공개 주소에 올리지 마세요.',
+      summary: { days: sum.days, fields: sum.fields, visitorsDailySum: sum.visitorsDailySum, visits: sum.visits, pageviews: sum.pageviews, itemViews: sum.itemViews, notices: meta.notices.items.length, log: meta.notices.log.length },
+      stats: { days },
+      notices: meta.notices
+    };
+    progress('확인값(SHA-256) 계산 중');
+    doc.integrity = { algorithm: 'SHA-256', of: 'integrity 칸을 뺀 나머지를 키 순서대로 정렬한 JSON', sha256: await sha256Hex(canonical(backupBody(doc))) };
+    return doc;
+  }
+
+  // 백업 파일 읽기·확인(복원 전에 꼭 거쳐요)
+  async function checkBackupFile(file) {
+    const out = { ok: false, problems: [] };
+    if (file.size > 200 * 1024 * 1024) { out.problems.push('파일이 너무 커요(200MB 초과).'); return out; }
+    let doc;
+    try { doc = JSON.parse(await file.text()); } catch (e) { out.problems.push('JSON 파일을 읽지 못했어요.'); return out; }
+    if (!doc || doc.format !== BACKUP_FORMAT) { out.problems.push('선생님 곁에 백업 파일이 아니에요.'); return out; }
+    if (!(Number(doc.formatVersion) >= 1 && Number(doc.formatVersion) <= 1)) out.problems.push(`이 화면이 모르는 백업 형식이에요(형식 ${esc(doc.formatVersion)}).`);
+    const sha = doc.integrity && doc.integrity.sha256;
+    const calc = await sha256Hex(canonical(backupBody(doc)));
+    if (!sha || sha !== calc) out.problems.push('확인값(SHA-256)이 맞지 않아요. 파일이 바뀌었거나 손상됐어요.');
+    const sum = summarizeDays(doc.stats && doc.stats.days);
+    if (doc.summary && (doc.summary.days !== sum.days || doc.summary.fields !== sum.fields || doc.summary.visits !== sum.visits || doc.summary.pageviews !== sum.pageviews)) out.problems.push('파일 안 요약과 실제 기록 수가 달라요.');
+    out.doc = doc; out.sum = sum; out.sha = calc; out.ok = !out.problems.length;
+    return out;
+  }
+
+  async function pageData(main) {
+    main.innerHTML = '<div class="page"><p class="boot">불러오는 중…</p></div>';
+    const ds = await loadDataStatus();
+    const ns = ds.namespace;
+    const b = ds.lastBackup;
+    const meter = (label, used, limit, ratio, note) => `<div class="meter"><div class="meter-head"><span>${esc(label)}</span><span class="num">${used} / ${limit} <span class="muted">(${esc(pct(ratio))})</span></span></div>
+      <span class="rank-track" aria-hidden="true"><span class="rank-fill${ratio >= 0.7 ? ' is-warn' : ''}" data-w="${Math.min(100, Math.max(0.5, ratio * 100)).toFixed(1)}"></span></span>${note ? `<p class="help">${note}</p>` : ''}</div>`;
+    const alerts = [];
+    if (ds.expiry.withTtl) alerts.push(`<div class="box box-danger" role="alert"><p><strong>만료 시간이 남은 기록이 ${fmtN(ds.expiry.withTtl)}개 있어요.</strong> 이전 버전이 건 ‘400일 뒤 자동 삭제’예요. 아래 ‘보존 점검’에서 풀어 주세요(값은 바뀌지 않아요).</p></div>`);
+    if (ds.backupDue) alerts.push(`<div class="box box-caution"><p><strong>${b ? `마지막 백업 뒤 ${fmtN(ds.backupAgeDays)}일이 지났어요.` : '아직 백업한 적이 없어요.'}</strong> 한 달에 한 번 ‘전체 백업 내려받기’로 이 기기에 받아 두 곳 이상에 보관해 주세요.</p></div>`);
+    if (ds.storage.ratio >= 0.7 || ds.commands.ratio >= 0.7) alerts.push(`<div class="box box-caution" role="alert"><p><strong>무료 한도의 70%를 넘었어요(추정).</strong> 자동으로 지우지 않아요. 운영 안내(docs/admin-operations.md)의 순서(최적화 → 압축 → 보관 → 독립 백업 → 저장소 변경)대로 검토하고, 유료 전환은 운영자가 승인한 뒤에만 해요.</p></div>`);
+    const T = ds.totals;
+    main.innerHTML = `<div class="page">
+      <div class="page-head"><div><h1 class="page-title">데이터 관리</h1>
+        <p class="page-meta">이용 통계 집계와 공지·공지 이력의 보존·백업·복원 · 확인 시각 ${esc(fmtKst(ds.generatedAt))} · ${ns === 'prod' ? '<span class="env-chip env-prod">운영 데이터</span>' : '<span class="env-chip env-dev">검토용 데이터</span>'}</p></div>
+        <div class="page-actions"><button type="button" class="btn btn-secondary" data-act="refresh">다시 확인</button></div></div>
+      ${alerts.join('')}
+      <div class="grid-2">
+        <section class="card" aria-labelledby="dm-keep"><div class="card-head"><h2 class="card-title" id="dm-keep">보존 현황</h2></div>
+          <dl class="kv">
+            <dt>보존 정책</dt><dd><span class="dot-ok">영구 보존 · 자동 삭제 없음</span><br><span class="muted small">날짜별 집계·월별·연도별 값과 공지·공지 이력을 지우지 않아요. 조회 기간과는 상관없어요.</span></dd>
+            <dt>수집 시작일</dt><dd>${ds.since ? esc(dotDate(ds.since)) + ' (KST)' : '아직 없음'}</dd>
+            <dt>보존 기간</dt><dd>${ds.since ? `${fmtN(ds.spanDays)}일째 · 기록이 있는 날 ${fmtN(ds.recordedDays)}일` : '-'}</dd>
+            <dt>누적 기록</dt><dd>${T ? `일별 방문자 합계 ${fmtN(T.visitorsDailySum)} · 방문 ${fmtN(T.visits)} · 화면 조회 ${fmtN(T.pageviews)} · 항목 조회 ${fmtN(T.itemViews)}` : '-'}<br><span class="muted small">날짜별 칸 ${fmtN(ds.fieldCount)}개 · ${fmtN(ds.months)}개월 · ${fmtN(ds.years)}개 연도</span></dd>
+            <dt>공지</dt><dd>공지 ${fmtN(ds.notices.count)}개 · 변경 이력 ${fmtN(ds.notices.log)}건(영구)</dd>
+            <dt>형식</dt><dd class="small">통계 형식 ${esc(ds.statsSchema)} · 요약 형식 ${esc(ds.rollupVersion)} · 백업 형식 ${esc(ds.backupVersion)}</dd>
+          </dl>
+        </section>
+        <section class="card" aria-labelledby="dm-check"><div class="card-head"><h2 class="card-title" id="dm-check">보존 점검</h2></div>
+          <dl class="kv">
+            <dt>만료가 남은 기록</dt><dd>${ds.expiry.withTtl ? `<span class="dot-bad">${fmtN(ds.expiry.withTtl)}개</span> <span class="muted small">${esc(ds.expiry.samples.join(', '))}</span>` : '<span class="dot-ok">없음</span>'}<br><span class="muted small">살펴본 키 ${fmtN(ds.expiry.checked)}개</span></dd>
+            <dt>요약 검증</dt><dd>${ds.lastVerify ? `${esc(fmtKst(ds.lastVerify.at))} · 월 ${fmtN(ds.lastVerify.months)}개 확인, 고친 것 ${fmtN(ds.lastVerify.rebuilt + (ds.lastVerify.yearsRebuilt || 0))}개` : '<span class="muted">아직 안 했어요</span>'}<br><span class="muted small">월별·연도별 값을 날짜별 원본에서 다시 계산해 비교해요. 다르면 원본 기준으로 고쳐요.</span></dd>
+          </dl>
+          <div class="page-actions">
+            <button type="button" class="btn btn-${ds.expiry.withTtl ? 'primary' : 'secondary'}" data-dm="persist">만료 시간 풀기</button>
+            <button type="button" class="btn btn-secondary" data-dm="verify">요약 검증</button>
+          </div>
+          <p class="help" id="dm-check-msg" role="status"></p>
+        </section>
+        <section class="card" aria-labelledby="dm-cap"><div class="card-head"><h2 class="card-title" id="dm-cap">저장 공간 · 무료 한도</h2><span class="card-sub">Upstash Redis Free</span></div>
+          ${meter('저장 용량(추정)', esc(fmtBytes(ds.storage.estimatedBytes)), esc(fmtBytes(ds.storage.limitBytes)), ds.storage.ratio)}
+          ${meter(`이번 달 통계 기록 명령(추정${ds.commands.month ? ' · ' + esc(monthLabel(ds.commands.month)) : ''})`, fmtN(ds.commands.estimatedStatsWrites), fmtN(ds.commands.limitPerMonth), ds.commands.ratio, '운영자 화면·공지 읽기 명령은 빠진 값이에요. 정확한 사용량은 Upstash 콘솔 Usage에서 확인해요.')}
+          <p class="help">70%를 넘으면 이 화면과 한눈에 보기에서 알려요. 한도에 가까워져도 기록을 자동으로 지우지 않아요.</p>
+        </section>
+        <section class="card" aria-labelledby="dm-backup"><div class="card-head"><h2 class="card-title" id="dm-backup">백업</h2></div>
+          <dl class="kv">
+            <dt>마지막 백업</dt><dd>${b ? `${esc(fmtKst(b.at))} · ${esc(dotDate(b.since))} ~ ${esc(dotDate(b.through))} · ${fmtN(b.days)}일 · ${esc(fmtBytes(b.bytes))}<br><span class="muted small">SHA-256 ${esc(String(b.sha256).slice(0, 16))}…</span>` : '<span class="muted">아직 없음</span>'}</dd>
+          </dl>
+          <div class="page-actions">
+            <button type="button" class="btn btn-primary" data-dm="backup">전체 백업 내려받기(JSON)</button>
+            <button type="button" class="btn btn-secondary" data-dm="csv-daily">전체 일별 CSV</button>
+            <button type="button" class="btn btn-secondary" data-dm="csv-monthly">월별 CSV</button>
+            <button type="button" class="btn btn-secondary" data-dm="csv-yearly">연도별 CSV</button>
+          </div>
+          <p class="help" id="dm-backup-msg" role="status"></p>
+          <p class="help">백업은 이 기기로만 내려받아요. 공개 저장소(GitHub)·공개 주소에 올리지 말고, 개인 클라우드와 외장 저장장치처럼 두 곳 이상에 보관해 주세요. 한 달에 한 번이 좋아요.</p>
+        </section>
+      </div>
+      <section class="card" aria-labelledby="dm-restore"><div class="card-head"><h2 class="card-title" id="dm-restore">백업 파일 확인 · 복원</h2><span class="card-sub">먼저 확인 → 점검(바꾸지 않음) → 복원</span></div>
+        <div class="field"><label for="dm-file">백업 파일(.json)</label><input type="file" id="dm-file" accept="application/json,.json"></div>
+        <div id="dm-file-info"></div>
+        <div class="page-actions" id="dm-restore-actions" hidden>
+          <button type="button" class="btn btn-secondary" data-dm="restore-check">복원 점검(바꾸지 않음)</button>
+          <button type="button" class="btn btn-primary" data-dm="restore-apply" disabled>복원 실행</button>
+        </div>
+        <p class="help" id="dm-restore-msg" role="status"></p>
+        <p class="help">복원은 지금 기록에 ‘없는 값’만 채워요. 같은 칸은 더 큰 값을 남기고 더하지 않아서, 여러 번 해도 숫자가 늘지 않아요. 지금 있는 공지는 그대로 두고, 없는 공지는 보관함으로 되살려요(바로 게시되지 않아요).</p>
+      </section>
+      <section class="card" aria-labelledby="dm-move"><div class="card-head"><h2 class="card-title" id="dm-move">저장소를 옮길 때(이전 안내)</h2></div>
+        <ol class="steps">
+          <li>지금 저장소에서 ‘전체 백업 내려받기’로 백업을 받고 두 곳에 보관해요.</li>
+          <li>새 저장소를 운영자 프로젝트·공개 프로젝트에 연결해요(무료 범위인지, 자동 과금이 꺼져 있는지 먼저 확인).</li>
+          <li>새 저장소로 배포된 운영자 화면에서 백업 파일을 ‘복원 점검’ → ‘복원 실행’해요.</li>
+          <li>‘보존 현황’의 누적 기록·기록이 있는 날이 백업 파일 요약과 같은지, ‘요약 검증’이 모두 일치하는지 확인해요.</li>
+          <li>확인이 끝날 때까지 옛 저장소는 지우지 않아요.</li>
+        </ol>
+      </section>
+      <section class="card" aria-labelledby="dm-log"><div class="card-head"><h2 class="card-title" id="dm-log">데이터 작업 기록</h2><span class="card-sub">최근 20건 · 영구 보존</span></div>
+        ${ds.log.length ? `<ul class="history">${ds.log.map(r => `<li><span class="h-time">${esc(fmtKst(r.at))}</span><span>${esc(DATA_LOG_LABEL[r.action] || r.action)}${dataLogDetail(r)}</span></li>`).join('')}</ul>` : '<p class="empty">아직 없어요.</p>'}
+      </section>
+    </div>`;
+    applyBars(main);
+
+    let checked = null; // 확인한 백업 파일
+    let dry = null;     // 복원 점검 결과
+    const restoreMsg = t => { $('#dm-restore-msg').textContent = t; };
+    $('#dm-file').addEventListener('change', async e => {
+      const f = e.target.files && e.target.files[0];
+      checked = null; dry = null;
+      $('#dm-restore-actions').hidden = true;
+      $('[data-dm="restore-apply"]').disabled = true;
+      restoreMsg('');
+      if (!f) { $('#dm-file-info').innerHTML = ''; return; }
+      $('#dm-file-info').innerHTML = '<p class="help">파일 확인 중…</p>';
+      const r = await checkBackupFile(f);
+      const d = r.doc || {};
+      const other = d.namespace && d.namespace !== ns;
+      if (other && !(ns === 'dev' && d.namespace === 'prod')) r.problems.push('검토용(dev) 백업은 운영 저장소에 복원할 수 없어요.');
+      const ok = !r.problems.length;
+      $('#dm-file-info').innerHTML = `<div class="box ${ok ? 'box-info' : 'box-danger'}">
+        ${ok ? '<p><strong>확인값이 맞는 백업 파일이에요.</strong></p>' : `<p><strong>복원할 수 없는 파일이에요.</strong></p><ul>${r.problems.map(p => `<li>${esc(p)}</li>`).join('')}</ul>`}
+        ${r.sum ? `<p class="small">${esc(d.namespace === 'prod' ? '운영' : '검토용')} 데이터 · 만든 시각 ${esc(fmtKst(d.createdAt))} · ${esc(dotDate(r.sum.first))} ~ ${esc(dotDate(r.sum.last))} · 기록이 있는 날 ${fmtN(r.sum.days)}일 · 칸 ${fmtN(r.sum.fields)}개 · 방문 ${fmtN(r.sum.visits)} · 공지 ${fmtN((d.notices && d.notices.items || []).length)}개 · 이력 ${fmtN((d.notices && d.notices.log || []).length)}건</p>
+        <p class="small muted">SHA-256 ${esc(r.sha.slice(0, 16))}…</p>` : ''}
+        ${ok && other ? '<p class="small"><strong>운영 백업을 검토용 저장 공간에 복원해요(시험용).</strong> 운영 데이터는 바뀌지 않아요.</p>' : ''}
+      </div>`;
+      if (ok) { checked = r; $('#dm-restore-actions').hidden = false; }
+    });
+
+    async function runRestore(apply) {
+      const doc = checked.doc;
+      const entries = Object.entries(doc.stats.days || {}).sort((x, y) => (x[0] < y[0] ? -1 : 1));
+      const base = { source: doc.namespace, allowOtherNamespace: doc.namespace !== ns };
+      const acc = { days: 0, newDays: 0, raised: 0, unchanged: 0, rejectedDays: 0, skippedFields: 0 };
+      for (let i = 0; i < entries.length; i += 300) {
+        restoreMsg(`${apply ? '복원' : '점검'} 중 · ${fmtN(Math.min(entries.length, i + 300))} / ${fmtN(entries.length)}일`);
+        const r = await api('/api/data', { body: { action: 'restore', dryRun: !apply, days: Object.fromEntries(entries.slice(i, i + 300)), ...base } });
+        Object.keys(acc).forEach(k => { acc[k] += r[k] || 0; });
+      }
+      const n = await api('/api/data', { body: { action: 'restore-notices', dryRun: !apply, notices: doc.notices || {}, ...base } });
+      return { stats: acc, notices: n };
+    }
+    const resultText = (r, apply) => `${apply ? '복원했어요' : '점검 결과(바뀐 것 없음)'} · 통계: ${r.stats.days ? `${fmtN(r.stats.days)}일의 값 ${fmtN(r.stats.raised)}칸을 ${apply ? '채웠어요' : '채워요'}(새로 생기는 날 ${fmtN(r.stats.newDays)}일)` : '지금 기록과 같아서 바꿀 것이 없어요'} · 공지: ${r.notices.missingNotices || r.notices.missingLog ? `없는 공지 ${fmtN(r.notices.missingNotices)}개·이력 ${fmtN(r.notices.missingLog)}건${apply ? '을 되살렸어요(보관함)' : '을 되살려요(보관함)'}` : '바꿀 것 없음'}${r.stats.rejectedDays ? ` · 날짜가 올바르지 않아 뺀 날 ${fmtN(r.stats.rejectedDays)}일` : ''}`;
+
+    main.onclick = async e => {
+      const btn = e.target.closest('[data-dm]');
+      if (!btn) return;
+      const act = btn.dataset.dm;
+      btn.disabled = true;
+      try {
+        if (act === 'persist') {
+          const ok = await confirmBox('만료 시간을 풀까요?', '<p>이전 버전이 날짜별 기록에 건 ‘400일 뒤 자동 삭제’를 풀어요. 기록 값은 바꾸지 않아요. 여러 번 눌러도 같아요.</p>', '만료 시간 풀기');
+          if (!ok) return;
+          const r = await api('/api/data', { body: { action: 'persist' } });
+          toast(`만료 시간을 풀었어요(${fmtN(r.persisted)}개).`);
+          route();
+        } else if (act === 'verify') {
+          let cursor = null; let acc = { checked: 0, rebuilt: 0 }; let last = null;
+          do {
+            $('#dm-check-msg').textContent = `검증 중…${cursor ? ' ' + cursor : ''}`;
+            last = await api('/api/data', { body: { action: 'verify', cursor, acc } });
+            acc = { checked: acc.checked + last.checked, rebuilt: acc.rebuilt + last.rebuilt };
+            cursor = last.next;
+          } while (cursor);
+          const fixed = acc.rebuilt + last.years.rebuilt;
+          $('#dm-check-msg').textContent = `월 ${fmtN(acc.checked)}개·연 ${fmtN(last.years.checked)}개를 확인했어요. ${fixed ? `${fmtN(fixed)}개를 원본 기준으로 고쳤어요.` : '모두 원본과 같아요.'}`;
+        } else if (act === 'backup') {
+          const msg = t => { $('#dm-backup-msg').textContent = t; };
+          const doc = await buildBackup(msg);
+          const text = JSON.stringify(doc);
+          const name = `teacher-care-backup_${doc.namespace}_${doc.through}.json`;
+          downloadBlob(name, new Blob([text], { type: 'application/json' }));
+          await api('/api/data', { body: { action: 'backup-done', sha256: doc.integrity.sha256, summary: { ...doc.summary, since: doc.since, through: doc.through, bytes: new Blob([text]).size } } });
+          msg(`${name} 파일을 내려받았어요 · 기록이 있는 날 ${fmtN(doc.summary.days)}일 · SHA-256 ${doc.integrity.sha256.slice(0, 16)}…`);
+          toast('전체 백업을 내려받았어요. 두 곳 이상에 보관해 주세요.');
+        } else if (act === 'csv-daily' || act === 'csv-monthly' || act === 'csv-yearly') {
+          const st = await loadStats(act === 'csv-daily' ? { range: 'all', daily: '1' } : { range: 'all' });
+          if (!st.since) { toast('아직 수집된 기록이 없어요.', true); return; }
+          const name = `${st.from}_${st.to}`;
+          if (act === 'csv-daily') downloadCsv(`teacher-care-daily_${name}.csv`, dailyCsv(st));
+          else downloadCsv(`teacher-care-${act === 'csv-monthly' ? 'monthly' : 'yearly'}_${name}.csv`, periodCsv(st, act === 'csv-monthly' ? 'month' : 'year'));
+        } else if (act === 'restore-check' && checked) {
+          dry = await runRestore(false);
+          restoreMsg(resultText(dry, false));
+          $('[data-dm="restore-apply"]').disabled = !(dry.stats.days || dry.notices.missingNotices || dry.notices.missingLog);
+        } else if (act === 'restore-apply' && checked && dry) {
+          const ok = await confirmBox('백업에서 복원할까요?', `<p>${esc(resultText(dry, false).replace(/^점검 결과\(바뀐 것 없음\) · /, ''))}</p><p>지금 있는 값보다 작은 값은 쓰지 않고, 지우는 것은 없어요.</p>`, '복원 실행');
+          if (!ok) return;
+          const r = await runRestore(true);
+          restoreMsg(resultText(r, true));
+          toast('복원했어요. 보존 현황을 다시 확인해 주세요.');
+          dry = null;
+          $('[data-dm="restore-apply"]').disabled = true;
+        }
+      } catch (err) {
+        if (err.status !== 401) toast(err.message, true);
+      } finally { btn.disabled = act === 'restore-apply' ? !dry : false; }
+    };
+  }
+  function dataLogDetail(r) {
+    const parts = [];
+    if (r.action === 'persist') parts.push(`살펴본 키 ${fmtN(r.checked)}개 · 푼 것 ${fmtN(r.persisted)}개`);
+    if (r.action === 'verify') parts.push(`월 ${fmtN(r.months)}개 · 고친 것 ${fmtN((r.rebuilt || 0) + (r.yearsRebuilt || 0))}개`);
+    if (r.action === 'backup') parts.push(`${dotDate(r.since)} ~ ${dotDate(r.through)} · ${fmtN(r.days)}일 · SHA-256 ${String(r.sha256 || '').slice(0, 12)}…`);
+    if (r.action === 'restore') parts.push(`${fmtN(r.days)}일 · ${fmtN(r.raised)}칸`);
+    if (r.action === 'restore-notices') parts.push(`공지 ${fmtN(r.missingNotices)}개 · 이력 ${fmtN(r.missingLog)}건`);
+    return parts.length ? ` <span class="muted small">${esc(parts.join(' · '))}</span>` : '';
+  }
+
   // ───────────────────────── 설정 ─────────────────────────
   async function pageSettings(main) {
     main.innerHTML = '<div class="page"><p class="boot">불러오는 중…</p></div>';
@@ -1134,7 +1573,7 @@
           ${st && !st.error ? `<dl class="kv">
             <dt>수집 시작일</dt><dd>${st.since ? esc(st.since.replace(/-/g, '.')) + ' (KST)' : '아직 없음 — 공개 사이트 배포 후 첫 방문부터 집계돼요'}</dd>
             <dt>오늘 기록</dt><dd>${fmtN(st.todayEvents)}건</dd>
-            <dt>보관 기간</dt><dd>날짜별 집계 ${st.retentionDays}일 뒤 자동 삭제</dd>
+            <dt>보관 기간</dt><dd>${st.retention === 'permanent' ? '날짜별 집계 영구 보존(자동 삭제 없음)' : '확인 필요'} · <a href="#/data">데이터 관리</a>에서 보존 상태·백업 확인</dd>
             <dt>모으는 것</dt><dd>날짜별 건수만: 화면·고른 지역·펼친 항목, 기기 종류(PC·모바일·태블릿), 유입 경로 범주, 그날 처음 온 기기 수</dd>
             <dt>모으지 않는 것</dt><dd>IP·쿠키·기기 식별값·검색어·체크 내용·입력 내용·전체 주소·접속 위치</dd>
           </dl>` : '<p class="empty">확인하지 못했어요.</p>'}
@@ -1144,6 +1583,7 @@
             ${auth.mode === 'vercel'
               ? '<li>접속: vercel.com에 로그인된 브라우저에서 이 주소를 열면 바로 들어와요. Vercel 팀에 사람을 추가하면 그 사람도 들어올 수 있으니 팀 구성원을 늘릴 때 주의해요.</li>'
               : '<li>비밀번호 바꾸기: 저장소의 <code>node tools/admin-password-hash.js</code>로 새 값을 만들고 Vercel 운영자 프로젝트의 <code>ADMIN_PASSWORD_HASH</code>를 바꾼 뒤 다시 배포 → ‘모든 기기에서 로그아웃’.</li>'}
+            <li>백업: 데이터 관리 → ‘전체 백업 내려받기’(한 달에 한 번, 두 곳 이상에 보관). 공개 저장소·공개 주소에는 올리지 않아요.</li>
             <li>삽화 추가: 사이트 assets/notice/에 파일을 넣고 notice.js·notice-shared.js 목록에 함께 등록(코드 배포 필요).</li>
             <li>링크 허용 주소 추가도 같은 두 파일을 함께 고쳐요.</li>
             <li>자세한 안내: 저장소 docs/admin-operations.md</li>

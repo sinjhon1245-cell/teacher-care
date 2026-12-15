@@ -6,6 +6,8 @@
 //   it|종류|id        항목 조회(제도·비교표·상황·지원 유형·대응 단계)
 //   ss|기기|유입      방문(탭 세션 시작) — 기기 종류 · 유입 경로 범주
 //   uv|기기           오늘 처음 온 기기(기기에 남긴 ‘마지막 방문 날짜’로만 판단, 식별값 없음)
+// 보존: 날짜별 집계는 영구 보존해요(만료 시간 없음 · 2026-12-16부터). 월별·연도별 요약(sm·sy)은 날짜별 집계에서
+//       다시 만들 수 있는 사본일 뿐이고, 날짜별 집계를 지우거나 대신하지 않아요(admin/api/_lib/stats-store.js).
 'use strict';
 
 const CATALOG = require('./catalog.json');
@@ -13,7 +15,10 @@ const CATALOG = require('./catalog.json');
 const DEVICES = ['mobile', 'tablet', 'desktop'];
 const REFERRERS = ['direct', 'search', 'kakao', 'sns', 'blog', 'community', 'edu', 'other'];
 const ITEM_KINDS = ['benefit', 'compare', 'situ', 'type', 'step'];
-const RETENTION_DAYS = 400;
+const RETENTION = 'permanent';
+const STATS_SCHEMA = 1;    // 날짜별 해시 필드 형식(pv·it·ss·uv). 바꾸면 이전 형식도 계속 읽을 수 있어야 해요
+// 날짜별 해시에서 집계 값으로 인정하는 필드 모양(두 글자 종류 + 값 1~2개). 모르는 종류도 보존·백업·요약에는 그대로 따라가요
+const RAW_FIELD = /^[a-z]{2}(\|[A-Za-z0-9_.-]{1,48}){1,2}$/;
 
 const LABELS = {
   devices: { mobile: '모바일', tablet: '태블릿', desktop: 'PC' },
@@ -37,4 +42,4 @@ function parseField(field) {
   return null;
 }
 
-module.exports = { CATALOG, DEVICES, REFERRERS, ITEM_KINDS, RETENTION_DAYS, LABELS, dayKey, validPage, validRegion, validItem, parseField };
+module.exports = { CATALOG, DEVICES, REFERRERS, ITEM_KINDS, RETENTION, STATS_SCHEMA, RAW_FIELD, LABELS, dayKey, validPage, validRegion, validItem, parseField };
