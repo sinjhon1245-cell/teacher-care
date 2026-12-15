@@ -32,30 +32,45 @@
 
 ## 2. 운영자 화면 주소·인증
 
-- 주소(만들 예정): `https://teacher-care-admin.vercel.app/` — 공개 사이트 어디에서도 연결하지 않고, `noindex`·`robots` 제외를 걸었어요. 숨은 주소는 보호 수단이 아니에요.
-- **보호 1(필수, 서버): 운영자 비밀번호 로그인**
+- 주소: `https://teacher-care-admin.vercel.app/` — 공개 사이트 어디에서도 연결하지 않고, `noindex`·`robots` 제외를 걸었어요. 숨은 주소는 보호 수단이 아니에요.
+- 운영자 화면에 들어가려면 **두 겹**을 모두 통과해야 해요.
+- **1겹(Vercel): 배포 보호(Vercel Authentication, 범위 ‘모든 배포’ `all`)**
+  - 운영자 프로젝트는 Production 주소를 포함한 모든 주소가 Vercel 로그인을 요구해요. 팀 JinJin의 구성원은 소유자 1명뿐이라 이 계정만 통과해요.
+  - 공개 프로젝트(`teacher-care`)는 그대로 `all_except_custom_domains`예요(대표 주소는 누구나, Preview는 Vercel 로그인).
+  - 이 보호를 끄거나 범위를 줄이지 마세요(AGENTS.md 1절: 보안 수준 변경은 사전 확인).
+- **2겹(서버): 운영자 비밀번호 로그인**
   - 비밀번호는 scrypt 해시(`ADMIN_PASSWORD_HASH`)로만 서버 환경 변수에 두고, 원문은 어디에도 저장하지 않아요.
   - 로그인하면 서명한 쿠키 `__Host-tc_admin`(HttpOnly·Secure·SameSite=Strict, 12시간)을 줘요. 서명 키는 `ADMIN_SESSION_SECRET`.
   - 모든 운영자 API가 서버에서 쿠키를 확인해요(화면 숨기기·클라이언트 비교가 아니에요). 바꾸는 요청은 같은 주소(Origin)·전용 머리글(`X-TC-Admin`)·`Sec-Fetch-Site`·JSON 형식까지 확인해요.
-  - 비밀번호를 5번 틀리면 15분 막고, 전체 실패가 한 시간 50번을 넘어도 막아요.
+  - 같은 접속 출처에서 15분에 5번 틀리면 잠시 막고, 전체 실패가 한 시간 50번을 넘어도 막아요.
   - ‘모든 기기에서 로그아웃’은 세션 버전을 올려 이전 쿠키를 모두 무효로 만들어요.
   - 응답은 `no-store`·`noindex`·`X-Frame-Options: DENY`, 화면은 CSP(`script-src 'self'`)로 외부 스크립트를 막아요.
-- **보호 2(권장, Vercel): 배포 보호(Vercel Authentication)**
-  - 팀 JinJin의 구성원은 소유자 1명(sinjhon1245-cell)뿐이라, Vercel 로그인 보호를 켜면 이 계정만 열 수 있어요.
-  - 기존 공개 프로젝트는 `all_except_custom_domains`라서 `*.vercel.app` 대표 주소도 공개돼요. 운영자 프로젝트에서 같은 설정을 쓰면 대표 주소(`teacher-care-admin.vercel.app`)는 Vercel 로그인 없이 열리고 비밀번호 로그인만 남아요.
-  - 두 겹으로 막으려면 운영자 프로젝트의 보호를 ‘모든 배포’(Standard Protection + Production 포함) 수준으로 두세요. 이 범위가 지금 요금제(Hobby)에서 가능한지는 프로젝트를 만들 때 Vercel 설정 화면에서 확인해야 해요(확인 전에는 비밀번호 로그인 한 겹으로도 안전하게 동작하도록 만들었어요).
 
-## 3. 처음 설정(운영자 승인 후 진행)
+### 비밀번호 바꾸기
 
-1. **저장소 되살리기:** 기존 Upstash DB `upstash-kv-crimson-pocket`(무료)는 오래 쓰지 않아 보관(archived) 상태예요. Vercel → Storage에서 되살리거나(Upstash 콘솔의 restore) 같은 무료 플랜으로 새로 만들어 `teacher-care` 프로젝트에 연결해요. 연결하면 `KV_REST_API_URL`·`KV_REST_API_TOKEN`·`KV_REST_API_READ_ONLY_TOKEN`이 자동으로 들어가요.
-2. **운영자 프로젝트 만들기:** Vercel → Add New → Project → 같은 GitHub 저장소 → 이름 `teacher-care-admin`, **Root Directory `admin`**, Framework `Other`, 빌드 명령 없음.
-3. 같은 Upstash DB를 `teacher-care-admin`에도 연결해요(Production·Preview).
-4. 내 컴퓨터에서 `node tools/admin-password-hash.js` → 출력된 두 값을 `teacher-care-admin`의 환경 변수(Production·Preview, Sensitive)로 넣어요.
-   - `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET`
-   - (선택) `PUBLIC_SITE_ORIGIN` = `https://teacher-care.vercel.app` (설정 화면의 ‘공개 공지 API’ 확인에 써요. 비우면 이 값)
-5. 배포 보호 범위를 정해요(2절).
-6. 다시 배포 → 운영자 주소에서 로그인 → 설정 화면에서 ‘저장소 연결됨’ 확인.
-7. 공개 사이트 Preview에서 `/admin/index.html`이 404인지 확인해요(`.vercelignore`). 운영자 프로젝트 첫 배포 화면이 비어 있으면 `.vercelignore` 적용 범위 문제이니 알려 주세요.
+1. 내 컴퓨터 저장소 폴더에서 `node tools/admin-password-hash.js` → 새 비밀번호를 두 번 입력(화면에 안 보여요).
+2. 두 값이 **클립보드에만** 복사돼요(화면·파일·로그에 남지 않아요).
+3. Vercel → `teacher-care-admin` → Settings → Environment Variables에서 기존 `ADMIN_PASSWORD_HASH`·`ADMIN_SESSION_SECRET`을 지우고, Key 칸에 붙여 넣어 두 변수를 다시 만들어요(Production·Preview, Sensitive).
+4. Deployments → 최신 Production 배포 → Redeploy. 기존 로그인은 모두 끝나요.
+
+## 3. 설정 상태와 처음 설정 순서
+
+| 항목 | 값 |
+| --- | --- |
+| 공개 프로젝트 | `teacher-care` (Root Directory: 저장소 루트, 저장소 루트 `.vercelignore`가 `/admin`을 뺌) |
+| 운영자 프로젝트 | `teacher-care-admin` (Root Directory: `admin`, `admin/.vercelignore` 사용, Production 브랜치 `main`) |
+| 저장소 | Upstash Redis(Vercel Marketplace, Free 플랜) — 두 프로젝트에 같은 DB 연결(Production·Preview) |
+| 운영자 환경 변수 | `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET`(Sensitive), 저장소 연결이 넣는 `KV_REST_API_URL`·`KV_REST_API_TOKEN` 등 |
+
+- **`.vercelignore` 주의:** Vercel은 Root Directory 안에 `.vercelignore`가 없으면 **저장소 루트의 파일을 써요.** 그래서 `admin/.vercelignore`를 지우면 운영자 배포에서 `admin/`이 통째로 빠져 모든 주소가 404가 돼요(2026-12-15 첫 배포에서 확인). 두 파일 모두 지우지 마세요.
+- 예전 Upstash DB `upstash-kv-crimson-pocket`은 쓰이지 않은 채 보관(archived)됐어요(사이트 코드가 이 DB를 쓴 적이 없어 옮길 데이터가 없어요). 지우지 않고 그대로 두고, 새 무료 DB를 연결했어요.
+
+처음부터 다시 만들 때의 순서
+1. Vercel → Storage → Create Database → Upstash for Redis → **Free** 플랜(자동 업그레이드·Prod Pack 끄기) → `teacher-care`·`teacher-care-admin`에 연결(Production·Preview).
+2. 운영자 프로젝트: 같은 GitHub 저장소 → 이름 `teacher-care-admin`, Root Directory `admin`, Framework `Other`, 빌드 명령 없음 → Deployment Protection의 Vercel Authentication을 ‘All Deployments’로.
+3. 위 ‘비밀번호 바꾸기’ 1~3으로 환경 변수를 넣고 다시 배포.
+4. 운영자 주소 → Vercel 로그인 → 운영자 비밀번호 로그인 → 설정 화면에서 ‘저장소 연결됨’·‘공개 공지 API 응답함’ 확인.
+5. 공개 사이트에서 `/admin/index.html`·`/api/auth`가 404인지 확인.
 
 ## 4. 공지 쓰기·수정·예약·게시·종료
 
