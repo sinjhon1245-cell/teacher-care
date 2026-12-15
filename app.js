@@ -45,6 +45,8 @@ const App = {
     // 공유 주소: ?page=care&benefit=… 처럼 화면이 정해져 있으면 지역 선택 첫 화면 없이 그 화면으로 바로 가요(잘못된 값은 무시)
     const linked = applySharedQuery(this.state);
     if (linked) this.state.onboarding = false;
+    // 운영자 공지(notice.js): 받기만 시작하고 화면은 기다리지 않아요. 세부 화면 공유 주소로 들어온 접속에는 자동 팝업을 띄우지 않아요
+    if (window.TCNotice) TCNotice.start({ deepLink: linked && this.state.page !== 'home' });
     this.render();
     // 최초 진입: 지금 화면을 기록만 하고(replace) 새 항목은 만들지 않아요. 스크롤은 우리가 직접 맞춰요
     try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) { /* 무시 */ }
@@ -497,6 +499,7 @@ const App = {
     document.body.classList.remove('region-sheet-open');
     if (S.onboarding) {
       document.getElementById('app').innerHTML = this.renderLanding();
+      this.afterRender();
       return;
     }
     // 공통 데이터의 {HOT}·{LEGAL} 등 지역 토큰을 현재 지역 값(미선택 시 중립 문구)으로 치환
@@ -530,6 +533,14 @@ const App = {
     }
     // 펼침 머리·칩·단계 버튼을 누른 경우: 누른 버튼을 같은 화면 높이에 두고 초점을 돌려줘요
     this.restorePlace(hold);
+    this.afterRender();
+  },
+
+  // 다시 그린 뒤: 이용 통계(stats.js — 화면·항목 건수만)와 운영자 공지(notice.js — 처음 본 홈에서만 자동 팝업)에 지금 화면을 알려요.
+  // 두 파일이 없거나 실패해도 화면은 그대로예요
+  afterRender() {
+    try { if (window.TCStats) TCStats.view(this.state); } catch (e) { /* 무시 */ }
+    try { if (window.TCNotice) TCNotice.afterRender(this.state); } catch (e) { /* 무시 */ }
   },
 
   // 비교표를 열면 아래에 펼쳐 둔 제도는 접어요(주소가 지금 보는 비교표를 가리키게)
@@ -1788,7 +1799,8 @@ const App = {
             <p>교사를 위한 교육활동 보호·대응 가이드예요.</p>
             <p>공식 기관이 운영하는 서비스가 아니며, 시·도교육청 공식 자료를 바탕으로 정리했어요.</p>
             <p>실제 사안의 판단과 절차는 학교와 ${R ? R.office : '소속 시·도교육청'}, 소속 교육지원청의 최신 안내를 따라 주세요.</p>
-            <p>선택한 지역, 대응 절차·행동 체크, 업데이트 알림 확인 여부만 이 기기에 저장하고 서버로 보내지 않아요.</p>
+            <p>선택한 지역, 대응 절차·행동 체크, 업데이트 알림 확인 여부, 공지 숨김 설정은 이 기기에만 저장하고 서버로 보내지 않아요.</p>
+            ${this.statsNotice()}
           </div>
           <div class="footer-side">
             <div class="footer-official">
@@ -1798,12 +1810,30 @@ const App = {
                 : `<p>공통 안내는 교육부 「교육활동 보호 매뉴얼」과 관련 법령을 바탕으로 해요. 근무 지역을 고르면 그 시·도교육청 안내를 함께 보여 줘요.</p>`}
               <p>화면마다 아래쪽 ‘안내 근거’에 그 화면에 쓴 공식 자료를 적어 두었어요.</p>
             </div>
+            <div id="notice-footer">${window.TCNotice ? TCNotice.footerHtml() : ''}</div>
             ${UpdateUI.footerBlock()}
             ${this.feedbackCard()}
             ${authorCredit()}
           </div>
         </div>
       </footer>
+    `;
+  },
+
+  // 이용 통계 안내(stats.js가 실제로 보내는 값과 같아야 해요). 통계 파일이 없으면 보이지 않아요
+  statsNotice() {
+    if (!window.TCStats) return '';
+    return `
+      <details class="footer-stats">
+        <summary>이용 통계 안내</summary>
+        <p>서비스 개선을 위해 개인을 알아볼 수 없는 집계 통계만 모아요.</p>
+        <ul>
+          <li>모으는 것: 본 화면과 펼친 항목(제도·상황·지원 유형 등)의 조회 수, 사이트에서 고른 지역, 기기 종류(PC·모바일·태블릿), 들어온 경로의 종류(검색·카카오톡 등), 이 기기의 오늘 첫 방문 여부</li>
+          <li>모으지 않는 것: 이름·학교·연락처, IP 주소, 쿠키, 검색어, 체크 내용, 이전 페이지 주소</li>
+          <li>보관: 날짜별 건수로만 저장하고 400일 뒤 자동으로 지워요. 운영자(진진쌤)만 집계 화면으로 확인해요.</li>
+          <li>브라우저의 추적 거부(Global Privacy Control·Do Not Track)를 켜면 보내지 않아요.</li>
+        </ul>
+      </details>
     `;
   },
 
@@ -2869,6 +2899,7 @@ document.addEventListener('compositionend', e => {
 
 // 브라우저 뒤로가기·앞으로가기 → 기록에 담아 둔 메뉴로 복원(이때는 새 기록을 쌓지 않아요)
 // 업데이트 내역 창은 기록을 쌓지 않으므로, 뒤로가기를 누르면 창을 닫고 이전 화면으로 돌아가요
-window.addEventListener('popstate', e => { UpdateUI.close(); App.restoreHistory(e.state); });
+// 공지 창도 기록을 쌓지 않아요. 뒤로가기는 공지 창을 닫고(자동 팝업이면 닫기와 같아요) 이전 화면으로 돌아가요
+window.addEventListener('popstate', e => { UpdateUI.close(); if (window.TCNotice) TCNotice.close('nav'); App.restoreHistory(e.state); });
 
 document.addEventListener('DOMContentLoaded', () => App.init());

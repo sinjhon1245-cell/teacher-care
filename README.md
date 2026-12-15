@@ -28,6 +28,10 @@
 index.html              스크립트 로드 순서 정의(공통 → 지역 → 화면)
 style.css               전체 스타일(모바일 반응형 포함). 글꼴·크기·부품 규칙은 docs/design-system.md
 app.js                  화면 렌더링·상태 관리. 특정 지역 이름·번호를 두지 않아요
+notice.js · notice.css  운영자 공지(첫 화면 팝업 1회·하단 ‘공지사항’). 공지 내용은 운영자 화면에서 관리(docs/admin-operations.md)
+stats.js                집계 이용 통계(화면·항목 건수만, 개인 식별 없음)
+api/                    공개 서버 함수: notices.js(공개 공지 읽기)·collect.js(통계 건수 +1)
+admin/                  운영자 화면(별도 Vercel 프로젝트 teacher-care-admin, 공개 사이트에는 올리지 않아요)
 data/
   common.js             전국 공통 데이터 + 지역 등록 도구(registerRegion)
   regions/
@@ -410,12 +414,15 @@ npx serve .
 
 ## 저장하는 정보
 
-사용자 기기의 localStorage에만 저장돼요(서버 전송 없음).
+아래는 사용자 기기의 localStorage에만 저장돼요(서버 전송 없음).
 
 - `teacher-care-region`: 선택한 지역 id(알 수 없는 값이면 무시하고 지워요). 공유 받은 주소의 지역으로 덮어쓰지 않아요
 - `teacher-care-action-checks-v1`: 행동 체크 `{ 'benefit:제도id.항목id': true, 'situ:상황id.항목id': true }`(체크 여부만, 사건 내용은 저장하지 않아요)
 - `teacher-care-procedure-checks-v1`: 대응 절차 진행 체크 `{ '단계번호.항목id': true }`. 항목 id(`STEP_DETAIL[].checks[].id`)는 문구를 고쳐도 바꾸지 마세요.
 - 예전 체크리스트 키(`teacher-care-checks`, `icn-gyeote-checks`)는 삭제된 목록의 순번으로 저장돼 새 항목과 맞지 않아 옮기지 않고 지워요.
+- `teacher-care-notice-hidden-v1`: 공지 id별 숨김(7일·계속). `teacher-care-stat-day-v1`: 오늘 첫 방문 여부를 가리는 날짜 하나(탭 세션에는 `teacher-care-stat-session-v1`·`teacher-care-notice-session-v1` 표시만).
+
+서버로 보내는 것은 집계 이용 통계뿐이에요(`stats.js` → `api/collect.js`): 본 화면·펼친 항목의 id, 고른 지역 id, 기기 종류, 유입 경로 범주. 서버는 날짜별 건수만 더하고 IP·쿠키·주소 전체·입력 내용은 저장하지 않아요. 브라우저의 추적 거부(GPC·DNT)를 켜면 보내지 않아요. 자세한 기준은 `docs/admin-operations.md` 6절.
 
 ## 업데이트 알림·내역
 
@@ -437,6 +444,14 @@ npx serve .
   - 이 기기의 localStorage `teacher-care-update-seen`: 마지막으로 연 최신 id
   - 이 기기의 localStorage `teacher-care-update-banner-closed`: 닫은 안내바 id
 - `node tools/check-data.js`가 id·날짜(최신순, 미래 날짜 금지)·type·visibility·안내바 필드·전화번호 및 공개 내역 존재 여부를 확인해요.
+
+## 운영자 공지·대시보드
+
+공지는 코드를 고치거나 다시 배포하지 않고 운영자 화면에서 쓰고 게시해요(1분 안에 반영). `data/updates.js`의 지원 정보 변경 내역과는 별개예요(그대로 유지).
+설정·사용법·통계 기준·비용은 [`docs/admin-operations.md`](docs/admin-operations.md).
+
+- 로컬: `node tools/dev-server.js`(공개 4300·운영자 4310, 메모리 저장소)
+- 점검: `node tools/check-admin.js`, `node tools/notice-browser-qa.js`, `node tools/sync-admin-shared.js --check`, `node tools/build-catalog.js --check`
 
 ## 만든 사람 표시
 

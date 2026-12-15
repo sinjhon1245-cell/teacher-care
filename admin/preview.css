@@ -1,0 +1,26 @@
+/* 운영자 미리보기 틀: 공개 사이트 바탕(단순화)과, 공개 화면의 모달 공지 창과 같은 자리·배경.
+   공지 창 자체의 모양은 preview/notice.css(공개 사이트와 같은 파일)가 정해요 */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body {
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  background: #FAF7F1; color: #1F2A2C;
+}
+.pv-site { position: fixed; inset: 0; }
+.pv-header { display: flex; align-items: center; gap: 8px; height: 60px; padding: 0 20px; background: #FAF7F1; border-bottom: 1px solid #E7E0D5; }
+.pv-brand { font-weight: 800; font-size: 1.0625rem; color: #1D5C57; }
+.pv-body { max-width: 1100px; margin: 0 auto; padding: 28px 20px; display: grid; gap: 16px; }
+.pv-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.pv-block { height: 96px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E7E0D5; }
+.pv-block-hero { height: 140px; background: #F3EDE3; }
+.pv-block-long { height: 120px; }
+@media (max-width: 600px) { .pv-row { grid-template-columns: 1fr; } .pv-row .pv-block:nth-child(n+2) { display: none; } }
+
+/* 공개 화면의 dialog::backdrop과 같은 색 */
+.pv-backdrop { position: fixed; inset: 0; background: rgba(31, 42, 44, .42); }
+/* 공개 화면은 showModal()로 가운데 최상위층에 열어요. 미리보기는 초점을 옮기지 않으려고 모달 없이 같은 자리에 둬요 */
+.tcn-dialog.tcn-preview { position: fixed; inset: 0; margin: auto; z-index: 2; height: fit-content; }
+.pv-empty {
+  position: fixed; inset: 0; margin: auto; width: fit-content; height: fit-content; z-index: 3;
+  padding: 16px 20px; border-radius: 12px; background: #FFFFFF; color: #5C6568; font-size: 0.9375rem;
+}

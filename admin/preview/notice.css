@@ -1,0 +1,120 @@
+/* 선생님 곁에 — 운영자 공지 창(첫 화면 팝업 · 하단 공지사항)
+   style.css의 색·모서리·버튼 규칙을 그대로 따르되, 운영자 화면 미리보기에서도 똑같이 보이도록 이 파일만으로 완결돼요
+   (style.css 변수가 있으면 그 값을, 없으면 같은 기본값을 써요). 새 장식·애니메이션은 넣지 않아요.
+   - 본문이 길어도 제목 줄과 아래 닫기 영역은 늘 보이고, 가운데 본문만 스크롤해요(모바일 포함)
+   - 편지형(is-letter)은 조금 넓은 줄 간격과 따뜻한 종이색 바탕, 서명 줄 구분만 더해요 */
+.tcn-dialog {
+  --tcn-primary: var(--primary, #1D5C57);
+  --tcn-primary-hover: var(--primary-hover, #154541);
+  --tcn-text: var(--text, #1F2A2C);
+  --tcn-muted: var(--muted, #5C6568);
+  --tcn-border: var(--border, #E7E0D5);
+  --tcn-border-strong: var(--border-strong, #D3CABC);
+  --tcn-surface: var(--surface, #FFFFFF);
+  --tcn-info-soft: var(--info-soft, #EEF5F2);
+  --tcn-info-border: var(--info-border, #CFE2DB);
+  --tcn-radius: var(--radius, 12px);
+  --tcn-radius-sm: var(--radius-sm, 8px);
+  width: min(540px, calc(100vw - 24px));
+  max-height: min(86vh, 760px);
+  max-height: min(calc(100dvh - 24px), 760px);
+  padding: 0;
+  border: 1px solid var(--tcn-border);
+  border-radius: var(--tcn-radius);
+  background: var(--tcn-surface);
+  color: var(--tcn-text);
+  box-shadow: var(--shadow-float, 0 8px 24px rgba(20, 30, 32, .14));
+  overflow: hidden;
+  font-family: var(--font, "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  letter-spacing: -0.01em;
+}
+.tcn-dialog[open] { display: flex; flex-direction: column; }
+.tcn-dialog::backdrop { background: rgba(31, 42, 44, .42); }
+.tcn-dialog.is-letter { width: min(560px, calc(100vw - 24px)); background: #FFFDF8; }
+
+.tcn { display: flex; flex-direction: column; min-height: 0; max-height: inherit; flex: 1 1 auto; }
+.tcn-head {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 12px 6px 24px;
+}
+.tcn-kicker { margin: 0; font-size: 0.875rem; font-weight: 700; color: var(--tcn-primary); line-height: 1.4; }
+.tcn-x {
+  flex: none; width: 44px; height: 44px; border: none; background: none; border-radius: var(--tcn-radius-sm); cursor: pointer;
+  font-size: 1.5rem; line-height: 1; color: var(--tcn-muted); font-family: inherit;
+}
+.tcn-x:hover { background: rgba(29, 92, 87, .07); color: var(--tcn-text); }
+.tcn-x:focus-visible, .tcn-btn:focus-visible, .tcn-never input:focus-visible, .tcn-flink:focus-visible { outline: 2px solid var(--tcn-primary); outline-offset: 2px; }
+
+.tcn-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 24px 20px; }
+.tcn-scroll:focus { outline: none; }
+.tcn-scroll:focus-visible { outline: 2px solid var(--tcn-primary); outline-offset: -2px; }
+.tcn-illust { display: block; width: 96px; height: auto; margin: 4px 0 12px; }
+.tcn-title { margin: 0 0 6px; font-size: 1.3125rem; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; text-wrap: balance; color: var(--tcn-text); }
+/* 창을 열 때 제목에 초점을 두는 건 화면 읽기용이에요(탭 순서 밖). 사이트의 업데이트 내역 창 제목처럼 테두리는 그리지 않아요 */
+.tcn-title:focus { outline: none; }
+.tcn-date { margin: 0 0 12px; font-size: 0.875rem; color: var(--tcn-muted); font-variant-numeric: tabular-nums; }
+.tcn-text { font-size: 1rem; line-height: 1.7; }
+.tcn-text p { margin: 0 0 12px; text-wrap: pretty; }
+.tcn-text p:last-child { margin-bottom: 0; }
+.tcn-text strong { font-weight: 700; }
+/* 강조 문단: 굵기나 색을 키우지 않고 옅은 청록 바탕으로만 구분해요 */
+.tcn-text .tcn-quote { padding: 12px 14px; border-radius: var(--tcn-radius-sm); background: var(--tcn-info-soft); border: 1px solid var(--tcn-info-border); }
+.tcn-sign { margin: 16px 0 0; font-weight: 600; color: var(--tcn-primary-hover); }
+.tcn-link-row { margin: 16px 0 0; }
+
+/* 편지형: 제목을 조금 크게, 본문 줄 간격을 넓게, 서명은 위에 가는 선을 두고 오른쪽 정렬 */
+.tcn-letter .tcn-title { font-size: 1.4375rem; margin-bottom: 14px; }
+.tcn-letter .tcn-text { font-size: 1.0625rem; line-height: 1.8; }
+.tcn-letter .tcn-text p { margin-bottom: 14px; }
+.tcn-letter .tcn-sign { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--tcn-border); text-align: right; }
+
+/* 아래 닫기 영역: 본문이 길어도 늘 보여요 */
+.tcn-foot {
+  flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+  padding: 12px 24px 16px; border-top: 1px solid var(--tcn-border); background: inherit;
+}
+.tcn-dialog .tcn-foot { background: var(--tcn-surface); }
+.tcn-dialog.is-letter .tcn-foot { background: #FFFDF8; }
+.tcn-foot-manual { justify-content: flex-end; }
+.tcn-never { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-size: 0.9375rem; color: var(--tcn-text); }
+.tcn-never input { width: 20px; height: 20px; margin: 0; accent-color: var(--tcn-primary); flex: none; }
+.tcn-note { flex-basis: 100%; order: 3; margin: 0; font-size: 0.8125rem; line-height: 1.5; color: var(--tcn-muted); }
+
+.tcn-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 48px; padding: 10px 18px; border-radius: var(--tcn-radius-sm);
+  font-family: inherit; font-size: 1rem; font-weight: 600; line-height: 1.4; text-decoration: none; cursor: pointer;
+  border: 1px solid transparent; text-align: center; max-width: 100%;
+}
+.tcn-btn-primary { background: var(--tcn-primary); color: #fff; }
+.tcn-btn-primary:hover { background: var(--tcn-primary-hover); color: #fff; }
+.tcn-btn-secondary { background: var(--tcn-surface); color: var(--tcn-text); border-color: var(--tcn-border-strong); }
+.tcn-btn-secondary:hover { border-color: var(--tcn-primary); color: var(--tcn-primary); }
+.tcn-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+/* 하단 공지사항 목록(서비스 안내 오른쪽 칸) */
+#notice-footer:empty { display: none; }
+.footer-notice p { margin: 0 0 4px; }
+.tcn-flist { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.tcn-flink {
+  display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-height: 44px; padding: 8px 0; border: none; background: none;
+  font-family: inherit; font-size: var(--fs-sm, 0.9375rem); line-height: 1.5; text-align: left; color: var(--tcn-primary); cursor: pointer;
+}
+.tcn-flink .tcn-ftitle { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.tcn-flink:hover .tcn-ftitle { color: var(--tcn-primary-hover); }
+.tcn-ftag { display: inline-block; padding: 1px 8px; border-radius: var(--radius-xs, 4px); background: var(--primary-soft, #E6F0EC); color: var(--tcn-primary-hover); font-weight: 600; font-size: 0.8125rem; }
+
+@media (max-width: 480px) {
+  .tcn-head { padding: 8px 8px 4px 16px; }
+  .tcn-scroll { padding: 4px 16px 16px; }
+  .tcn-foot { padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .tcn-title { font-size: 1.1875rem; }
+  .tcn-letter .tcn-title { font-size: 1.3125rem; }
+  .tcn-letter .tcn-text { font-size: 1rem; line-height: 1.75; }
+  .tcn-dismiss { flex: 1 1 auto; }
+}
+@media print {
+  .tcn-dialog, #notice-footer { display: none !important; }
+}
