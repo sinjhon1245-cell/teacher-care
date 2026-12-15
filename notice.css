@@ -80,7 +80,6 @@
 .tcn-foot-manual { justify-content: flex-end; }
 .tcn-never { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-size: 0.9375rem; color: var(--tcn-text); }
 .tcn-never input { width: 20px; height: 20px; margin: 0; accent-color: var(--tcn-primary); flex: none; }
-.tcn-note { flex-basis: 100%; order: 3; margin: 0; font-size: 0.8125rem; line-height: 1.5; color: var(--tcn-muted); }
 
 .tcn-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;

@@ -64,8 +64,7 @@
     const foot = mode === 'auto'
       ? `<div class="tcn-foot">
           <label class="tcn-never" for="tcn-never"><input type="checkbox" id="tcn-never" data-tcn="never"><span>이 공지 다시 보지 않기</span></label>
-          <button type="button" class="tcn-btn tcn-btn-primary tcn-dismiss" id="tcn-dismiss" data-tcn="dismiss" aria-describedby="tcn-note">7일간 보지 않기</button>
-          <p class="tcn-note" id="tcn-note">닫으면 이 기기에서 7일 동안 자동으로 열리지 않아요. 아래 ‘공지사항’에서 언제든 다시 읽을 수 있어요.</p>
+          <button type="button" class="tcn-btn tcn-btn-primary tcn-dismiss" id="tcn-dismiss" data-tcn="dismiss">7일간 보지 않기</button>
         </div>`
       : `<div class="tcn-foot tcn-foot-manual"><button type="button" class="tcn-btn tcn-btn-primary" data-tcn="close">닫기</button></div>`;
     return `<div class="tcn${letter ? ' tcn-letter' : ''}">
@@ -176,10 +175,6 @@
       if (e.target.id !== 'tcn-never') return;
       const b = document.getElementById('tcn-dismiss');
       if (b) b.textContent = e.target.checked ? '다시 보지 않기' : '7일간 보지 않기';
-      const note = document.getElementById('tcn-note');
-      if (note) note.textContent = e.target.checked
-        ? '닫으면 이 공지는 이 기기에서 다시 자동으로 열리지 않아요. 아래 ‘공지사항’에서 언제든 다시 읽을 수 있어요.'
-        : '닫으면 이 기기에서 7일 동안 자동으로 열리지 않아요. 아래 ‘공지사항’에서 언제든 다시 읽을 수 있어요.';
     });
     // Esc: 브라우저 기본 닫기 대신 우리 닫기(7일 숨김 포함)로
     d.addEventListener('cancel', e => { e.preventDefault(); if (!R.preview) close('esc'); });
