@@ -169,15 +169,17 @@ async function restoreFromBackup(kv, backup, { apply }) {
   const at = r => { const v = parse(r); return v ? String(v.at || '') : ''; };
   merged.sort((a, b) => (at(a) < at(b) ? 1 : at(a) > at(b) ? -1 : 0));
   const next = list.concat(restored);
-  const tmp = key('notices', 'log', 'restore');
-  const cmds = [['DEL', tmp]];
-  for (let i = 0; i < merged.length; i += 200) cmds.push(['RPUSH', tmp, ...merged.slice(i, i + 200)]);
-  cmds.push(['RENAME', tmp, key('notices', 'log')]);
+  // 요청이 커지지 않게 나눠 보내요. 중간에 실패해도 원래 이력은 그대로예요(마지막 RENAME 전까지 임시 키에만 써요)
   if (restored.length) {
-    cmds.unshift(['HSET', key('notices'), ...restored.flatMap(n => [n.id, JSON.stringify(n)])]);
-    cmds.push(['SET', key('notices', 'public'), JSON.stringify(snapshot(next))]);
+    await kv.pipeline([
+      ['HSET', key('notices'), ...restored.flatMap(n => [n.id, JSON.stringify(n)])],
+      ['SET', key('notices', 'public'), JSON.stringify(snapshot(next))]
+    ]);
   }
-  await kv.pipeline(cmds);
+  const tmp = key('notices', 'log', 'restore');
+  await kv.cmd('DEL', tmp);
+  for (let i = 0; i < merged.length; i += 200) await kv.cmd('RPUSH', tmp, ...merged.slice(i, i + 200));
+  await kv.cmd('RENAME', tmp, key('notices', 'log'));
   return { ...report, applied: true };
 }
 

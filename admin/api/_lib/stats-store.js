@@ -18,7 +18,8 @@ const SS = require('./shared/stats-schema');
 const ROLLUP_V = 1;
 const DAY_MS = 86400000;
 const MAX_BUILDS = 36;           // 요청 한 번에 새로 만드는 월 요약 수(많으면 나눠서: pending)
-const CHUNK = 200;               // 파이프라인 한 번에 보내는 명령 수
+const CHUNK = 100;               // 파이프라인 한 번에 보내는 명령 수(응답이 커지지 않게)
+const CHUNK_BYTES = 256 * 1024;  // 파이프라인 한 번에 보내는 요청 크기(쓰기 묶음이 커지지 않게)
 const DAILY_LIMIT = 400;         // 이 일수까지는 날짜별 줄을 돌려줘요(더 길면 월별)
 const RAW = SS.RAW_FIELD;
 
@@ -70,7 +71,14 @@ function validRollup(h) {
 
 async function pipe(kv, cmds) {
   const out = [];
-  for (let i = 0; i < cmds.length; i += CHUNK) out.push(...await kv.pipeline(cmds.slice(i, i + CHUNK)));
+  let batch = []; let bytes = 0;
+  const flush = async () => { if (batch.length) out.push(...await kv.pipeline(batch)); batch = []; bytes = 0; };
+  for (const c of cmds) {
+    const size = c.reduce((a, x) => a + String(x).length + 4, 0);
+    if (batch.length && (batch.length >= CHUNK || bytes + size > CHUNK_BYTES)) await flush();
+    batch.push(c); bytes += size;
+  }
+  await flush();
   return out;
 }
 async function hgetallMany(kv, keys) { return (await pipe(kv, keys.map(k => ['HGETALL', k]))).map(hashToObject); }
