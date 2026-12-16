@@ -28,6 +28,13 @@ const LIMITS = { storageBytes: 250 * 1024 * 1024, commandsPerMonth: 500000 };
 // 저장 용량 추정 계수(바이트): 날짜별 필드 하나 · 날짜 키 하나 · 요약 키 하나(실측 486B/7필드에 맞춘 보수적 값)
 const EST = { field: 64, dayKey: 80, rollupKey: 2500 };
 const BACKUP_DUE_DAYS = 35;
+// 하루에 쓰일 수 있는 칸 수(최대): 화면 × 지역(+지역 선택 첫 화면) + 항목 + 기기 × 유입 + 기기 — 목록(catalog)에서 계산해요
+const MAX_FIELDS_PER_DAY = (() => {
+  const C = SS.CATALOG;
+  const pages = Object.keys(C.pages).filter(p => p !== 'landing').length;
+  const items = SS.ITEM_KINDS.reduce((n, k) => n + Object.keys(C[k] || {}).length, 0);
+  return pages * Object.keys(C.regions).length + 1 + items + SS.DEVICES.length * SS.REFERRERS.length + SS.DEVICES.length;
+})();
 
 async function dataLog(kv, entry) {
   try { await kv.cmd('LPUSH', key('data', 'log'), JSON.stringify({ at: new Date().toISOString(), ...entry })); } catch (e) { /* 기록 실패는 작업을 막지 않아요 */ }
@@ -71,6 +78,7 @@ async function status(g, res) {
     lastBackup, backupDue: !lastBackup || backupAge === null || backupAge >= BACKUP_DUE_DAYS, backupAgeDays: backupAge, backupDueDays: BACKUP_DUE_DAYS,
     lastVerify: parse(lastVerifyRaw),
     storage: { estimatedBytes: estBytes, limitBytes: LIMITS.storageBytes, ratio: estBytes / LIMITS.storageBytes },
+    estimate: { fieldBytes: EST.field, dayKeyBytes: EST.dayKey, rollupKeyBytes: EST.rollupKey, maxFieldsPerDay: MAX_FIELDS_PER_DAY },
     commands: { month: thisMonth ? thisMonth.month : null, estimatedStatsWrites: cmdEstimate, limitPerMonth: LIMITS.commandsPerMonth, ratio: cmdEstimate / LIMITS.commandsPerMonth },
     log: (dataLogRaw || []).map(parse).filter(Boolean),
     generatedAt: new Date().toISOString()

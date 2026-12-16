@@ -27,6 +27,7 @@ const shared = require(path.join(ROOT, 'api/_lib/shared/notice-shared'));
 const { kvFromEnv } = require(path.join(ROOT, 'api/_lib/shared/redis'));
 
 const results = [];
+const ST_shift = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
 const test = (name, fn) => results.push([name, fn]);
 
 function call(handler, { method = 'GET', url = '/', headers = {}, body } = {}) {
@@ -293,7 +294,7 @@ const asAdmin = (extra = {}) => ({ ...ORIGIN, cookie, ...extra });
     assert.equal(r.json.days[0].visitors, null); // 수집 시작 전
     assert.equal(r.json.items.situ.rows[0].count, 5);
     assert.equal(r.json.items.benefit.rows.length, 0);
-    assert.deepEqual(r.json.items.benefit.hidden, { items: 1, count: 1 });
+    assert.deepEqual(r.json.items.benefit.hidden, { items: 1, count: 1, complement: 0 }); // 보이는 항목이 없으면 보완 숨김 없음
     assert.equal(r.json.regions.rows.length, 0);
   });
 
@@ -424,6 +425,70 @@ const asAdmin = (extra = {}) => ({ ...ORIGIN, cookie, ...extra });
     const again = await dataPost({ action: 'restore-notices', source: 'dev', notices: { items: [ghost], log: [logLine] } });
     assert.equal(again.json.missingNotices, 0); assert.equal(again.json.missingLog, 0);
     assert.equal(Number(await kv.cmd('LLEN', 'tc:dev:notices:log')), before + 3, '이력 2건(원래 이력·되살림 기록)만 늘어요');
+  });
+
+  // ── v2.0: 보완 숨김 · 급상승 · 사용자 지정 비교 · 서비스 상태 ──
+  test('보완 숨김: 숨긴 항목이 하나뿐이면 가장 작은 보이는 항목도 숨겨 합계 빼기로 드러나지 않아요', async () => {
+    // 2025-02-03: 서울 20 · 부산 7 · 인천 2(숨김 1개 → 부산도 숨김) / 2025-02-04: 서울 20 · 인천 2 · 울산 3(숨김 2개 → 보완 없음)
+    const days = { '20250203': { 'pv|home|seoul': 20, 'pv|home|busan': 7, 'pv|home|incheon': 2 }, '20250204': { 'pv|home|seoul': 20, 'pv|home|incheon': 2, 'pv|home|ulsan': 3 } };
+    assert.equal((await dataPost({ action: 'restore', source: 'dev', days })).status, 200);
+    const one = await getAll('/api/stats?from=2025-02-03&to=2025-02-03', { cookie });
+    assert.deepEqual(one.json.regions.rows.map(r => r.id), ['seoul']);
+    assert.deepEqual(one.json.regions.hidden, { items: 2, count: 9, complement: 1 });
+    const two = await getAll('/api/stats?from=2025-02-04&to=2025-02-04', { cookie });
+    assert.deepEqual(two.json.regions.rows.map(r => r.id), ['seoul']);
+    assert.deepEqual(two.json.regions.hidden, { items: 2, count: 5, complement: 0 });
+    // 메뉴(지역과 무관한 화면 이름)는 숨기지 않아요
+    assert.equal(one.json.pages.rows[0].count, 29);
+  });
+
+  test('사용자 지정 비교·급상승: 최소 건수·최소 증가·작은 비교값 숨김을 지켜요', async () => {
+    // 비교 기간 2025-03-01 · 이번 기간 2025-03-08
+    const prev = { 'it|situ|physical-assault': 10, 'it|situ|verbal-abuse': 3, 'it|benefit|special-leave': 8, 'it|situ|defamation': 1, 'pv|home|seoul': 30 };
+    const cur = { 'it|situ|physical-assault': 30, 'it|situ|verbal-abuse': 11, 'it|benefit|special-leave': 10, 'it|situ|defamation': 2, 'it|type|counsel': 12, 'pv|home|seoul': 40 };
+    assert.equal((await dataPost({ action: 'restore', source: 'dev', days: { '20250301': prev, '20250308': cur } })).status, 200);
+    const bad = await call(adminStats, { url: '/api/stats?from=2025-03-08&to=2025-03-08&compare=custom&cfrom=2025-03-02&cto=2025-03-01', headers: { cookie } });
+    assert.equal(bad.status, 400);
+    const r = await getAll('/api/stats?from=2025-03-08&to=2025-03-08&compare=custom&cfrom=2025-03-01&cto=2025-03-01', { cookie });
+    assert.equal(r.status, 200);
+    assert.equal(r.json.compare.mode, 'custom');
+    assert.equal(r.json.compare.hasData, true);
+    assert.equal(r.json.compare.partial, false);
+    const T = r.json.trending;
+    assert.ok(T, '급상승이 있어요');
+    const ids = T.rows.map(x => x.id);
+    // 폭행 30(+20, 비교 10회 → 증가율 200%) · 지원 유형 12(비교 0 → 증가율 없음) · 폭언 11(비교 3회 → 값 숨김, 4로 보고 +7)
+    assert.deepEqual(ids, ['physical-assault', 'counsel', 'verbal-abuse']);
+    assert.equal(T.rows[0].rate, 200);
+    assert.equal(T.rows[1].rate, null);
+    assert.equal(T.rows[2].prev, null); assert.equal(T.rows[2].prevSmall, true); assert.equal(T.rows[2].gain, 7); assert.equal(T.rows[2].rate, null);
+    // 1회 → 2회(명예훼손), 8회 → 10회(특별휴가)는 급상승이 아니에요
+    assert.ok(!ids.includes('defamation') && !ids.includes('special-leave'));
+    // 비교 기간 값이 5회 미만이면 항목 순위에서도 값이 숨겨져요
+    const va = r.json.items.situ.rows.find(x => x.id === 'verbal-abuse');
+    assert.equal(va.prev, null); assert.equal(va.prevSmall, true);
+  });
+
+  test('급상승: 비교 기간이 수집 시작 전에 걸치면(일부만 수집) 만들지 않아요', async () => {
+    const kv = kvFromEnv();
+    const since = await kv.cmd('GET', 'tc:dev:st:since');
+    const r = await getAll(`/api/stats?from=${since}&to=${since}&compare=prev`, { cookie });
+    assert.equal(r.json.compare.hasData, false);
+    assert.equal(r.json.trending, null);
+    const p = await getAll(`/api/stats?from=${since}&to=${ST_shift(since, 1)}&compare=custom&cfrom=${ST_shift(since, -1)}&cto=${since}`, { cookie });
+    assert.equal(p.json.compare.partial, true);
+    assert.equal(p.json.trending, null);
+  });
+
+  test('서비스 상태: 공개 홈페이지·공지 API·수집 API·마지막 기록일을 함께 알려요(값을 세지 않아요)', async () => {
+    const r = await call(adminStats, { url: '/api/stats?status=1', headers: { cookie } });
+    assert.equal(r.status, 200);
+    assert.ok('publicSite' in r.json && 'collectApi' in r.json && 'publicApi' in r.json);
+    assert.equal(r.json.publicSite.ok, false); // 시험에서는 공개 주소가 없어요
+    assert.equal(r.json.lastRecordedDay, kstToday());
+    // 수집 API는 GET에 405로만 답해요(저장소에 아무것도 쓰지 않아요)
+    const g = await call(collect, { method: 'GET' });
+    assert.equal(g.status, 405);
   });
 
   test('모든 기기 로그아웃: 그전 세션 쿠키는 더 이상 통하지 않아요', async () => {

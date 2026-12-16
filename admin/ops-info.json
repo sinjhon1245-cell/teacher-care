@@ -1,0 +1,4937 @@
+{
+ "$comment": "자동 생성 파일 — 고치지 말고 node tools/build-ops-info.js 로 다시 만들어요(원본: data/*.js · docs/audit/national-review-status.json · data/updates.js)",
+ "freshnessDays": {
+  "stable": 365,
+  "volatile": 180
+ },
+ "reviewStatuses": [
+  "verified",
+  "review-needed",
+  "source-unavailable"
+ ],
+ "nationalReview": {
+  "statuses": [
+   "confirmed",
+   "changed",
+   "partial",
+   "no-change-found",
+   "source-unavailable",
+   "conflict",
+   "not-reviewed"
+  ],
+  "rounds": [
+   {
+    "date": "2026-12-13",
+    "report": "docs/audit/national-review-2026-12-13.md"
+   }
+  ],
+  "rotation": {
+   "startWeekOf": "2026-12-14",
+   "weeks": [
+    [
+     "seoul",
+     "gyeonggi",
+     "incheon",
+     "busan"
+    ],
+    [
+     "chungbuk",
+     "chungnam",
+     "sejong",
+     "daejeon"
+    ],
+    [
+     "daegu",
+     "gyeongbuk",
+     "gyeongnam",
+     "ulsan"
+    ],
+    [
+     "gangwon",
+     "jeonbuk",
+     "jeonnamgwangju",
+     "jeju"
+    ]
+   ]
+  }
+ },
+ "common": {
+  "benefits": [
+   {
+    "id": "special-leave",
+    "label": "특별휴가",
+    "verifiedAt": "2026-12-03",
+    "sourceUpdatedAt": "2026-12-03",
+    "reviewStatus": "verified"
+   },
+   {
+    "id": "sick-leave",
+    "label": "일반 병가",
+    "verifiedAt": "2026-10-23",
+    "sourceUpdatedAt": "2026-10-02",
+    "reviewStatus": "verified"
+   },
+   {
+    "id": "official-sick-leave",
+    "label": "공무상 병가",
+    "verifiedAt": "2026-11-07",
+    "sourceUpdatedAt": "2026-10-02",
+    "reviewStatus": "verified"
+   },
+   {
+    "id": "disease-leave",
+    "label": "질병휴직",
+    "verifiedAt": "2026-11-07",
+    "sourceUpdatedAt": "2024-12-10",
+    "reviewStatus": "verified"
+   },
+   {
+    "id": "official-disease-leave",
+    "label": "공무상 질병휴직",
+    "verifiedAt": "2026-11-07",
+    "sourceUpdatedAt": "2024-12-10",
+    "reviewStatus": "verified"
+   },
+   {
+    "id": "official-medical-care",
+    "label": "공무상 요양",
+    "verifiedAt": "2026-11-07",
+    "sourceUpdatedAt": "2026-10-01",
+    "reviewStatus": "verified"
+   },
+   {
+    "id": "separation",
+    "label": "즉시 분리",
+    "verifiedAt": "2026-12-03",
+    "sourceUpdatedAt": "2026-12-03",
+    "reviewStatus": "verified"
+   },
+   {
+    "id": "protection-request",
+    "label": "보호조치 요청",
+    "verifiedAt": "2026-12-03",
+    "sourceUpdatedAt": "2026-12-03",
+    "reviewStatus": "verified"
+   },
+   {
+    "id": "transfer",
+    "label": "비정기 전보",
+    "verifiedAt": "2026-12-03",
+    "sourceUpdatedAt": "2026-12-03",
+    "reviewStatus": "verified"
+   },
+   {
+    "id": "return-to-work",
+    "label": "복귀 준비(복직)",
+    "verifiedAt": "2026-12-03",
+    "sourceUpdatedAt": "2026-12-03",
+    "reviewStatus": "verified"
+   }
+  ],
+  "sources": [
+   {
+    "id": "manual",
+    "label": "교육부 「교육활동 보호 매뉴얼」(2026년도 일부 개정)",
+    "verifiedAt": "2026-10-06",
+    "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=327&boardSeq=105492&lev=0&searchType=null&statusYN=W&page=1&s=moe&m=0305&opType=N"
+   },
+   {
+    "id": "jiwi-law",
+    "label": "교원의 지위 향상 및 교육활동 보호를 위한 특별법(법률 제21717호, 2026. 12. 3. 시행)",
+    "verifiedAt": "2026-12-03",
+    "sourceUpdatedAt": "2026-12-03",
+    "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=286357&efYd=20261203"
+   },
+   {
+    "id": "jiwi-decree",
+    "label": "교원의 지위 향상 및 교육활동 보호를 위한 특별법 시행령(대통령령 제36870호, 2026. 12. 3. 시행) — 제2조의3(시행계획 — 치료·전보 등 보호조치)·제17조(분리조치)·제19조(보호조치 비용)",
+    "verifiedAt": "2026-12-03",
+    "sourceUpdatedAt": "2026-12-03",
+    "url": "https://www.law.go.kr/법령/교원의지위향상및교육활동보호를위한특별법시행령"
+   },
+   {
+    "id": "leave-rule",
+    "label": "「교원휴가에 관한 예규」(교육부예규 제104호, 2026. 2. 27. 시행) 제6조 병가·제8조 특별휴가",
+    "verifiedAt": "2026-10-03",
+    "sourceUpdatedAt": "2026-02-27",
+    "url": "https://www.law.go.kr/행정규칙/교원휴가에관한예규"
+   },
+   {
+    "id": "bokmu",
+    "label": "국가공무원 복무규정 제18조(병가, 2026. 10. 2. 시행)",
+    "verifiedAt": "2026-10-03",
+    "sourceUpdatedAt": "2026-10-02",
+    "url": "https://www.law.go.kr/법령/국가공무원복무규정"
+   },
+   {
+    "id": "bokmu-rule",
+    "label": "「국가공무원 복무·징계 관련 예규」(인사혁신처 예규 제225호, 2026. 10. 1. 시행) — 공무상 병가",
+    "verifiedAt": "2026-10-03",
+    "sourceUpdatedAt": "2026-10-01",
+    "url": "https://www.law.go.kr/행정규칙/국가공무원복무·징계관련예규"
+   },
+   {
+    "id": "edu-act",
+    "label": "교육공무원법 제32조(기간제교원)·제44조(휴직)·제45조(휴직기간)",
+    "verifiedAt": "2026-10-03",
+    "url": "https://www.law.go.kr/법령/교육공무원법"
+   },
+   {
+    "id": "edu-appoint",
+    "label": "교육공무원임용령 제19조(질병휴직) — 공무상 질병휴직은 공무상 요양 승인 시로 한정",
+    "verifiedAt": "2026-10-03",
+    "url": "https://www.law.go.kr/법령/교육공무원임용령"
+   },
+   {
+    "id": "edu-personnel-rule",
+    "label": "「교육공무원 인사관리규정」(교육부훈령 제500호, 2024. 12. 10. 시행) 제25조(휴직기간 연장 — 만료 전 15일까지 신청)",
+    "verifiedAt": "2026-11-07",
+    "sourceUpdatedAt": "2024-12-10",
+    "url": "https://www.law.go.kr/행정규칙/교육공무원인사관리규정"
+   },
+   {
+    "id": "private-school",
+    "label": "사립학교법 제55조(복무 — 국·공립 교원 규정 준용)·제58조(면직의 사유)·제59조(휴직의 사유) — 휴직기간은 정관으로",
+    "verifiedAt": "2026-10-03",
+    "url": "https://www.law.go.kr/법령/사립학교법"
+   },
+   {
+    "id": "accident-act",
+    "label": "공무원 재해보상법 제4조(공무상 재해)·제9조(급여 청구)·제22조(요양급여)·제54조(시효)",
+    "verifiedAt": "2026-10-03",
+    "url": "https://www.law.go.kr/법령/공무원재해보상법"
+   },
+   {
+    "id": "accident-decree",
+    "label": "공무원 재해보상법 시행령 제28조(공무상 요양 승인 신청)",
+    "verifiedAt": "2026-10-03",
+    "url": "https://www.law.go.kr/법령/공무원재해보상법시행령"
+   },
+   {
+    "id": "geps",
+    "label": "공무원연금공단 — 공무상 요양 승인(구비서류·청구 기한)",
+    "verifiedAt": "2026-10-03",
+    "url": "https://www.geps.or.kr/bizInformation_accidentCompensation_healthCare_careApproval"
+   },
+   {
+    "id": "geps-counsel",
+    "label": "공무원연금공단 — 재활급여 심리상담비(상담 전 사전승인·지급기준)",
+    "verifiedAt": "2026-11-07",
+    "url": "https://www.geps.or.kr/bizInformation_accidentreturn_pay_mental"
+   },
+   {
+    "id": "gukga",
+    "label": "국가공무원법 제70조(직권 면직 — 휴직 기간이 끝나도 복귀하지 못하면 면직 사유)·제73조(휴직의 효력) — 휴직 사유 소멸·기간 종료 후 30일 이내 신고와 복직",
+    "verifiedAt": "2026-10-03",
+    "url": "https://www.law.go.kr/법령/국가공무원법"
+   },
+   {
+    "id": "school-complaint-law",
+    "label": "「초·중등교육법」(법률 제21580호, 2026. 10. 29. 시행) 제35조제3항(학교장 필요 조치)·제37조(학교민원대응팀 등)",
+    "verifiedAt": "2026-10-29",
+    "sourceUpdatedAt": "2026-04-28",
+    "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=285599&chrClsCd=010202&urlMode=lsInfoP&efYd=20261029&ancYnChk=0"
+   },
+   {
+    "id": "school-complaint-decree",
+    "label": "「초·중등교육법 시행령」(대통령령 제36785호, 2026. 10. 29. 시행) 제65조(퇴거요청 등 조치 절차)",
+    "verifiedAt": "2026-10-29",
+    "sourceUpdatedAt": "2026-10-27",
+    "url": "https://www.law.go.kr/법령/초ㆍ중등교육법시행령"
+   },
+   {
+    "id": "teacher-protection-policy-2027",
+    "label": "관계부처 합동 「교원 대상 무고성 아동학대 신고 제도개선 방안」(2026. 11. 26. 발표 — 2027년 변호사비 지원 한도 상향 예정, 미시행)",
+    "verifiedAt": "2026-12-06",
+    "sourceUpdatedAt": "2026-11-26",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791236"
+   }
+  ]
+ },
+ "regions": [
+  {
+   "id": "seoul",
+   "short": "서울",
+   "region": {
+    "verifiedAt": "2026-10-03",
+    "contactsVerifiedAt": "2026-10-07",
+    "areasVerifiedAt": "2026-10-07",
+    "reviewBy": "2027-03-01",
+    "reviewStatus": "verified"
+   },
+   "programs": [
+    {
+     "i": 0,
+     "label": "교육활동 침해 신고·지역교권보호위원회 심의",
+     "area": "신고·심의",
+     "verifiedAt": "2026-10-03",
+     "sourceUpdatedAt": "2026-03-06",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 1,
+     "label": "SEM119 교육활동보호 긴급지원팀",
+     "area": "긴급 지원",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-03-06",
+     "reviewStatus": "verified",
+     "sourceChangedAfter": [
+      "2026-11-14"
+     ]
+    },
+    {
+     "i": 2,
+     "label": "교육활동보호 전담변호사·법률지원단",
+     "area": "법률 상담·자문·수사·소송 지원",
+     "verifiedAt": "2026-11-07",
+     "sourceUpdatedAt": "2026-03-06",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 3,
+     "label": "교원 심리상담(마음선·마음생·마음동·마음행)",
+     "area": "심리상담",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-03-06",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 4,
+     "label": "보호조치 비용(치료비·약제비)",
+     "area": "치료·비용",
+     "verifiedAt": "2026-10-07",
+     "sourceUpdatedAt": "2026-03-06",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 5,
+     "label": "교원보호(안심)공제",
+     "area": "교원보호공제",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-03-06",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 6,
+     "label": "교원위험대처 보호서비스(경호)",
+     "area": "경호·신변 보호",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-03-06",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 7,
+     "label": "서울SEM119 갈등조정단 ‘봄’",
+     "area": "갈등 중재",
+     "verifiedAt": "2026-10-03",
+     "sourceUpdatedAt": "2026-03-06",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 8,
+     "label": "학교민원 공식 창구 단일화",
+     "area": "학교민원·특이민원 지원",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-04-28",
+     "reviewStatus": "verified"
+    }
+   ],
+   "sources": [
+    {
+     "i": 0,
+     "label": "서울특별시교육청 교육활동보호 매뉴얼(2026 개정판) — 초등교육과 게시(2026. 3. 6.)",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-03-06",
+     "url": "https://buseo.sen.go.kr/buseo/bu12/user/bbs/BD_selectBbs.do?q_bbsSn=1266&q_bbsDocNo=20260306151914833"
+    },
+    {
+     "i": 1,
+     "label": "교육활동보호 매뉴얼(2026 개정판)·2026 서울 교육활동보호 시행계획(안내용) — 성동광진교육지원청 게시",
+     "verifiedAt": "2026-09-24",
+     "sourceUpdatedAt": "2026-03-02",
+     "url": "https://sdgjedu.sen.go.kr/CMS/admserv/admserv06/admserv0608/admserv060801/1354617_6010.html"
+    },
+    {
+     "i": 2,
+     "label": "시·도 교육활동보호센터 연락처 — 한국교육개발원 교원 지원 포털",
+     "verifiedAt": "2026-09-24",
+     "url": "https://forteacher.kedi.re.kr/web/mapBoard/list.do?mId=40"
+    },
+    {
+     "i": 3,
+     "label": "서울SEM119 갈등조정단 ‘봄’ 출범 — 서울특별시교육청 보도자료(2026. 2. 20.)",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-02-20",
+     "url": "https://enews.sen.go.kr/news/view.do?bbsSn=190744&step1=3&step2=1"
+    },
+    {
+     "i": 4,
+     "label": "지방교육자치에 관한 법률 시행령 부칙(대통령령 제36292호) 제2조 — 조례 제정 전까지 종전 [별표 2] 관할 적용",
+     "verifiedAt": "2026-09-24",
+     "url": "https://www.law.go.kr/법령/지방교육자치에관한법률시행령"
+    },
+    {
+     "i": 5,
+     "label": "종전 [별표 2] 교육지원청의 명칭·위치 및 관할구역(2023. 6. 27. 개정)",
+     "verifiedAt": "2026-09-24",
+     "sourceUpdatedAt": "2023-06-27",
+     "url": "https://www.law.go.kr/LSW/flDownload.do?flSeq=129700305&bylClsCd=110201"
+    },
+    {
+     "i": 6,
+     "label": "서울특별시학교안전공제회 — 교육활동 침해 피해교원 보호조치 비용 지원(심리상담 신청 문의)",
+     "verifiedAt": "2026-12-13",
+     "url": "https://www.ssia.or.kr/teacher/page4.php"
+    },
+    {
+     "i": 7,
+     "label": "서울특별시학교안전공제회 — 소진교원 심리상담 비용 지원(상담 신청·비용 청구 문의)",
+     "verifiedAt": "2026-12-13",
+     "url": "https://www.ssia.or.kr/teacher/page7.php"
+    },
+    {
+     "i": 8,
+     "label": "서울특별시학교안전공제회 — 교원위험대처 보호서비스(경호) 지원",
+     "verifiedAt": "2026-12-13",
+     "url": "https://www.ssia.or.kr/teacher/page5.php"
+    },
+    {
+     "i": 9,
+     "label": "서울특별시학교안전공제회 — 교원 소송 ‘초기대응 플랜’ 서비스 지원",
+     "verifiedAt": "2026-12-13",
+     "url": "https://www.ssia.or.kr/teacher/page3.php"
+    },
+    {
+     "i": 10,
+     "label": "서울특별시학교안전공제회 — 교육활동 중 배상책임 지원",
+     "verifiedAt": "2026-12-13",
+     "url": "https://www.ssia.or.kr/teacher/page8.php"
+    },
+    {
+     "i": 11,
+     "label": "서울특별시학교안전공제회 — 교육활동 침해로 인한 재산상 피해 비용 지원",
+     "verifiedAt": "2026-12-13",
+     "url": "https://www.ssia.or.kr/teacher/page9.php"
+    },
+    {
+     "i": 12,
+     "label": "서울특별시교육청 부서별 업무검색 — 초등교육과 교육활동보호(교육활동보호센터 상담사 02-6033-5824~5826)",
+     "verifiedAt": "2026-12-13",
+     "url": "https://www.sen.go.kr/user/mngrdept/BD_selectMngrDeptList.do"
+    },
+    {
+     "i": 13,
+     "label": "서울특별시학교안전공제회 「2026년 교원보호공제사업 약관」(2026. 3.)",
+     "verifiedAt": "2026-10-23",
+     "url": "https://www.ssia.or.kr/download/2026%EB%85%84%20%EA%B5%90%EC%9B%90%EB%B3%B4%ED%98%B8%EA%B3%B5%EC%A0%9C%EC%82%AC%EC%97%85%20%EC%95%BD%EA%B4%80.pdf"
+    },
+    {
+     "i": 14,
+     "label": "「초·중등교육법」(법률 제21580호, 2026. 4. 28. 공포, 2026. 10. 29. 시행) 제37조(학교 민원대응팀·관할청 학교민원대응지원팀)",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-04-28",
+     "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=285599&chrClsCd=010202&urlMode=lsInfoP&efYd=20261029&ancYnChk=0"
+    },
+    {
+     "i": 15,
+     "label": "북부교육지원청 직원 안내(학교생활교육과 교육활동보호지원 — SEM119 운영 장학사)",
+     "verifiedAt": "2026-12-13",
+     "url": "https://bbedu.sen.go.kr/FUS/DE/DEV11.do"
+    },
+    {
+     "i": 16,
+     "label": "성동광진교육지원청 직원 안내(교육부 1395 전화 연계 SEM119 업무 02-2286-3771)",
+     "verifiedAt": "2026-12-13",
+     "url": "https://sdgjedu.sen.go.kr/FUS/DE/DEV11.do"
+    },
+    {
+     "i": 17,
+     "label": "2026 한 손에 잡히는 서울 교육활동보호 시리즈(대응·안내 리플릿, 2026. 9. 발행) — 초등교육과 게시(2026. 11. 14.)",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-11-14",
+     "url": "https://buseo.sen.go.kr/buseo/bu12/user/bbs/BD_selectBbs.do?q_bbsSn=1266&q_bbsDocNo=20261114182650035"
+    }
+   ],
+   "benefits": [
+    {
+     "id": "transfer",
+     "label": "비정기 전보",
+     "verifiedAt": "2026-10-03"
+    },
+    {
+     "id": "special-leave",
+     "label": "특별휴가",
+     "verifiedAt": "2026-10-03"
+    }
+   ],
+   "review": {
+    "status": [
+     "changed",
+     "confirmed",
+     "conflict"
+    ],
+    "lastScanAt": "2026-12-13",
+    "lastDetailReviewAt": "2026-12-13",
+    "nextCheckAt": "2027-01-05",
+    "dataChanged": true,
+    "unresolved": [
+     "북부·성동광진 SEM119 번호: 2026. 9. 리플릿(6899·3754)과 직원 업무분장(6827/6802·3771)이 다름 — 업무분장 기준 유지",
+     "2027. 1. 1. 교권정책과 신설 뒤 공문 수신 부서명 확인",
+     "서울 보호조치 비용 고시 최신본 미확인"
+    ],
+    "upcoming": [
+     {
+      "title": "서울시교육청 2027. 1. 1. 조직개편 안내(보도자료 별첨)",
+      "effectiveAt": "2027-01-01",
+      "publishedAt": "2026-10-26",
+      "result": "교육활동보호가 교권정책과로 이관 예정 — 심리상담 공문 수신 부서 확인 문구만 추가"
+     }
+    ]
+   }
+  },
+  {
+   "id": "gyeonggi",
+   "short": "경기",
+   "region": {
+    "verifiedAt": "2026-10-03",
+    "contactsVerifiedAt": "2026-10-07",
+    "areasVerifiedAt": "2026-10-07",
+    "reviewBy": "2027-03-01",
+    "reviewStatus": "verified"
+   },
+   "programs": [
+    {
+     "i": 0,
+     "label": "교육활동 침해 신고·지역교권보호위원회 심의",
+     "area": "신고·심의",
+     "verifiedAt": "2026-10-03",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 1,
+     "label": "교권보호119 콜센터·안심콜 탁(TAC, 1600-8787)",
+     "area": "행정 지원",
+     "verifiedAt": "2026-10-03",
+     "sourceUpdatedAt": "2026-02-25",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 2,
+     "label": "경기교권보호지원센터",
+     "area": "행정 지원",
+     "verifiedAt": "2026-10-26",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 3,
+     "label": "SOS! 경기교육법률지원단",
+     "area": "법률 상담·자문·수사·소송 지원",
+     "verifiedAt": "2026-11-07",
+     "sourceUpdatedAt": "2026-04-01",
+     "reviewStatus": "verified",
+     "sourceChangedAfter": [
+      "2026-12-01"
+     ]
+    },
+    {
+     "i": 4,
+     "label": "교원 마음건강 지원",
+     "area": "심리상담",
+     "verifiedAt": "2026-10-26",
+     "sourceUpdatedAt": "2026-03-26",
+     "reviewStatus": "verified",
+     "sourceChangedAfter": [
+      "2026-12-01"
+     ]
+    },
+    {
+     "i": 5,
+     "label": "보호조치 비용·교원보호공제 치료비",
+     "area": "치료·비용",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-12-01",
+     "reviewStatus": "review-needed"
+    },
+    {
+     "i": 6,
+     "label": "교원보호공제",
+     "area": "교원보호공제",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-12-01",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 7,
+     "label": "교원보호공제 분쟁조정 서비스·화해중재단",
+     "area": "갈등 중재",
+     "verifiedAt": "2026-10-03",
+     "sourceUpdatedAt": "2026-02-25",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 8,
+     "label": "학교민원대응팀·학교민원대응지원팀",
+     "area": "학교민원·특이민원 지원",
+     "verifiedAt": "2026-10-26",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 9,
+     "label": "위협대처(경호) 서비스",
+     "area": "경호·신변 보호",
+     "verifiedAt": "2026-10-07",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 10,
+     "label": "교권보호전담관(교권보호단)",
+     "area": "행정 지원·긴급 지원",
+     "verifiedAt": "2026-10-07",
+     "sourceUpdatedAt": "2026-09-23",
+     "reviewStatus": "verified"
+    }
+   ],
+   "sources": [
+    {
+     "i": 0,
+     "label": "경기도교육청 2026년도 교육활동 보호 종합대책(요약)",
+     "verifiedAt": "2026-10-03",
+     "url": "https://www.goe.go.kr/resource/goe/na/bbs_2675/2026/03/e75532f7-cc69-48b8-abb7-ea9143081ff9.pdf"
+    },
+    {
+     "i": 1,
+     "label": "경기교육모아 — 교권보호119 콜센터(1600-8787)",
+     "verifiedAt": "2026-10-07",
+     "url": "https://more.goe.go.kr/eapc/subList/30300001942"
+    },
+    {
+     "i": 2,
+     "label": "경기도학교안전공제회 — 교권보호119 콜센터 안내",
+     "verifiedAt": "2026-10-03",
+     "url": "https://www.gessia.or.kr/compe/tac.php"
+    },
+    {
+     "i": 3,
+     "label": "경기도학교안전공제회 — 교원보호공제 분쟁조정·법률(소송비용) 지원",
+     "verifiedAt": "2026-10-07",
+     "url": "https://www.gessia.or.kr/compe/safe.php"
+    },
+    {
+     "i": 4,
+     "label": "경기교육모아 — 경기교권보호지원센터 안내",
+     "verifiedAt": "2026-09-24",
+     "url": "https://more.goe.go.kr/eapc/subList/30300002114"
+    },
+    {
+     "i": 5,
+     "label": "경기도교육청 보도자료(2026. 9. 23.) — 교육활동 침해에 신속 대응(교권보호전담관)",
+     "verifiedAt": "2026-10-07",
+     "sourceUpdatedAt": "2026-09-23",
+     "url": "https://www.goe.go.kr/goe/na/ntt/selectNttInfo.do?mi=10102&nttSn=2375398"
+    },
+    {
+     "i": 6,
+     "label": "「경기도교육청 행정기구 설치 조례」 제3조의2·[별표 9] 교육지원청 관할구역",
+     "verifiedAt": "2026-09-24",
+     "url": "https://www.law.go.kr/자치법규/경기도교육청행정기구설치조례"
+    },
+    {
+     "i": 7,
+     "label": "경기도교육청 교육지원청 안내(대표번호·주소)",
+     "verifiedAt": "2026-09-24",
+     "url": "https://www.goe.go.kr/goe/cm/cntnts/cntntsView.do?mi=10311&cntntsId=1132"
+    },
+    {
+     "i": 8,
+     "label": "경기도교육청 「2026 경기형 교육활동 보호 길라잡이」(경기교권보호지원센터 업무 자료, 2026. 2. 25. 게시, PDF 첨부)",
+     "verifiedAt": "2026-10-03",
+     "sourceUpdatedAt": "2026-02-25",
+     "url": "https://more.goe.go.kr/eapc/subList/20000000408?pmode=detail&nttSeq=1000000816"
+    },
+    {
+     "i": 9,
+     "label": "경기도학교안전공제회 — 교원보호공제 회복 지원(재산 피해·위로금·치료비, 2026. 12. 13. 기준 치료·심리상담 사고당 300만 원 표기)",
+     "verifiedAt": "2026-12-13",
+     "url": "https://www.gessia.or.kr/compe/recov.php"
+    },
+    {
+     "i": 10,
+     "label": "경기도학교안전공제회 — 교원보호공제 위협대처(경호) 서비스",
+     "verifiedAt": "2026-10-07",
+     "url": "https://www.gessia.or.kr/compe/safety.php"
+    },
+    {
+     "i": 11,
+     "label": "경기교권보호지원센터 — 심리상담(전문상담기관 10회기·치료비)",
+     "verifiedAt": "2026-10-03",
+     "url": "https://more.goe.go.kr/eapc/subList/30300002118"
+    },
+    {
+     "i": 12,
+     "label": "경기도학교안전공제회 — 교원보호공제 개요(보장 대상)",
+     "verifiedAt": "2026-10-07",
+     "url": "https://www.gessia.or.kr/compe/int.php"
+    },
+    {
+     "i": 13,
+     "label": "경기도교육청 보도자료(2026. 8. 22.) — ‘교권보호전담관’ 300명 공식 출범",
+     "verifiedAt": "2026-10-07",
+     "sourceUpdatedAt": "2026-08-22",
+     "url": "https://www.goe.go.kr/goe/na/ntt/selectNttInfo.do?mi=10102&nttSn=2363453"
+    },
+    {
+     "i": 14,
+     "label": "경기도교육청 — 교권보호 신고·접수 안내(교권보호단, 교직원 홈페이지 신청·긴급 시 1600-8787)",
+     "verifiedAt": "2026-10-07",
+     "url": "https://www.goe.go.kr/goe/cm/cntnts/cntntsView.do?mi=11385&cntntsId=1797"
+    },
+    {
+     "i": 15,
+     "label": "경기교권보호지원센터 업무 자료 — 2026년 교원보호공제사업 및 교육활동 침해 피해교원 보호조치 비용지원 안내(2026. 2. 25. 게시, 보호조치 비용지원 계획·교원보호공제 안내문 첨부)",
+     "verifiedAt": "2026-10-26",
+     "sourceUpdatedAt": "2026-02-25",
+     "url": "https://more.goe.go.kr/eapc/subList/20000000408?pmode=detail&nttSeq=1000000819"
+    },
+    {
+     "i": 16,
+     "label": "경기교권보호지원센터 업무 자료 — 2026. 4. 1.자 교원보호공제 약관(신구대조표 첨부, 2026. 4. 15. 게시)",
+     "verifiedAt": "2026-10-26",
+     "sourceUpdatedAt": "2026-04-15",
+     "url": "https://more.goe.go.kr/eapc/subList/20000000408?pmode=detail&nttSeq=1000000834"
+    },
+    {
+     "i": 17,
+     "label": "「2026 경기교권보호지원센터 운영 계획」(경기교권보호지원센터 업무 자료, 2026. 3. 26.)",
+     "verifiedAt": "2026-10-26",
+     "sourceUpdatedAt": "2026-03-26",
+     "url": "https://more.goe.go.kr/eapc/subList/20000000408?pmode=detail&nttSeq=1000000827"
+    },
+    {
+     "i": 18,
+     "label": "「초·중등교육법」(법률 제21580호, 2026. 4. 28. 공포, 2026. 10. 29. 시행) 제37조(학교 민원대응팀·관할청 학교민원대응지원팀)",
+     "verifiedAt": "2026-10-26",
+     "sourceUpdatedAt": "2026-04-28",
+     "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=285599&chrClsCd=010202&urlMode=lsInfoP&efYd=20261029&ancYnChk=0"
+    },
+    {
+     "i": 19,
+     "label": "「형사소송법」(법률 제22009호, 2026. 10. 2. 시행) 제197조의3제9항(고소인등: 고소인·고발인·피해자·법정대리인)·제245조의6·제245조의7(이의신청, 3개월 기한) — 3개월 기한은 부칙(법률 제21857호) 제7조에 따라 2026. 10. 2. 이후 통지분부터",
+     "verifiedAt": "2026-11-07",
+     "sourceUpdatedAt": "2026-10-02",
+     "url": "https://www.law.go.kr/법령/형사소송법"
+    },
+    {
+     "i": 20,
+     "label": "언론 보도(2차 자료) — 2026. 11. 30. 경기도 교원보호공제 개정·치료비 300만 원 보도(원문은 2026. 12. 1. 시행 약관)",
+     "verifiedAt": "2026-12-06",
+     "sourceUpdatedAt": "2026-11-30",
+     "url": "https://mobile.newsis.com/view/NISX20261130_0003889403"
+    },
+    {
+     "i": 21,
+     "label": "경기도학교안전공제회 자료실 — 「교원보호공제 약관」(2026. 12. 1. 시행, 일부 개정, 2026. 12. 2. 게시, PDF 첨부)",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-12-01",
+     "url": "https://www.gessia.or.kr/compe/dataroom.php?searchkey=&searchvalue=&page=&mode=read&seq=MTIwOEB0b3VjaCM="
+    },
+    {
+     "i": 22,
+     "label": "「경기도교육청 교권보호전담관 운영 조례」(경기도조례 제8957호, 2026. 10. 7. 제정·시행)",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-10-07",
+     "url": "https://www.law.go.kr/자치법규/경기도교육청교권보호전담관운영조례"
+    }
+   ],
+   "benefits": [
+    {
+     "id": "transfer",
+     "label": "비정기 전보",
+     "verifiedAt": "2026-10-03"
+    },
+    {
+     "id": "special-leave",
+     "label": "특별휴가",
+     "verifiedAt": "2026-10-03"
+    }
+   ],
+   "review": {
+    "status": [
+     "changed",
+     "conflict"
+    ],
+    "lastScanAt": "2026-12-13",
+    "lastDetailReviewAt": "2026-12-13",
+    "nextCheckAt": "2027-01-05",
+    "dataChanged": true,
+    "unresolved": [
+     "교육청 안내(1인당 200만 원)와 12. 1. 약관(사고당 300만 원) 차이 — 치료비 카드 확인 필요 유지",
+     "12. 1. 전에 생긴 사고의 적용 한도(부칙 없음)",
+     "2027. 3. 공제 계약·약관"
+    ],
+    "upcoming": [
+     {
+      "title": "경기도학교안전공제회 교원보호공제 약관(2026. 12. 1. 시행)",
+      "effectiveAt": "2026-12-01",
+      "result": "치료비 사고당 300만 원(종전 200만 원)을 현재 기준으로 반영, 부칙(경과규정) 없음 확인"
+     },
+     {
+      "title": "「경기도교육청 교권보호전담관 운영 조례」(경기도조례 제8957호)",
+      "effectiveAt": "2026-10-07",
+      "result": "2026. 10. 7. 제정·시행 반영"
+     }
+    ]
+   }
+  },
+  {
+   "id": "incheon",
+   "short": "인천",
+   "region": {
+    "verifiedAt": "2026-10-03",
+    "contactsVerifiedAt": "2026-10-07",
+    "areasVerifiedAt": "2026-10-07",
+    "reviewBy": "2027-03-01",
+    "areasReviewBy": "2027-03-01",
+    "reviewStatus": "verified"
+   },
+   "programs": [
+    {
+     "i": 0,
+     "label": "교육활동 침해 신고·지역교권보호위원회 심의",
+     "area": "신고·심의",
+     "verifiedAt": "2026-10-03",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 1,
+     "label": "교육활동 침해 원스톱 지원(032-1395)",
+     "area": "행정 지원",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-04-02",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 2,
+     "label": "법률지원단·교권전담변호사",
+     "area": "법률 상담·자문",
+     "verifiedAt": "2026-11-07",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 3,
+     "label": "아동학대 피신고 교원 지원",
+     "area": "아동학대 피신고 교원 지원",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-08-27",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 4,
+     "label": "심리 상담 지원",
+     "area": "심리상담",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-08-27",
+     "reviewStatus": "review-needed",
+     "sourceChangedAfter": [
+      "2026-11-02",
+      "2026-11-26"
+     ]
+    },
+    {
+     "i": 5,
+     "label": "보호조치 비용(치료비·약제비·상담비)",
+     "area": "치료·비용",
+     "verifiedAt": "2026-10-03",
+     "sourceUpdatedAt": "2026-11-26",
+     "reviewStatus": "review-needed",
+     "sourceChangedAfter": [
+      "2026-11-26"
+     ]
+    },
+    {
+     "i": 6,
+     "label": "교육활동 관련 갈등중재 지원",
+     "area": "갈등 중재",
+     "verifiedAt": "2026-10-03",
+     "sourceUpdatedAt": "2026-02-13",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 7,
+     "label": "교원보호공제(인천학교안전공제회)",
+     "area": "교원보호공제",
+     "verifiedAt": "2026-10-03",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 8,
+     "label": "학교민원대응팀·학교민원 SOS 지원단",
+     "area": "학교민원·특이민원 지원",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-08-18",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 9,
+     "label": "교원 위협대처 경호서비스",
+     "area": "경호·신변 보호",
+     "verifiedAt": "2026-10-03",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 10,
+     "label": "치유·회복 프로그램",
+     "area": "치유·회복 프로그램",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-08-27",
+     "reviewBy": "2027-03-01",
+     "reviewStatus": "review-needed"
+    }
+   ],
+   "sources": [
+    {
+     "i": 0,
+     "label": "인천광역시교육청 「2026 교육활동보호 매뉴얼」",
+     "verifiedAt": "2026-10-07",
+     "url": "https://www.ice.go.kr/upload/ice/na/bbs_1711/2026/04/0ecf770cd5d1443260ec865a554c116b.pdf"
+    },
+    {
+     "i": 1,
+     "label": "「2026년 인천 교육활동 보호 시행계획」(2026. 2. 13. 게시)",
+     "verifiedAt": "2026-10-03",
+     "sourceUpdatedAt": "2026-02-13",
+     "url": "https://www.ice.go.kr/ice/na/ntt/selectNttInfo.do?mi=11822&bbsId=1711&nttSn=3360999"
+    },
+    {
+     "i": 2,
+     "label": "인천광역시교육청 부서안내 — 교육활동보호담당관",
+     "verifiedAt": "2026-11-07",
+     "url": "https://www.ice.go.kr/ice/ad/ofcrk/ofcrkDeptInfo.do?mi=12097&deptSn=1120"
+    },
+    {
+     "i": 3,
+     "label": "인천광역시 행정구역(2026. 7. 1. 2군 9구)",
+     "verifiedAt": "2026-09-24",
+     "sourceUpdatedAt": "2026-07-01",
+     "url": "https://www.incheon.go.kr/IC040102"
+    },
+    {
+     "i": 4,
+     "label": "지방교육자치에 관한 법률 시행령 부칙(대통령령 제36292호) 제2조 — 조례 제정 전까지 종전 [별표 2] 관할 적용",
+     "verifiedAt": "2026-09-24",
+     "url": "https://www.law.go.kr/법령/지방교육자치에관한법률시행령"
+    },
+    {
+     "i": 5,
+     "label": "「인천광역시교육청 행정기구 설치 조례」 일부개정조례안 입법예고(인천광역시교육청공고 제2026-385호, 2026. 9. 21.~10. 12. — 교육지원청 명칭·위치·관할 신설, 2027. 3. 1. 시행 예정)",
+     "verifiedAt": "2026-09-24",
+     "sourceUpdatedAt": "2026-09-21",
+     "url": "https://www.ice.go.kr/law/na/ntt/selectNttInfo.do?nttSn=3385048&mi=12782"
+    },
+    {
+     "i": 6,
+     "label": "인천광역시교육청 교육활동보호담당관 안내",
+     "verifiedAt": "2026-09-24",
+     "url": "https://www.ice.go.kr/ice/cm/cntnts/cntntsView.do?mi=11819&cntntsId=855"
+    },
+    {
+     "i": 7,
+     "label": "인천광역시교육청 기관별 조직도 — 교육지원청 대표전화",
+     "verifiedAt": "2026-09-25",
+     "url": "https://www.ice.go.kr/ice/cm/cntnts/cntntsView.do?mi=12059&cntntsId=1034"
+    },
+    {
+     "i": 8,
+     "label": "인천광역시학교안전공제회 — 교원 위협대처 경호서비스",
+     "verifiedAt": "2026-10-03",
+     "url": "https://incheon.ssif.or.kr/sub/sub03_05_02.php"
+    },
+    {
+     "i": 9,
+     "label": "인천광역시교육청 「2026학년도 학교민원 처리 매뉴얼」(붙임1 학교민원 처리 매뉴얼(인천), 2026. 3. 16. 게시)",
+     "verifiedAt": "2026-09-26",
+     "sourceUpdatedAt": "2026-03-16",
+     "url": "https://www.ice.go.kr/ice/na/ntt/selectNttInfo.do?mi=11822&bbsId=1711&nttSn=3364320"
+    },
+    {
+     "i": 10,
+     "label": "인천광역시교육청 고시 제2026-200호 「교육활동 침해행위 보호조치 비용부담 및 구상권 행사에 관한 고시」 일부개정(2026. 4. 30. 시행, 2026. 5. 6. 게시)",
+     "verifiedAt": "2026-10-03",
+     "sourceUpdatedAt": "2026-04-30",
+     "url": "https://www.ice.go.kr/ice/na/ntt/selectNttInfo.do?nttSn=3370378&mi=11822"
+    },
+    {
+     "i": 11,
+     "label": "인천광역시교육청 「2026학년도 교육활동 보호조치 비용 지원 수정 계획」(2026. 5.)",
+     "verifiedAt": "2026-10-03",
+     "url": "https://www.ice.go.kr/ice/na/ntt/selectNttInfo.do?nttSn=3369621&mi=11822"
+    },
+    {
+     "i": 12,
+     "label": "인천광역시학교안전공제회 「2026년 교원보호공제 약관」(2026. 3.~2027. 2.)",
+     "verifiedAt": "2026-10-07",
+     "url": "https://incheon.ssif.or.kr/sub/pop_print_insurance.php"
+    },
+    {
+     "i": 13,
+     "label": "인천광역시교육청 교육활동보호담당관 구성현황 — 교육지원청 교육활동 보호 담당자 연락처(2026. 6. 30. 갱신)",
+     "verifiedAt": "2026-10-07",
+     "sourceUpdatedAt": "2026-06-30",
+     "url": "https://www.ice.go.kr/ice/cm/cntnts/cntntsView.do?mi=11821&cntntsId=857"
+    },
+    {
+     "i": 14,
+     "label": "인천광역시교육청 「2026년 하반기 교육활동 보호 학교관리자 역량강화 연수 원고」(1차시 주요 정책 — 상담·치유 지원 한도 변경, 2026. 8. 27. 게시)",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-08-27",
+     "url": "https://www.ice.go.kr/ice/na/ntt/selectNttInfo.do?mi=11822&bbsId=1711&nttSn=3382835"
+    },
+    {
+     "i": 15,
+     "label": "인천광역시교육청 교육활동보호담당관 자료실 — 교육활동 보호 법률 지원 안내(신청 대상·신청 방법, 법률 지원 의뢰서 첨부 필수, 2026년 서식, 2026. 4. 24. 게시)",
+     "verifiedAt": "2026-11-07",
+     "sourceUpdatedAt": "2026-04-24",
+     "url": "https://www.ice.go.kr/ice/na/ntt/selectNttInfo.do?nttSn=3369364&mi=11822"
+    },
+    {
+     "i": 16,
+     "label": "인천광역시의회 교육위원회 — 영종·검단교육지원청 신설 조례안 원안 가결(2026. 11. 18. 발표, 본회의 의결·공포 전)",
+     "verifiedAt": "2026-11-21",
+     "sourceUpdatedAt": "2026-11-18",
+     "url": "https://www.icouncil.go.kr/committee/bbs/bbsMsgDetail.do?bcd=report&cmcode=C601&msg_seq=4413&pgdiv=site2"
+    },
+    {
+     "i": 17,
+     "label": "인천광역시교육청 2026. 11. 26. 보도자료 — 피해 교원 보호 확대(학교장 인정·진단서 발급비)",
+     "verifiedAt": "2026-12-06",
+     "sourceUpdatedAt": "2026-11-26",
+     "url": "https://www.ice.go.kr/ice/na/ntt/selectNttInfo.do?bbsAllView=Y&bbsId=1519&mi=&nttSn=3389667"
+    },
+    {
+     "i": 18,
+     "label": "인천광역시교육청 고시 제2026-477호 「교육활동 침해행위 보호조치 비용부담 및 구상권 행사에 관한 고시」 일부개정고시(2026. 11. 26. 고시, 11. 27. 게시 — 첨부 원문·신구조문 대비표)",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-11-26",
+     "url": "https://gotoschool.ice.go.kr/ice/na/ntt/selectNttInfo.do?bbsAllView=Y&bbsId=1772&mi=&nttSn=3389771"
+    },
+    {
+     "i": 19,
+     "label": "인천광역시교육청 교육활동보호담당관 자료실 — 2026학년도 교원 치유 지원 협약기관 안내(심리치료 22곳·심리상담 30곳, 2026. 11. 13. 기준)",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-11-02",
+     "url": "https://www.ice.go.kr/ice/na/ntt/selectNttInfo.do?mi=11822&bbsId=1711&nttSn=3387881"
+    }
+   ],
+   "benefits": [
+    {
+     "id": "official-sick-leave",
+     "label": "공무상 병가",
+     "verifiedAt": "2026-10-03"
+    },
+    {
+     "id": "transfer",
+     "label": "비정기 전보",
+     "verifiedAt": "2026-10-03"
+    },
+    {
+     "id": "special-leave",
+     "label": "특별휴가",
+     "verifiedAt": "2026-10-03"
+    }
+   ],
+   "review": {
+    "status": [
+     "changed",
+     "conflict"
+    ],
+    "lastScanAt": "2026-12-13",
+    "lastDetailReviewAt": "2026-12-13",
+    "nextCheckAt": "2026-12-20",
+    "dataChanged": true,
+    "unresolved": [
+     "고시 부칙 시행일 빈칸(보도자료는 11. 26. 시행)",
+     "‘1회 청구’·‘치료 종료 후 신청’은 2026. 5. 수정계획 기준(고시에는 없음)",
+     "다채움·아이-플라토 연장 공지 없음",
+     "영종·검단 조례 본회의 결과(12. 15. 예정)"
+    ],
+    "upcoming": []
+   }
+  },
+  {
+   "id": "busan",
+   "short": "부산",
+   "region": {
+    "verifiedAt": "2026-10-06",
+    "contactsVerifiedAt": "2026-12-13",
+    "areasVerifiedAt": "2026-10-07",
+    "reviewBy": "2027-03-01",
+    "reviewStatus": "verified"
+   },
+   "programs": [
+    {
+     "i": 0,
+     "label": "교육활동 침해 신고·지역교권보호위원회 심의",
+     "area": "신고·심의",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-03-26",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 1,
+     "label": "교육활동보호센터 One-Stop 지원단",
+     "area": "행정 지원",
+     "verifiedAt": "2026-12-13",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 2,
+     "label": "교육지원청 교육활동보호센터",
+     "area": "행정 지원·긴급 지원",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-08-12",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 3,
+     "label": "교원법률지원단(법률상담·변호사 선임)",
+     "area": "법률 상담·자문·수사·소송 지원",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-03-26",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 4,
+     "label": "개인 심리상담(교육활동보호센터)",
+     "area": "심리상담",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-03-26",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 5,
+     "label": "치료비·심리상담비·치유비 지원",
+     "area": "치료·비용",
+     "verifiedAt": "2026-11-07",
+     "sourceUpdatedAt": "2026-03-26",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 6,
+     "label": "교원보호공제(부산광역시학교안전공제회 위탁)",
+     "area": "교원보호공제",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-03-01",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 7,
+     "label": "위협 대처 보호 서비스(긴급 경호)",
+     "area": "경호·신변 보호",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-03-01",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 8,
+     "label": "분쟁조정 서비스(교원보호공제)",
+     "area": "갈등 중재",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-03-01",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 9,
+     "label": "학교민원대응팀·학교민원대응지원팀·악성민원 법률 대응",
+     "area": "학교민원·특이민원 지원",
+     "verifiedAt": "2026-10-26",
+     "sourceUpdatedAt": "2026-03-26",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 10,
+     "label": "치유·회복 프로그램",
+     "area": "치유·회복 프로그램",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-03-26",
+     "reviewStatus": "verified"
+    }
+   ],
+   "sources": [
+    {
+     "i": 0,
+     "label": "부산광역시교육청 「2026 교육활동 보호 매뉴얼」·「2026 학교민원 처리 매뉴얼」(교육활동보호센터 자료실, 2026. 3. 26. 게시)",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-03-26",
+     "url": "https://home.pen.go.kr/forteacher/na/ntt/selectNttInfo.do?mi=18208&nttSn=986253"
+    },
+    {
+     "i": 1,
+     "label": "부산광역시교육청 「2026학년도 교육활동 보호 계획」(교육활동보호센터 자료실, 2026. 3. 26. 게시)",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-03-26",
+     "url": "https://home.pen.go.kr/forteacher/na/ntt/selectNttInfo.do?mi=18208&nttSn=986321"
+    },
+    {
+     "i": 2,
+     "label": "부산광역시교육청 교육활동보호센터 — 교육지원청 교육활동보호센터 소개(2026. 9. 1. 설치, 현장 지원·사안 심의 연락처)",
+     "verifiedAt": "2026-12-13",
+     "url": "https://home.pen.go.kr/forteacher/cm/cntnts/cntntsView.do?mi=18480&cntntsId=4215"
+    },
+    {
+     "i": 3,
+     "label": "부산광역시교육청 보도자료(2026. 8. 12.) — 교육지원청마다 ‘교육활동보호센터’ 9월부터 운영",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-08-12",
+     "url": "https://www.pen.go.kr/main/na/ntt/selectNttInfo.do?mi=30397&bbsId=2286&nttSn=1177765"
+    },
+    {
+     "i": 4,
+     "label": "부산광역시교육청 교육활동보호센터 — 개인심리상담 지원",
+     "verifiedAt": "2026-12-13",
+     "url": "https://home.pen.go.kr/forteacher/cm/cntnts/cntntsView.do?mi=18202&cntntsId=4093"
+    },
+    {
+     "i": 5,
+     "label": "부산광역시교육청 교육활동보호센터 — 치료비·치유비(재산상 피해·위협 대처·분쟁조정 포함)",
+     "verifiedAt": "2026-12-13",
+     "url": "https://home.pen.go.kr/forteacher/cm/cntnts/cntntsView.do?mi=18214&cntntsId=4101"
+    },
+    {
+     "i": 6,
+     "label": "부산광역시교육청 교육활동보호센터 — 법률지원단 안내(지원 금액·신청 절차)",
+     "verifiedAt": "2026-12-13",
+     "url": "https://home.pen.go.kr/forteacher/cm/cntnts/cntntsView.do?mi=18205&cntntsId=4095"
+    },
+    {
+     "i": 7,
+     "label": "부산광역시교육청 교육활동보호센터 — One-Stop 지원단",
+     "verifiedAt": "2026-12-13",
+     "url": "https://home.pen.go.kr/forteacher/cm/cntnts/cntntsView.do?mi=18194&cntntsId=4087"
+    },
+    {
+     "i": 8,
+     "label": "부산광역시교육청 교원인사과 공고 제2026-162호 「교원보호공제 약관 개정 공고」(표준약관 2026. 3. 1. 시행, 2026. 3. 4. 게시) 원문 PDF",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-03-01",
+     "url": "https://www.pen.go.kr/upload/main/na/bbs_2342/ntt_1165028/doc_29bdvca00=b4v71=42vcb=8dva5=baf7v7e54v8718_v6871.pdf"
+    },
+    {
+     "i": 9,
+     "label": "부산광역시교육청 교육활동보호센터 — 교원보호공제 안내",
+     "verifiedAt": "2026-12-13",
+     "url": "https://home.pen.go.kr/forteacher/cm/cntnts/cntntsView.do?mi=18215&cntntsId=4102"
+    },
+    {
+     "i": 10,
+     "label": "부산광역시교육청 교육활동보호센터 — 민원 해결 요청 게시판(악성민원 지원)",
+     "verifiedAt": "2026-12-13",
+     "url": "https://www.pen.go.kr/main/na/ntt/selectNttList.do?mi=31539&bbsId=2634"
+    },
+    {
+     "i": 11,
+     "label": "지방교육자치에 관한 법률 시행령 부칙(대통령령 제36292호) 제2조 — 조례 제정 전까지 종전 [별표 2] 관할 적용",
+     "verifiedAt": "2026-10-06",
+     "url": "https://www.law.go.kr/법령/지방교육자치에관한법률시행령"
+    },
+    {
+     "i": 12,
+     "label": "종전 [별표 2] 교육지원청의 명칭·위치 및 관할구역(2023. 6. 27. 개정) — 부산 5개 교육지원청",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2023-06-27",
+     "url": "https://www.law.go.kr/LSW/flDownload.do?flSeq=129700305&bylClsCd=110201"
+    },
+    {
+     "i": 13,
+     "label": "부산광역시교육청 교육활동보호센터 — 이용방법 안내(운영 시간·신청 방법)",
+     "verifiedAt": "2026-12-13",
+     "url": "https://home.pen.go.kr/forteacher/cm/cntnts/cntntsView.do?mi=18191&cntntsId=4084"
+    },
+    {
+     "i": 14,
+     "label": "부산광역시교육청 교육활동보호센터 — 치유예방 프로그램 안내",
+     "verifiedAt": "2026-12-13",
+     "url": "https://home.pen.go.kr/forteacher/cm/cntnts/cntntsView.do?mi=18192&cntntsId=4085"
+    }
+   ],
+   "benefits": [
+    {
+     "id": "transfer",
+     "label": "비정기 전보",
+     "verifiedAt": "2026-10-06"
+    }
+   ],
+   "review": {
+    "status": [
+     "confirmed",
+     "changed",
+     "conflict"
+    ],
+    "lastScanAt": "2026-12-13",
+    "lastDetailReviewAt": "2026-12-13",
+    "nextCheckAt": "2027-01-12",
+    "dataChanged": true,
+    "unresolved": [
+     "심리상담비 150만 원 회기 기준(누리집 15회 vs 계획 10회)",
+     "업무별 내선 표기 차이 — 대표번호 안내 유지",
+     "2027 교원보호공제 약관(2027. 3.)"
+    ],
+    "upcoming": [
+     {
+      "title": "부산 교원보호공제 약관 개정 공고(2026. 3. 1. 시행)",
+      "effectiveAt": "2026-03-01",
+      "result": "운영기간·한도·경호 변경 없음"
+     }
+    ]
+   }
+  },
+  {
+   "id": "chungbuk",
+   "short": "충북",
+   "region": {
+    "verifiedAt": "2026-10-06",
+    "contactsVerifiedAt": "2026-10-07",
+    "areasVerifiedAt": "2026-10-07",
+    "reviewBy": "2027-03-01",
+    "reviewStatus": "verified"
+   },
+   "programs": [
+    {
+     "i": 0,
+     "label": "교육활동 침해 신고·지역교권보호위원회 심의",
+     "area": "신고·심의",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-03-29",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 1,
+     "label": "교원119(사안 대응·법률 컨설팅·민원)",
+     "area": "행정 지원",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-07-15",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 2,
+     "label": "마음클리닉(교원 심리상담·심리치료)",
+     "area": "심리상담",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-07-15",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 3,
+     "label": "피해 교원 치료비·심리상담비(교원보호공제)",
+     "area": "치료·비용",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-07-15",
+     "reviewBy": "2027-02-01",
+     "validUntil": "2027-02-28",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 4,
+     "label": "교육활동 보호 법률지원단(교권전담 변호사·권역별 위촉 변호사)",
+     "area": "법률 상담·자문·수사·소송 지원",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-03-25",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 5,
+     "label": "아동학대 신고 대응(교육감 의견서·조사 동행)",
+     "area": "아동학대 피신고 교원 지원",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-02-12",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 6,
+     "label": "교원보호공제(충청북도학교안전공제회)",
+     "area": "교원보호공제",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-07-15",
+     "reviewBy": "2027-02-01",
+     "validUntil": "2027-02-28",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 7,
+     "label": "위협 대처 보호 서비스(긴급 경호·차량 지원)",
+     "area": "경호·신변 보호",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-07-15",
+     "reviewBy": "2027-02-01",
+     "validUntil": "2027-02-28",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 8,
+     "label": "갈등조정 서비스(교원보호공제)",
+     "area": "갈등 중재",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-07-15",
+     "reviewBy": "2027-02-01",
+     "validUntil": "2027-02-28",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 9,
+     "label": "학교민원대응팀·학교민원대응지원팀·현장지원119",
+     "area": "학교민원·특이민원 지원",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-04-01",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 10,
+     "label": "마음건강 심리지원 프로그램",
+     "area": "치유·회복 프로그램",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-04-23",
+     "reviewStatus": "verified"
+    }
+   ],
+   "sources": [
+    {
+     "i": 0,
+     "label": "「2026. 충청북도교육청 교육활동 보호 시행 계획」(교육활동보호센터 정보모음, 2026. 2. 12. 게시)",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-02-12",
+     "url": "https://www.cbe.go.kr/dept-26/na/ntt/selectNttInfo.do?nttSn=1566336&mi=14407"
+    },
+    {
+     "i": 1,
+     "label": "「2026 충청북도교육청 교육활동 보호 매뉴얼」(교육활동보호센터 매뉴얼, 2026. 3. 29. 게시)",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-03-29",
+     "url": "https://www.cbe.go.kr/dept-26/na/ntt/selectNttInfo.do?nttSn=1569804&mi=14406"
+    },
+    {
+     "i": 2,
+     "label": "「2026. 충북 학교민원 처리 매뉴얼」(교육활동보호센터 매뉴얼, 2026. 4. 1. 게시)",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-04-01",
+     "url": "https://www.cbe.go.kr/dept-26/na/ntt/selectNttInfo.do?nttSn=1570172&mi=14406"
+    },
+    {
+     "i": 3,
+     "label": "「2026. 교원보호공제사업 변경 안내」(교육활동보호센터 정보모음, 2026. 3. 11. 게시)",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-03-11",
+     "url": "https://www.cbe.go.kr/dept-26/na/ntt/selectNttInfo.do?nttSn=1567859&mi=14407"
+    },
+    {
+     "i": 4,
+     "label": "「2026. 충청북도교육청 교육활동보호 법률지원단 기본운영계획」(교육활동보호센터 정보모음, 2026. 3. 25. 게시)",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-03-25",
+     "url": "https://www.cbe.go.kr/dept-26/na/ntt/selectNttInfo.do?nttSn=1569372&mi=14407"
+    },
+    {
+     "i": 5,
+     "label": "「2026. 교원심리상담 및 심리치료지원 계획」(교육활동보호센터 정보모음, 2026. 4. 23. 게시)",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-04-23",
+     "url": "https://www.cbe.go.kr/dept-26/na/ntt/selectNttInfo.do?nttSn=1571643&mi=14407"
+    },
+    {
+     "i": 6,
+     "label": "2026. 하반기 상담협력기관 및 위촉 상담전문가 현황(7월 기준, 2026. 7. 15. 게시)",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-07-15",
+     "url": "https://www.cbe.go.kr/dept-26/na/ntt/selectNttInfo.do?nttSn=1576024&mi=14407"
+    },
+    {
+     "i": 7,
+     "label": "충청북도교육청 교육활동보호센터 — 교육활동보호(원스톱 종합지원 시스템·2026년 교원보호공제 사업, 2026. 7. 15. 갱신)",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-07-15",
+     "url": "https://www.cbe.go.kr/dept-26/cm/cntnts/cntntsView.do?mi=14403&cntntsId=36358"
+    },
+    {
+     "i": 8,
+     "label": "충청북도교육청 교육활동보호센터 업무분장(교원119·043-1395·교원보호공제 / 마음클리닉)",
+     "verifiedAt": "2026-10-07",
+     "url": "https://www.cbe.go.kr/cbe/ad/ofcrk/ofcrkDeptInfo.do?mi=11733&deptSn=915"
+    },
+    {
+     "i": 9,
+     "label": "충청북도학교안전공제회 — 교원보호공제(보장 내용·청구 절차·보상 문의)",
+     "verifiedAt": "2026-10-07",
+     "url": "https://chungbuk.ssif.or.kr/compensation/teacher.php"
+    },
+    {
+     "i": 10,
+     "label": "지방교육자치에 관한 법률 시행령 부칙(대통령령 제36292호) 제2조 — 조례 제정 전까지 종전 [별표 2] 관할 적용",
+     "verifiedAt": "2026-10-06",
+     "url": "https://www.law.go.kr/법령/지방교육자치에관한법률시행령"
+    },
+    {
+     "i": 11,
+     "label": "종전 [별표 2] 교육지원청의 명칭·위치 및 관할구역(2023. 6. 27. 개정) — 충북 10개 교육지원청(괴산증평: 괴산군·증평군)",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2023-06-27",
+     "url": "https://www.law.go.kr/LSW/flDownload.do?flSeq=129700305&bylClsCd=110201"
+    },
+    {
+     "i": 12,
+     "label": "충청북도교육청 기관 안내 — 교육지원청(누리집 주소)",
+     "verifiedAt": "2026-10-06",
+     "url": "https://www.cbe.go.kr/cbe/cm/cntnts/cntntsView.do?mi=11749&cntntsId=35649"
+    },
+    {
+     "i": 13,
+     "label": "충청북도 교육활동보호 법률지원단 변호사(교육활동보호센터 정보모음, 2026. 8. 11. 게시)",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-08-11",
+     "url": "https://www.cbe.go.kr/dept-26/na/ntt/selectNttInfo.do?nttSn=1577249&mi=14407"
+    },
+    {
+     "i": 14,
+     "label": "충청북도학교안전공제회 「2026. 교원보호공제 약관」(자료실, 2026. 3. 10. 게시 — 보통약관 제9조 방어비용 등)",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-03-10",
+     "url": "https://chungbuk.ssif.or.kr/reference/compensation.php?searchkey=&searchvalue=&code=s1201&page=&mode=read&seq=219"
+    }
+   ],
+   "benefits": [
+    {
+     "id": "transfer",
+     "label": "비정기 전보",
+     "verifiedAt": "2026-10-06"
+    }
+   ],
+   "review": {
+    "status": [
+     "confirmed",
+     "changed",
+     "conflict"
+    ],
+    "lastScanAt": "2026-12-13",
+    "lastDetailReviewAt": "2026-12-13",
+    "nextCheckAt": "2027-02-15",
+    "dataChanged": true,
+    "unresolved": [
+     "방어비용 한도: 약관 ‘각 50만 원’ vs 안내 ‘50만 원 한도’",
+     "특수교육대상자 치료비 50만 원 한도의 약관 근거",
+     "교육지원청별 직통번호 공식 자료 없음"
+    ],
+    "upcoming": []
+   }
+  },
+  {
+   "id": "gangwon",
+   "short": "강원",
+   "region": {
+    "verifiedAt": "2026-10-06",
+    "contactsVerifiedAt": "2026-10-07",
+    "areasVerifiedAt": "2026-10-07",
+    "reviewBy": "2027-03-01",
+    "reviewStatus": "verified"
+   },
+   "programs": [
+    {
+     "i": 0,
+     "label": "교육활동 침해 신고·지역교권보호위원회 심의",
+     "area": "신고·심의",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-03-10",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 1,
+     "label": "교육활동보호팀(교육활동보호센터) 사안 접수·컨설팅",
+     "area": "행정 지원",
+     "verifiedAt": "2026-10-26",
+     "sourceUpdatedAt": "2026-10-20",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 2,
+     "label": "교육활동보호센터 법률상담(교권전담 변호사)",
+     "area": "법률 상담·자문",
+     "verifiedAt": "2026-10-06",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 3,
+     "label": "원스톱 변호사 법률지원(경찰·지자체 조사 입회)",
+     "area": "수사·소송 지원·아동학대 피신고 교원 지원",
+     "verifiedAt": "2026-10-26",
+     "sourceUpdatedAt": "2026-04-03",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 4,
+     "label": "교권전담 상담사 긴급 상담·개인(심층) 상담",
+     "area": "심리상담",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-04-03",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 5,
+     "label": "마음 건강 치료비(정신건강의학과)",
+     "area": "치료·비용",
+     "verifiedAt": "2026-10-26",
+     "sourceUpdatedAt": "2026-04-03",
+     "reviewBy": "2027-01-15",
+     "validUntil": "2026-11-30",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 6,
+     "label": "교육활동 침해 인정 교원 치료비·심리상담비(교원보호공제)",
+     "area": "치료·비용",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-05-01",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 7,
+     "label": "교원보호공제(강원특별자치도학교안전공제회)",
+     "area": "교원보호공제",
+     "verifiedAt": "2026-10-26",
+     "sourceUpdatedAt": "2026-05-01",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 8,
+     "label": "위협 대처 보호 서비스(긴급 경호)",
+     "area": "경호·신변 보호",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-05-01",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 9,
+     "label": "분쟁조정 서비스(교원보호공제)",
+     "area": "갈등 중재",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-05-01",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 10,
+     "label": "교육활동 침해 관련 학교민원 대응(교육활동보호팀)",
+     "area": "학교민원·특이민원 지원",
+     "verifiedAt": "2026-10-06",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 11,
+     "label": "교원 치유 프로그램(집단상담·자기돌봄)",
+     "area": "치유·회복 프로그램",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-04-03",
+     "reviewStatus": "verified"
+    }
+   ],
+   "sources": [
+    {
+     "i": 0,
+     "label": "「2026 원스톱 변호사 법률 지원 계획」(교육활동보호센터 자료마당, 2026. 4. 3. 게시)",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-04-03",
+     "url": "https://www.gwe.go.kr/main/bbs/view.do?key=m2307211167413&bbsSn=50814"
+    },
+    {
+     "i": 1,
+     "label": "「2026년 교원 정신건강증진사업 시행계획」(2026. 1., 교육활동보호센터 자료마당 2026. 4. 3. 게시)",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-04-03",
+     "url": "https://www.gwe.go.kr/main/bbs/view.do?key=m2307211167413&bbsSn=50789"
+    },
+    {
+     "i": 2,
+     "label": "「2026 마음 건강 치료비 지원 신청서」(교육활동보호센터 자료마당, 2026. 4. 3. 게시)",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-04-03",
+     "url": "https://www.gwe.go.kr/main/bbs/view.do?key=m2307211167413&bbsSn=50815"
+    },
+    {
+     "i": 3,
+     "label": "강원특별자치도교육청 교육활동보호센터 — 교원보호공제사업(보장 내용·신청 절차, 「교원보호공제 표준약관」 2026. 5. 1. 시행본 첨부)",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-05-01",
+     "url": "https://www.gwe.go.kr/main/content.do?key=m2509291752067"
+    },
+    {
+     "i": 4,
+     "label": "강원특별자치도교육청 교육활동보호센터 — 교육활동보호센터 소개(교육활동보호팀 구성)",
+     "verifiedAt": "2026-10-07",
+     "url": "https://www.gwe.go.kr/main/content.do?key=bTIzMDcyMTExNjUyODQ="
+    },
+    {
+     "i": 5,
+     "label": "강원특별자치도교육청 교육활동보호센터 — 법률지원(대상·신청 방법)",
+     "verifiedAt": "2026-10-06",
+     "url": "https://www.gwe.go.kr/main/content.do?key=m2307211167055"
+    },
+    {
+     "i": 6,
+     "label": "강원특별자치도교육청 교육활동보호센터 — 심리상담지원(긴급 상담·개인(심층) 상담)",
+     "verifiedAt": "2026-10-06",
+     "url": "https://www.gwe.go.kr/main/content.do?key=m2307211170671"
+    },
+    {
+     "i": 7,
+     "label": "강원특별자치도교육청 조직도 — 정책기획과 교육활동보호팀 업무분장",
+     "verifiedAt": "2026-12-13",
+     "url": "https://www.gwe.go.kr/main/orgnzt/list.do?key=m2307211202580"
+    },
+    {
+     "i": 8,
+     "label": "강원특별자치도교육청 교육활동보호센터 — 교육활동보호지원(교육활동 침해 사안 처리 흐름)",
+     "verifiedAt": "2026-10-06",
+     "url": "https://www.gwe.go.kr/main/content.do?key=m2307211166152"
+    },
+    {
+     "i": 9,
+     "label": "2026 교육활동보호 매뉴얼(교육부 「교육활동 보호 매뉴얼」 2026 일부개정본, 교육활동보호센터 자료마당 2026. 3. 10. 게시)",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-03-10",
+     "url": "https://www.gwe.go.kr/main/bbs/view.do?key=m2307211167413&bbsSn=50033"
+    },
+    {
+     "i": 10,
+     "label": "2026 학교민원처리 매뉴얼 안내(교육부 「학교민원 처리 매뉴얼」, 교육활동보호센터 자료마당 2026. 3. 10. 게시)",
+     "verifiedAt": "2026-10-06",
+     "sourceUpdatedAt": "2026-03-10",
+     "url": "https://www.gwe.go.kr/main/bbs/view.do?key=m2307211167413&bbsSn=50047"
+    },
+    {
+     "i": 11,
+     "label": "「강원특별자치도교육청 행정기구 설치조례」 제2조의2·[별표 2] 교육지원청의 명칭·위치 및 관할구역(2026. 10. 2. 신설·시행)",
+     "verifiedAt": "2026-10-07",
+     "sourceUpdatedAt": "2026-10-02",
+     "url": "https://www.law.go.kr/자치법규/강원특별자치도교육청행정기구설치조례"
+    },
+    {
+     "i": 12,
+     "label": "강원특별자치도교육청 — 교육지원청 안내(누리집 주소)",
+     "verifiedAt": "2026-10-06",
+     "url": "https://www.gwe.go.kr/main/content.do?key=bTIzMDcyMTEyMDY0NTg%3D"
+    },
+    {
+     "i": 13,
+     "label": "강원특별자치도교육청 보도자료 「교권보호지원단, 교육활동 보호 위한 현장 대응 강화」(2026. 10. 20.)·붙임 교육활동보호 지원 현황(2026. 7. 1.~10. 16.)",
+     "verifiedAt": "2026-11-04",
+     "sourceUpdatedAt": "2026-10-20",
+     "url": "https://www.gwe.go.kr/promotion/bbs/view.do?key=bTI2MTEwMjkzMzg2NjA=&bbsSn=57056"
+    },
+    {
+     "i": 14,
+     "label": "춘천교육지원청 조직구성 및 업무(교육활동 보호·지역교권보호위원회 담당 직위·전화, 2026. 11. 7. 확인 — 조직도에 지역번호 없이 표기, 누리집 대표번호 033-)",
+     "verifiedAt": "2026-11-07",
+     "url": "https://gwcce.gwe.go.kr/jobShare/main.do?m=0604&s=gwcce"
+    },
+    {
+     "i": 15,
+     "label": "원주교육지원청 조직구성 및 업무(교육활동 보호·지역교권보호위원회 담당 직위·전화, 2026. 11. 7. 확인 — 조직도에 지역번호 없이 표기, 누리집 대표번호 033-)",
+     "verifiedAt": "2026-11-07",
+     "url": "https://gwwjed.gwe.go.kr/jobShare/main.do?m=1104&s=kwwje"
+    },
+    {
+     "i": 16,
+     "label": "강릉교육지원청 조직구성 및 업무(교육활동 보호·지역교권보호위원회 담당 직위·전화, 2026. 11. 7. 확인 — 조직도에 지역번호 없이 표기, 누리집 대표번호 033-)",
+     "verifiedAt": "2026-11-07",
+     "url": "https://gwgned.gwe.go.kr/jobShare/main.do?m=0806&s=gwgned"
+    },
+    {
+     "i": 17,
+     "label": "속초양양교육지원청 조직구성 및 업무(교육활동 보호·지역교권보호위원회 담당 직위·전화, 2026. 11. 7. 확인 — 조직도에 지역번호 없이 표기, 누리집 대표번호 033-)",
+     "verifiedAt": "2026-11-07",
+     "url": "https://gwsyed.gwe.go.kr/jobShare/main.do?m=0109&s=kwsyed"
+    },
+    {
+     "i": 18,
+     "label": "동해교육지원청 조직구성 및 업무(교육활동 보호·지역교권보호위원회 담당 직위·전화, 2026. 11. 7. 확인 — 조직도에 지역번호 없이 표기, 누리집 대표번호 033-)",
+     "verifiedAt": "2026-11-07",
+     "url": "https://kwthe.gwe.go.kr/jobShare/main.do?m=0705&s=kwthe"
+    },
+    {
+     "i": 19,
+     "label": "태백교육지원청 조직구성 및 업무(교육활동 보호·지역교권보호위원회 담당 직위·전화, 2026. 11. 7. 확인 — 조직도에 지역번호 없이 표기, 누리집 대표번호 033-)",
+     "verifiedAt": "2026-11-07",
+     "url": "https://kwtbe.gwe.go.kr/jobShare/main.do?m=0709&s=kwtbe"
+    },
+    {
+     "i": 20,
+     "label": "홍천교육지원청 조직구성 및 업무(교육활동 보호·지역교권보호위원회 담당 직위·전화, 2026. 11. 7. 확인 — 조직도에 지역번호 없이 표기, 누리집 대표번호 033-)",
+     "verifiedAt": "2026-11-07",
+     "url": "https://gwhce.gwe.go.kr/jobShare/main.do?m=1004&s=gwhce"
+    },
+    {
+     "i": 21,
+     "label": "횡성교육지원청 조직구성 및 업무(교육활동 보호·지역교권보호위원회 담당 직위·전화, 2026. 11. 7. 확인 — 조직도에 지역번호 없이 표기, 누리집 대표번호 033-)",
+     "verifiedAt": "2026-11-07",
+     "url": "https://gwhsed.gwe.go.kr/jobShare/main.do?m=090401&s=gwhsed"
+    },
+    {
+     "i": 22,
+     "label": "영월교육지원청 조직구성 및 업무(교육활동 보호·지역교권보호위원회 담당 직위·전화, 2026. 11. 7. 확인 — 조직도에 지역번호 없이 표기, 누리집 대표번호 033-)",
+     "verifiedAt": "2026-11-07",
+     "url": "https://gwywed.gwe.go.kr/jobShare/main.do?m=0106&s=gwywed"
+    },
+    {
+     "i": 23,
+     "label": "정선교육지원청 조직구성 및 업무(교육활동 보호·지역교권보호위원회 담당 직위·전화, 2026. 11. 7. 확인 — 조직도에 지역번호 없이 표기, 누리집 대표번호 033-)",
+     "verifiedAt": "2026-11-07",
+     "url": "https://gwjsed.gwe.go.kr/jobShare/main.do?m=0103&s=gwjsed"
+    },
+    {
+     "i": 24,
+     "label": "철원교육지원청 조직구성 및 업무(교육활동 보호·지역교권보호위원회 담당 직위·전화, 2026. 11. 7. 확인 — 조직도에 지역번호 없이 표기, 누리집 대표번호 033-)",
+     "verifiedAt": "2026-11-07",
+     "url": "https://gwcwed.gwe.go.kr/jobShare/main.do?m=0205&s=gwcwed"
+    },
+    {
+     "i": 25,
+     "label": "화천교육지원청 조직구성 및 업무(교육활동 보호·지역교권보호위원회 담당 직위·전화, 2026. 11. 7. 확인 — 조직도에 지역번호 없이 표기, 누리집 대표번호 033-)",
+     "verifiedAt": "2026-11-07",
+     "url": "https://gwhced.gwe.go.kr/jobShare/main.do?m=0704&s=gwhced"
+    },
+    {
+     "i": 26,
+     "label": "인제교육지원청 조직구성 및 업무(교육활동 보호·지역교권보호위원회 담당 직위·전화, 2026. 11. 7. 확인 — 조직도에 지역번호 없이 표기, 누리집 대표번호 033-)",
+     "verifiedAt": "2026-11-07",
+     "url": "https://gwijed.gwe.go.kr/jobShare/main.do?m=371535&s=kwije"
+    },
+    {
+     "i": 27,
+     "label": "고성교육지원청 조직구성 및 업무(교육활동 보호·지역교권보호위원회 담당 직위·전화, 2026. 11. 7. 확인 — 조직도에 지역번호 없이 표기, 누리집 대표번호 033-)",
+     "verifiedAt": "2026-11-07",
+     "url": "https://gwgsed.gwe.go.kr/jobShare/main.do?m=0704&s=kwksed"
+    }
+   ],
+   "benefits": [],
+   "review": {
+    "status": [
+     "changed",
+     "confirmed",
+     "conflict"
+    ],
+    "lastScanAt": "2026-12-13",
+    "lastDetailReviewAt": "2026-12-13",
+    "nextCheckAt": "2027-01-15",
+    "dataChanged": true,
+    "unresolved": [
+     "삼척·평창·양구 담당 직통번호 공식 자료 없음 — 도교육청 안내 유지",
+     "양양교육지원청 분리(2027. 3. 1. 시행안) 의결·공포 미확인",
+     "권역 교육활동보호센터(2027. 3. 1.) 설치 근거·연락처",
+     "센터 소개 5345 업무 표기 차이"
+    ],
+    "upcoming": [
+     {
+      "title": "「교원보호공제 표준약관」(2026. 5. 1. 일부개정) 특별약관5",
+      "effectiveAt": "2026-05-01",
+      "result": "경호 대상·출퇴근 경호 조건 보완"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ulsan",
+   "short": "울산",
+   "region": {
+    "verifiedAt": "2026-10-15",
+    "contactsVerifiedAt": "2026-10-15",
+    "areasVerifiedAt": "2026-10-15",
+    "reviewBy": "2027-03-01",
+    "reviewStatus": "verified"
+   },
+   "programs": [
+    {
+     "i": 0,
+     "label": "교육활동 침해 신고·지역교권보호위원회 심의",
+     "area": "신고·심의",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-03-10",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 1,
+     "label": "교육활동 보호 긴급지원팀(학교급별 장학사)",
+     "area": "긴급 지원",
+     "verifiedAt": "2026-10-15",
+     "sourceUpdatedAt": "2026-03-03",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 2,
+     "label": "교육활동보호센터 변호사 법률자문",
+     "area": "법률 상담·자문",
+     "verifiedAt": "2026-10-15",
+     "sourceUpdatedAt": "2026-03-03",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 3,
+     "label": "교육활동 보호 법률지원단(외부 변호사 상담)",
+     "area": "법률 상담·자문",
+     "verifiedAt": "2026-10-15",
+     "sourceUpdatedAt": "2026-03-03",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 4,
+     "label": "교원보호공제 연계 법률지원 서비스(법률상담·의견서·수사기관 동행)",
+     "area": "수사·소송 지원·아동학대 피신고 교원 지원",
+     "verifiedAt": "2026-10-15",
+     "sourceUpdatedAt": "2026-04-09",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 5,
+     "label": "아동학대 신고 사안 교육감 의견서(교육활동심의협의체)",
+     "area": "아동학대 피신고 교원 지원",
+     "verifiedAt": "2026-11-07",
+     "sourceUpdatedAt": "2026-03-03",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 6,
+     "label": "교육활동보호센터 전문상담사 개인상담",
+     "area": "심리상담",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-03-03",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 7,
+     "label": "교원 마음 돌보기 ‘안녕! 내 마음’",
+     "area": "심리상담·치료·비용",
+     "verifiedAt": "2026-10-15",
+     "sourceUpdatedAt": "2026-03-03",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 8,
+     "label": "피해 교원 치료비·심리상담비(교원보호공제)",
+     "area": "치료·비용",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-04-09",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 9,
+     "label": "교원보호공제(울산광역시학교안전공제회)",
+     "area": "교원보호공제",
+     "verifiedAt": "2026-10-15",
+     "sourceUpdatedAt": "2026-04-09",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 10,
+     "label": "위협 대처 보호 서비스(긴급 경호)",
+     "area": "경호·신변 보호",
+     "verifiedAt": "2026-10-15",
+     "sourceUpdatedAt": "2026-04-09",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 11,
+     "label": "분쟁조정 서비스(교원보호공제)",
+     "area": "갈등 중재",
+     "verifiedAt": "2026-10-15",
+     "sourceUpdatedAt": "2026-04-09",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 12,
+     "label": "학교민원대응팀·학교민원대응지원팀(특이민원 이관)",
+     "area": "학교민원·특이민원 지원",
+     "verifiedAt": "2026-10-15",
+     "sourceUpdatedAt": "2026-03-03",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 13,
+     "label": "교원 회복·성장 프로그램·단짝캠프",
+     "area": "치유·회복 프로그램",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-03-03",
+     "reviewBy": "2027-01-05",
+     "validUntil": "2026-12-31",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 14,
+     "label": "피해교원 추수 프로그램",
+     "area": "치유·회복 프로그램",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-03-03",
+     "reviewBy": "2027-01-05",
+     "validUntil": "2026-12-31",
+     "reviewStatus": "verified"
+    }
+   ],
+   "sources": [
+    {
+     "i": 0,
+     "label": "울산광역시교육청 교육활동보호센터 — 센터소개(사업 내용·센터 담당자 연락처)",
+     "verifiedAt": "2026-10-15",
+     "url": "https://use.go.kr/www/buseo/buseo07/healsupport/healsupport01.jsp"
+    },
+    {
+     "i": 1,
+     "label": "울산광역시교육청 교육활동보호센터 — 이용안내 및 절차(상담 신청 방법·담당 연락처·협약기관 2026. 3. 1. 현재)",
+     "verifiedAt": "2026-10-15",
+     "url": "https://use.go.kr/www/buseo/buseo07/healsupport/healsupport02.jsp"
+    },
+    {
+     "i": 2,
+     "label": "「2026년 교원의 교육활동 보호 시행 계획」(2026. 2., 교육활동보호센터 자료실 2026. 3. 3. 게시)",
+     "verifiedAt": "2026-10-15",
+     "sourceUpdatedAt": "2026-03-03",
+     "url": "https://use.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260303171307170&q_bbsSn=2176"
+    },
+    {
+     "i": 3,
+     "label": "「2026학년도 교육활동 보호 매뉴얼」(교육부 2026 일부개정본)·「교육활동 침해 사안 처리를 위한 학교 안내자료(2026)」(교육활동보호센터 자료실, 2026. 3. 10. 게시)",
+     "verifiedAt": "2026-10-15",
+     "sourceUpdatedAt": "2026-03-10",
+     "url": "https://use.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260310101124593&q_bbsSn=2176"
+    },
+    {
+     "i": 4,
+     "label": "「2026학년도 울산광역시교육청 교원보호공제 운영 안내」(사업 안내 상세본·요약본, 교원보호공제 약관, 교육활동보호센터 자료실 2026. 4. 9. 게시)",
+     "verifiedAt": "2026-10-15",
+     "sourceUpdatedAt": "2026-04-09",
+     "url": "https://use.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260409102447683&q_bbsSn=2176"
+    },
+    {
+     "i": 5,
+     "label": "「2026학년도 교원 마음 돌보기 ‘안녕! 내 마음’ 프로그램 계획」(교육활동보호센터 자료실, 2026. 3. 3. 게시)",
+     "verifiedAt": "2026-10-15",
+     "sourceUpdatedAt": "2026-03-03",
+     "url": "https://use.go.kr/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260303174102324&q_bbsSn=2176"
+    },
+    {
+     "i": 6,
+     "label": "울산광역시교육청 교육혁신과 업무분장표 — 교육활동보호센터(담당 업무별 직통번호)",
+     "verifiedAt": "2026-10-15",
+     "url": "https://use.go.kr/www/buseo/buseo05/bu05_organ.jsp"
+    },
+    {
+     "i": 7,
+     "label": "울산강북교육지원청 학교생활회복지원센터 분장사무 — 교육활동보호지원팀(침해 신고 사안조사·지역교권보호위원회)",
+     "verifiedAt": "2026-10-15",
+     "url": "https://use.go.kr/usgbe/buseoinfo/liferecovery/liferecovery_1.jsp"
+    },
+    {
+     "i": 8,
+     "label": "울산강남교육지원청 학교생활회복지원센터 분장사무 — 교육활동보호지원팀(침해 초기 대응·지역교권보호위원회)",
+     "verifiedAt": "2026-10-15",
+     "url": "https://use.go.kr/usgne/buseoinfo/liferecovery/liferecovery_1.jsp"
+    },
+    {
+     "i": 9,
+     "label": "지방교육자치에 관한 법률 시행령 부칙(대통령령 제36292호) 제2조 — 조례 제정 전까지 종전 [별표 2] 관할 적용",
+     "verifiedAt": "2026-10-15",
+     "url": "https://www.law.go.kr/법령/지방교육자치에관한법률시행령"
+    },
+    {
+     "i": 10,
+     "label": "종전 [별표 2] 교육지원청의 명칭·위치 및 관할구역(2023. 6. 27. 개정) — 울산 2개 교육지원청(강북: 중구·동구·북구, 강남: 울주군·남구)",
+     "verifiedAt": "2026-10-15",
+     "sourceUpdatedAt": "2023-06-27",
+     "url": "https://www.law.go.kr/LSW/flDownload.do?flSeq=129700305&bylClsCd=110201"
+    },
+    {
+     "i": 11,
+     "label": "「울산광역시교육청 행정기구 설치 조례」(2026. 7. 1. 시행) — 교육지원청 관할구역 조항 없음",
+     "verifiedAt": "2026-10-15",
+     "sourceUpdatedAt": "2026-07-01",
+     "url": "https://www.law.go.kr/자치법규/울산광역시교육청행정기구설치조례"
+    },
+    {
+     "i": 12,
+     "label": "울산강북교육지원청 행정지원과 분장사무 — 고객지원팀(학교민원대응지원팀 접수·배분)",
+     "verifiedAt": "2026-10-15",
+     "url": "https://use.go.kr/usgbe/buseoinfo/adminsupport/adminsupport_1.jsp"
+    },
+    {
+     "i": 13,
+     "label": "울산강남교육지원청 행정지원과 분장사무 — 고객지원팀(학교민원대응지원팀 접수·배분)",
+     "verifiedAt": "2026-10-15",
+     "url": "https://use.go.kr/usgne/buseoinfo/adminsupport/adminsupport_1.jsp"
+    },
+    {
+     "i": 14,
+     "label": "울산광역시교육청 고시 제2025-130호 「교육활동 침해행위 보호조치 비용 부담 및 구상권 행사에 관한 고시」(2025. 3. 18. — 교육감 결정 14일 이내, 교원보호공제 위탁자 지급 요청 근거)",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2025-03-18",
+     "url": "https://use.go.kr/user/bbs/BD_selectBbs.do?q_bbsSn=1973&q_bbsDocNo=20250319093221568"
+    }
+   ],
+   "benefits": [
+    {
+     "id": "transfer",
+     "label": "비정기 전보",
+     "verifiedAt": "2026-10-15"
+    }
+   ],
+   "review": {
+    "status": [
+     "confirmed",
+     "changed"
+    ],
+    "lastScanAt": "2026-12-13",
+    "lastDetailReviewAt": "2026-12-13",
+    "nextCheckAt": "2027-01-05",
+    "dataChanged": true,
+    "unresolved": [
+     "업무분장의 ‘통합민원팀 운영’ 표기 뜻",
+     "소진교원 50만 원(약관)과 ‘안녕! 내 마음’ 50만 원의 관계",
+     "2027 시행계획"
+    ],
+    "upcoming": []
+   }
+  },
+  {
+   "id": "jeonbuk",
+   "short": "전북",
+   "region": {
+    "verifiedAt": "2026-10-16",
+    "contactsVerifiedAt": "2026-10-16",
+    "areasVerifiedAt": "2026-10-16",
+    "reviewBy": "2027-03-01",
+    "reviewStatus": "verified"
+   },
+   "programs": [
+    {
+     "i": 0,
+     "label": "교육활동 침해 신고·지역교권보호위원회 심의",
+     "area": "신고·심의",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-04-10",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 1,
+     "label": "중대교권침해지원단(중대사안 원스톱 지원)",
+     "area": "긴급 지원",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-03-11",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 2,
+     "label": "교육활동 보호 법률지원단 법률상담",
+     "area": "법률 상담·자문",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-03-11",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 3,
+     "label": "아동학대 신고 사안 교육감 의견서(교원 아동학대 신고 대응팀)",
+     "area": "아동학대 피신고 교원 지원",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-04-10",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 4,
+     "label": "교원보호공제 소송비용(민·형사·수사단계·가압류)",
+     "area": "수사·소송 지원·아동학대 피신고 교원 지원",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-04-01",
+     "reviewBy": "2027-03-01",
+     "validUntil": "2027-03-31",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 5,
+     "label": "교원보호공제(전북특별자치도학교안전공제회)",
+     "area": "교원보호공제",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-04-01",
+     "reviewBy": "2027-03-01",
+     "validUntil": "2027-03-31",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 6,
+     "label": "교육활동 침해 상해치료비(교원보호공제)",
+     "area": "치료·비용",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-04-01",
+     "reviewBy": "2027-03-01",
+     "validUntil": "2027-03-31",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 7,
+     "label": "위협 대처 보호 서비스(긴급 경호)",
+     "area": "경호·신변 보호",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-04-01",
+     "reviewBy": "2027-03-01",
+     "validUntil": "2027-03-31",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 8,
+     "label": "분쟁조정 서비스(교원보호공제)",
+     "area": "갈등 중재",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-04-01",
+     "reviewBy": "2027-03-01",
+     "validUntil": "2027-03-31",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 9,
+     "label": "교육활동 보호 회복조정지원단(관계 회복 조정)",
+     "area": "갈등 중재",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-05-12",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 10,
+     "label": "개인 심리상담·진료 지원(교육활동보호센터)",
+     "area": "심리상담·치료·비용",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-03-11",
+     "reviewBy": "2026-12-15",
+     "validUntil": "2026-12-31",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 11,
+     "label": "숙박형 휴(休) 프로그램",
+     "area": "치유·회복 프로그램",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-03-11",
+     "reviewBy": "2026-12-15",
+     "validUntil": "2026-12-31",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 12,
+     "label": "교원 맞춤형 치유 프로그램·교원치유중점학교(학교 단위)",
+     "area": "치유·회복 프로그램",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-03-11",
+     "reviewBy": "2027-01-05",
+     "validUntil": "2026-11-30",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 13,
+     "label": "학교 민원대응팀·교육지원청 학교민원대응지원팀(특이민원 이관)",
+     "area": "학교민원·특이민원 지원",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-09-03",
+     "reviewStatus": "verified",
+     "sourceChangedAfter": [
+      "2026-11-03"
+     ]
+    }
+   ],
+   "sources": [
+    {
+     "i": 0,
+     "label": "전북교육인권센터 교육활동보호센터 — 교육활동보호센터 구성(담당·문의처)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://www.jbe.go.kr/human/index.jbe?menuCd=DOM_000002709001002000"
+    },
+    {
+     "i": 1,
+     "label": "전북교육인권센터 직원소개 — 교육활동보호담당 업무분장(담당 업무별 직통번호)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://www.jbe.go.kr/human/index.jbe?menuCd=DOM_000002701006000000"
+    },
+    {
+     "i": 2,
+     "label": "(수정) 「2026년 교육활동 보호에 관한 시행계획」(전북교육인권센터 교권자료실, 2026. 3. 11. 게시)",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-03-11",
+     "url": "https://www.jbe.go.kr/human/board/view.jbe?boardId=BBS_0000270&menuCd=DOM_000002709005000000&dataSid=1021446"
+    },
+    {
+     "i": 3,
+     "label": "「2026 전북형 교육활동보호 매뉴얼」(PDF·HWPX, 전북교육인권센터 교권자료실, 2026. 4. 10. 게시)",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-04-10",
+     "url": "https://www.jbe.go.kr/human/board/view.jbe?boardId=BBS_0000270&menuCd=DOM_000002709005000000&dataSid=1034483"
+    },
+    {
+     "i": 4,
+     "label": "전북교육인권센터 교원보호공제 안내(공제기간 2026. 4. 1.~2027. 3. 31.·보장 내용·처리 절차)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://www.jbe.go.kr/human/index.jbe?menuCd=DOM_000002709003000000"
+    },
+    {
+     "i": 5,
+     "label": "전북특별자치도학교안전공제회 교원보호공제제도 — 「교원보호공제 약관」(2026) 내려받기",
+     "verifiedAt": "2026-10-16",
+     "url": "https://www.jbe.go.kr/safety/index.jbe?menuCd=DOM_000002408001000000"
+    },
+    {
+     "i": 6,
+     "label": "전북특별자치도학교안전공제회 교원보호공제 관련 서식(공제금 청구서·위협 대처·분쟁조정 신청서)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://www.jbe.go.kr/safety/index.jbe?menuCd=DOM_000002408003000000"
+    },
+    {
+     "i": 7,
+     "label": "전북교육인권센터 교육활동보호센터 프로그램 — 개인 상담 및 진료 지원 프로그램",
+     "verifiedAt": "2026-10-16",
+     "url": "https://www.jbe.go.kr/human/index.jbe?menuCd=DOM_000002709002001000"
+    },
+    {
+     "i": 8,
+     "label": "전북교육인권센터 교육활동보호센터 프로그램 — 숙박형 휴(休) 프로그램",
+     "verifiedAt": "2026-10-16",
+     "url": "https://www.jbe.go.kr/human/index.jbe?menuCd=DOM_000002709002004000"
+    },
+    {
+     "i": 9,
+     "label": "전북교육인권센터 교육활동보호센터 프로그램 — 신청안내(유·초·특수 237-0343, 중등 237-0344)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://www.jbe.go.kr/human/index.jbe?menuCd=DOM_000002709002005000"
+    },
+    {
+     "i": 10,
+     "label": "전북교육인권센터 교권상담 — 법률상담(법률지원단 운영·신청 절차)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://www.jbe.go.kr/human/index.jbe?menuCd=DOM_000002709004002000"
+    },
+    {
+     "i": 11,
+     "label": "전북교육인권센터 교권상담 — 교육활동침해사안 처리 절차",
+     "verifiedAt": "2026-10-16",
+     "url": "https://www.jbe.go.kr/human/index.jbe?menuCd=DOM_000002709004003000"
+    },
+    {
+     "i": 12,
+     "label": "「2026. 전북 학교민원 처리 지원 계획」(전북교육인권센터 교권자료실, 2026. 3. 11. 게시)",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-03-11",
+     "url": "https://www.jbe.go.kr/human/board/view.jbe?boardId=BBS_0000270&menuCd=DOM_000002709005000000&dataSid=1021452"
+    },
+    {
+     "i": 13,
+     "label": "「2026. 교육활동 보호 및 민원대응 역량강화 교(원)장 설명회」 자료(전북교육인권센터 교권자료실, 2026. 5. 12. 게시)",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-05-12",
+     "url": "https://www.jbe.go.kr/human/board/view.jbe?boardId=BBS_0000270&menuCd=DOM_000002709005000000&dataSid=1085028"
+    },
+    {
+     "i": 14,
+     "label": "전북교육인권센터 교권상담 — 전화안내(교육활동보호센터·교육지원청 업무담당 장학사·주무관)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://www.jbe.go.kr/human/index.jbe?menuCd=DOM_000002709004001000"
+    },
+    {
+     "i": 15,
+     "label": "전북교육인권센터 교육활동보호센터 프로그램 — 교원 맞춤형 치유 프로그램",
+     "verifiedAt": "2026-10-16",
+     "url": "https://www.jbe.go.kr/human/index.jbe?menuCd=DOM_000002709002003000"
+    },
+    {
+     "i": 16,
+     "label": "전북교육인권센터 교육활동보호센터 프로그램 — 교원치유중점학교",
+     "verifiedAt": "2026-10-16",
+     "url": "https://www.jbe.go.kr/human/index.jbe?menuCd=DOM_000002709002002000"
+    },
+    {
+     "i": 17,
+     "label": "「2026 중등교원 인사관리기준」(2026. 3. 1. 시행) 제33조(긴급 전보) 제6호 — 교원인사과 인사자료실(2025. 11. 18. 게시)",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-03-01",
+     "url": "https://www.jbe.go.kr/office/board/view.jbe?boardId=BBS_0000601&menuCd=DOM_000000711005001003&dataSid=924818"
+    },
+    {
+     "i": 18,
+     "label": "「전북특별자치도 중등교원 인사관리 기준」(개정 2026. 8. 7., 2027. 3. 1. 시행) — 제33조 같은 문구 유지(2026. 8. 8. 게시)",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-08-08",
+     "url": "https://www.jbe.go.kr/office/board/view.jbe?boardId=BBS_0000601&menuCd=DOM_000000711005001003&dataSid=1162061"
+    },
+    {
+     "i": 19,
+     "label": "「2026년 3월 1일 시행 유·초등교원 인사관리기준」 제27조(근무여건 개선전보 및 긴급전보) — 교원인사과 인사자료실(2025. 7. 14. 게시)",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-03-01",
+     "url": "https://www.jbe.go.kr/office/board/view.jbe?boardId=BBS_0000601&menuCd=DOM_000000711005001003&dataSid=830008"
+    },
+    {
+     "i": 20,
+     "label": "「전주시 유·초등교원 인사관리기준」(전주교육지원청, 2026. 3. 1. 시행) 제8조 제2항 제6호",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-03-01",
+     "url": "https://school.jbedu.kr/jeonjuedu/M01050601/view/6452661.do"
+    },
+    {
+     "i": 21,
+     "label": "지방교육자치에 관한 법률 시행령 부칙(대통령령 제36292호, 2026. 5. 12. 시행) 제2조 — 조례로 정하기 전까지 종전 [별표 2] 관할 적용",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-05-12",
+     "url": "https://www.law.go.kr/법령/지방교육자치에관한법률시행령"
+    },
+    {
+     "i": 22,
+     "label": "종전 [별표 2] 교육지원청의 명칭·위치 및 관할구역(2023. 6. 27. 개정, 전북 2024. 1. 18. 시행) — 전북 14개 교육지원청(시·군 1:1)",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2024-01-18",
+     "url": "https://www.law.go.kr/LSW/flDownload.do?flSeq=129700305&bylClsCd=110201"
+    },
+    {
+     "i": 23,
+     "label": "「전북특별자치도교육청 및 교육지원청의 위치에 관한 조례」(2024. 1. 18. 시행) [별표] — 14개 교육지원청 위치·관할구역",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2024-01-18",
+     "url": "https://www.law.go.kr/자치법규/전북특별자치도교육청및교육지원청의위치에관한조례"
+    },
+    {
+     "i": 24,
+     "label": "전주교육지원청 학교업무지원센터 늘봄·교육활동보호 분장사무(교육활동보호·지역교권보호위원회·특이민원 담당 직통번호)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://office.jbedu.kr/jeonjuedu/MABAHAHCE/index.do"
+    },
+    {
+     "i": 25,
+     "label": "군산교육지원청 학교업무지원센터 늘봄·교육활동보호 분장사무(교육활동보호·지역교권보호위원회·특이민원 담당 직통번호)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://office.jbedu.kr/jbgse/MABACAEACAI/index.do"
+    },
+    {
+     "i": 26,
+     "label": "익산교육지원청 학교업무지원센터 늘봄·교육활동보호 분장사무(교육활동보호·지역교권보호위원회·특이민원 담당 직통번호)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://office.jbedu.kr/jbise/MABACBFAG/index.do"
+    },
+    {
+     "i": 27,
+     "label": "정읍교육지원청 학교업무지원센터 늘봄·교육활동보호 분장사무(교육활동보호·지역교권보호위원회·특이민원 담당 직통번호)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://office.jbedu.kr/jbjue/MABACADAJ/index.do"
+    },
+    {
+     "i": 28,
+     "label": "남원교육지원청 학교업무지원센터 늘봄·교육활동보호 분장사무(교육활동보호·지역교권보호위원회·특이민원 담당 직통번호)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://office.jbedu.kr/jbnwe/MABACADACAG/index.do"
+    },
+    {
+     "i": 29,
+     "label": "김제교육지원청 학교업무지원센터 늘봄·교육활동보호 분장사무(교육활동보호·지역교권보호위원회·특이민원 담당 직통번호)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://office.jbedu.kr/jbgje/MABACAEAH/index.do"
+    },
+    {
+     "i": 30,
+     "label": "완주교육지원청 학교업무지원센터 늘봄·교육활동보호 분장사무(교육활동보호·지역교권보호위원회·특이민원 담당 직통번호)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://office.jbedu.kr/jbwje/MABCDBB/index.do"
+    },
+    {
+     "i": 31,
+     "label": "진안교육지원청 교육지원과 학교업무지원센터(교육활동보호) 분장사무(교육활동보호·지역교권보호위원회·특이민원 담당 직통번호)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://office.jbedu.kr/jbjae/M010204/index.do"
+    },
+    {
+     "i": 32,
+     "label": "무주교육지원청 교육지원과 학교업무지원센터 늘봄·교육활동보호 분장사무(교육활동보호·지역교권보호위원회·특이민원 담당 직통번호)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://office.jbedu.kr/jbmje/M010204/index.do"
+    },
+    {
+     "i": 33,
+     "label": "장수교육지원청 교육지원과 늘봄·교육활동보호팀 분장사무(교육활동보호·지역교권보호위원회·특이민원 담당 직통번호)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://office.jbedu.kr/jbjse/M010205/index.do"
+    },
+    {
+     "i": 34,
+     "label": "임실교육지원청 교육지원과 늘봄·교육활동보호팀 분장사무(교육활동보호·지역교권보호위원회·특이민원 담당 직통번호)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://office.jbedu.kr/jbime/MABACAFACAC/index.do"
+    },
+    {
+     "i": 35,
+     "label": "순창교육지원청 교육지원과 늘봄·교육활동보호 분장사무(교육활동보호·지역교권보호위원회·특이민원 담당 직통번호)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://office.jbedu.kr/jbsce/MABACADAC/index.do"
+    },
+    {
+     "i": 36,
+     "label": "고창교육지원청 교육지원과 늘봄·교육활동보호 분장사무(교육활동보호·지역교권보호위원회·특이민원 담당 직통번호)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://office.jbedu.kr/gce/M010207/index.do"
+    },
+    {
+     "i": 37,
+     "label": "부안교육지원청 교육지원과 늘봄·교육활동보호 분장사무(교육활동보호·지역교권보호위원회·특이민원 담당 직통번호)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://office.jbedu.kr/jbbae/M010304/index.do"
+    },
+    {
+     "i": 38,
+     "label": "「2027년 3월 1일 시행 유·초등교원 인사관리기준」 제27조② — 교원인사과 인사자료실(2026. 10. 19. 게시)",
+     "verifiedAt": "2026-10-26",
+     "sourceUpdatedAt": "2026-10-19",
+     "url": "https://www.jbe.go.kr/office/board/view.jbe?boardId=BBS_0000601&menuCd=DOM_000000711005001003&dataSid=1201399"
+    },
+    {
+     "i": 39,
+     "label": "교육부 「학교민원 처리 매뉴얼」·「학교민원 처리, 이것만은 알아두세요」(전북교육인권센터 교권자료실, 2026. 9. 3. 게시) — 개정 「초·중등교육법」 2026. 10. 29. 시행",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-09-03",
+     "url": "https://www.jbe.go.kr/human/board/view.jbe?boardId=BBS_0000270&menuCd=DOM_000002709005000000&dataSid=1172936"
+    },
+    {
+     "i": 40,
+     "label": "「2026년 학교 민원처리 지원 리플릿(학교용)」(전북교육인권센터 교권자료실, 2026. 11. 3. 게시) — 063-1395 교육활동보호 심리치료·상담 및 법률 지원 직통전화",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-11-03",
+     "url": "https://www.jbe.go.kr/human/board/view.jbe?boardId=BBS_0000270&menuCd=DOM_000002709005000000&dataSid=1207676"
+    }
+   ],
+   "benefits": [
+    {
+     "id": "transfer",
+     "label": "비정기 전보",
+     "verifiedAt": "2026-10-16"
+    }
+   ],
+   "review": {
+    "status": [
+     "confirmed",
+     "changed",
+     "conflict"
+    ],
+    "lastScanAt": "2026-12-13",
+    "lastDetailReviewAt": "2026-12-13",
+    "nextCheckAt": "2026-12-15",
+    "dataChanged": true,
+    "unresolved": [
+     "교육감 의견서 담당: 시행계획(0341·0346) vs 업무분장",
+     "맞춤형 치유 운영기간: 화면 4~12월 vs 계획 4~10월",
+     "2027 교원치유중점학교 공모 미게시",
+     "개인 상담·숙박형 휴 연말 공지(12. 15. 재확인)"
+    ],
+    "upcoming": []
+   }
+  },
+  {
+   "id": "gyeongnam",
+   "short": "경남",
+   "region": {
+    "verifiedAt": "2026-10-16",
+    "contactsVerifiedAt": "2026-10-16",
+    "areasVerifiedAt": "2026-10-16",
+    "reviewBy": "2027-02-01",
+    "reviewStatus": "verified"
+   },
+   "programs": [
+    {
+     "i": 0,
+     "label": "교육활동 침해 신고·지역교권보호위원회 심의",
+     "area": "신고·심의",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-03-22",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 1,
+     "label": "교육활동보호센터 원스톱 지원(교권보호 신속 지원팀)",
+     "area": "긴급 지원",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-09-18",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 2,
+     "label": "교육활동보호담당관 행정상담(사안 처리·교권보호위원회 절차)",
+     "area": "행정 지원",
+     "verifiedAt": "2026-10-16",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 3,
+     "label": "교육활동보호 전담 변호사 법률상담",
+     "area": "법률 상담·자문",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-09-18",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 4,
+     "label": "교육활동보호 법률지원단 법률상담(상담비 지원)",
+     "area": "법률 상담·자문",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-09-18",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 5,
+     "label": "아동학대 신고 사안 교육감 의견서",
+     "area": "아동학대 피신고 교원 지원",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-09-18",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 6,
+     "label": "무고성 아동학대 피신고 교원 특별연수(복무 지원)",
+     "area": "아동학대 피신고 교원 지원·치유·회복 프로그램",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-09-18",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 7,
+     "label": "교원보호공제 소송비용(민·형사·수사단계·가압류)",
+     "area": "수사·소송 지원·아동학대 피신고 교원 지원",
+     "verifiedAt": "2026-10-26",
+     "sourceUpdatedAt": "2026-03-07",
+     "reviewBy": "2027-02-01",
+     "validUntil": "2027-02-28",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 8,
+     "label": "교원보호공제(경남학교안전공제회)",
+     "area": "교원보호공제",
+     "verifiedAt": "2026-10-26",
+     "sourceUpdatedAt": "2026-03-07",
+     "reviewBy": "2027-02-01",
+     "validUntil": "2027-02-28",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 9,
+     "label": "위협 대처 보호 서비스(긴급 경호)",
+     "area": "경호·신변 보호",
+     "verifiedAt": "2026-10-26",
+     "sourceUpdatedAt": "2026-03-07",
+     "reviewBy": "2027-02-01",
+     "validUntil": "2027-02-28",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 10,
+     "label": "분쟁조정 서비스(교원보호공제)",
+     "area": "갈등 중재",
+     "verifiedAt": "2026-10-26",
+     "sourceUpdatedAt": "2026-03-07",
+     "reviewBy": "2027-02-01",
+     "validUntil": "2027-02-28",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 11,
+     "label": "책임과 회복을 위한 갈등조정팀",
+     "area": "갈등 중재",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-09-18",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 12,
+     "label": "피해 교원 보호조치 비용 지원(교원지위법 제20조)",
+     "area": "치료·비용",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-09-18",
+     "reviewStatus": "review-needed"
+    },
+    {
+     "i": 13,
+     "label": "교육활동보호센터 심리상담(직접 상담·지역별 담당 센터)",
+     "area": "심리상담",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-09-18",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 14,
+     "label": "외부 연계 심리상담·치료비 지원",
+     "area": "심리상담·치료·비용",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-09-18",
+     "reviewBy": "2027-01-05",
+     "validUntil": "2026-12-31",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 15,
+     "label": "2026년 교직원 마음건강 지원 사업",
+     "area": "심리상담·치유·회복 프로그램",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-07-30",
+     "reviewBy": "2027-01-05",
+     "validUntil": "2026-12-10",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 16,
+     "label": "교원장기치유연수",
+     "area": "치유·회복 프로그램",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-09-18",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 17,
+     "label": "3단계 교육활동 민원대응팀·특이민원 대응",
+     "area": "학교민원·특이민원 지원",
+     "verifiedAt": "2026-10-26",
+     "sourceUpdatedAt": "2026-09-18",
+     "reviewStatus": "verified"
+    }
+   ],
+   "sources": [
+    {
+     "i": 0,
+     "label": "경남교육활동보호센터 — 교육활동보호센터 소개(이용 대상·방법·대표전화 1811-7679)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://www.gne.go.kr/forteacher/center/dream/dream_01.jsp"
+    },
+    {
+     "i": 1,
+     "label": "경남교육활동보호센터 — 오시는 길(센터 4곳 위치, 심리상담 및 치료 신청 연락처·지원 업무별 담당 지역)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://www.gne.go.kr/forteacher/center/dream/dream_02.jsp"
+    },
+    {
+     "i": 2,
+     "label": "경남교육활동보호센터 — 센터 상담 이용 안내(행정·심리·법률상담)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://www.gne.go.kr/forteacher/counseling/use.jsp"
+    },
+    {
+     "i": 3,
+     "label": "경남교육활동보호센터 — 외부기관 연계 상담 안내(신청·진행·경비 청구)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://www.gne.go.kr/forteacher/counseling/outside.jsp"
+    },
+    {
+     "i": 4,
+     "label": "「2026. 교육활동보호 기본 계획」(2026. 2., 교육활동보호담당관 — 센터 자료실 2026. 9. 18. 게시, 2026. 3. 7. 게시본과 문구 3곳만 다름)",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-09-18",
+     "url": "https://www.gne.go.kr/forteacher/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260918132558703&q_bbsSn=1305"
+    },
+    {
+     "i": 5,
+     "label": "「2026년 심리상담 및 치료 외부 연계 기관 현황 및 신청 방법」(센터 자료실, 2026. 9. 18. 게시)",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-09-18",
+     "url": "https://www.gne.go.kr/forteacher/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260918141039086&q_bbsSn=1305"
+    },
+    {
+     "i": 6,
+     "label": "「2026 교육활동 보호 매뉴얼」·교육활동침해사안 처리 관련 서식(센터 자료실, 2026. 3. 22. 게시)",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-03-22",
+     "url": "https://www.gne.go.kr/forteacher/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260322170738290&q_bbsSn=1305"
+    },
+    {
+     "i": 7,
+     "label": "「2026학년도 경상남도교육청 교원보호공제 운영 안내(수정)」(센터 자료실, 2026. 3. 7. 게시)",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-03-07",
+     "url": "https://www.gne.go.kr/forteacher/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260307132245140&q_bbsSn=1305"
+    },
+    {
+     "i": 8,
+     "label": "「2026년 교직원 마음건강 지원 사업」 추진 내용·세부 내용(센터 공지사항, 2026. 7. 30. 게시)",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-07-30",
+     "url": "https://www.gne.go.kr/forteacher/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260730101023287&q_bbsSn=1487"
+    },
+    {
+     "i": 9,
+     "label": "경상남도교육청 교육활동보호담당관 업무분장 및 직원현황(담당 업무별 직통번호)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://www.gne.go.kr/user/deptBsnsAsgn/BD_selectDeptBsnsAsgnList.do?deptCdId=S100004128"
+    },
+    {
+     "i": 10,
+     "label": "경남교육활동보호센터 — 법률지원단(위촉 변호사, 위촉기간 2025. 11. 7.~2027. 12. 31.)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://www.gne.go.kr/forteacher/protection/support.jsp"
+    },
+    {
+     "i": 11,
+     "label": "경남교육활동보호센터 — 온라인 법률상담 게시판(비공개, 로그인 후 작성)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://www.gne.go.kr/forteacher/user/counsel/BD_selectCounselList.do?q_cnslPrefsSn=11"
+    },
+    {
+     "i": 12,
+     "label": "「학교 민원 처리 매뉴얼」(경남교육 2026-042)·안내자료(센터 자료실, 2026. 9. 5. 게시)",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-09-05",
+     "url": "https://www.gne.go.kr/forteacher/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260905160723541&q_bbsSn=1305"
+    },
+    {
+     "i": 13,
+     "label": "‘학교에서의 봉사’ 프로그램 [새로, 봄] 운영 안내(수정)(센터 자료실, 2026. 4. 6. 게시)",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-04-06",
+     "url": "https://www.gne.go.kr/forteacher/user/bbs/BD_selectBbs.do?q_bbsDocNo=20260406104107344&q_bbsSn=1305"
+    },
+    {
+     "i": 14,
+     "label": "경남교육활동보호센터 — 온라인 심리상담 게시판(비공개, 로그인 후 작성)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://www.gne.go.kr/forteacher/user/counsel/BD_selectCounselList.do?q_cnslPrefsSn=10"
+    },
+    {
+     "i": 15,
+     "label": "「2026. 유치원 교육공무원 인사관리기준」(2026. 3. 1. 시행) 제4조(비정기 전보) ①11호·제23조(교류) ② — 유아특수교육과(2025. 7. 10. 게시)",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2025-07-10",
+     "url": "https://www.gne.go.kr/user/bbs/BD_selectBbs.do?q_bbsSn=1464&q_bbsDocNo=20250710165215069"
+    },
+    {
+     "i": 16,
+     "label": "「2026. 초등 교육공무원 인사관리기준」(2026. 3. 1. 시행) 제4조(비정기 전보) ①10호·제17조 ⑦·제28조(타 시·도 간 교류) ② — 초등교육과(2025. 7. 10. 게시)",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2025-07-10",
+     "url": "https://www.gne.go.kr/user/bbs/BD_selectBbs.do?q_bbsSn=1464&q_bbsDocNo=20250710155845879"
+    },
+    {
+     "i": 17,
+     "label": "「2026. 중등 교육공무원 인사관리기준」(2026. 3. 1. 시행) 제32조(비정기 전보) ①6호·제16조 ⑮3호 — 중등교육과(2025. 7. 4. 게시)",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2025-07-04",
+     "url": "https://www.gne.go.kr/user/bbs/BD_selectBbs.do?q_bbsSn=1464&q_bbsDocNo=20250704144637316"
+    },
+    {
+     "i": 18,
+     "label": "지방교육자치에 관한 법률 시행령 부칙(대통령령 제36292호, 2026. 5. 12. 시행) 제2조 — 조례로 정하기 전까지 종전 [별표 2] 관할 적용",
+     "verifiedAt": "2026-10-16",
+     "sourceUpdatedAt": "2026-05-12",
+     "url": "https://www.law.go.kr/법령/지방교육자치에관한법률시행령"
+    },
+    {
+     "i": 19,
+     "label": "종전 [별표 2] 교육지원청의 명칭·위치 및 관할구역 — 경상남도 18개 교육지원청(시·군 1:1, 창원교육지원청 관할 창원시)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://www.law.go.kr/LSW/flDownload.do?flSeq=129700305&bylClsCd=110201"
+    },
+    {
+     "i": 20,
+     "label": "창원교육지원청 업무안내(중등교육과 교육활동보호담당)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://cwedu.gne.go.kr/cwedu/jo/jobshare/selectJobShareView.do?mi=6769"
+    },
+    {
+     "i": 21,
+     "label": "진주교육지원청 업무안내(학교통합지원센터 교육활동보호담당)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://jjedu.gne.go.kr/jjedu/jo/jobshare/selectJobShareView.do?mi=6776"
+    },
+    {
+     "i": 22,
+     "label": "통영교육지원청 업무안내(학교통합지원센터 교육활동지원담당)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://tyedu.gne.go.kr/tyedu/jo/jobshare/selectJobShareView.do?mi=6787"
+    },
+    {
+     "i": 23,
+     "label": "사천교육지원청 업무안내(학교통합지원센터 학교폭력예방담당 — 교육활동보호·교권보호위원회)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://scedu.gne.go.kr/scedu/jo/jobshare/selectJobShareView.do?mi=6778"
+    },
+    {
+     "i": 24,
+     "label": "김해교육지원청 업무안내(중등교육과 교육활동보호 담당)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://ghedu.gne.go.kr/ghedu/jo/jobshare/selectJobShareView.do?mi=6752"
+    },
+    {
+     "i": 25,
+     "label": "밀양교육지원청 업무안내(학교통합지원센터 교육활동·학교폭력지원담당)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://myedu.gne.go.kr/myedu/jo/jobshare/selectJobShareView.do?mi=6739"
+    },
+    {
+     "i": 26,
+     "label": "거제교육지원청 업무안내(학교통합지원센터 교육활동보호담당)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://gjedu.gne.go.kr/gjedu/jo/jobshare/selectJobShareView.do?mi=6693"
+    },
+    {
+     "i": 27,
+     "label": "양산교육지원청 업무안내(학교통합지원센터 교육활동보호담당)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://ysedu.gne.go.kr/ysedu/jo/jobshare/selectJobShareView.do?mi=6583"
+    },
+    {
+     "i": 28,
+     "label": "의령교육지원청 업무안내(교육지원과 학교교육지원센터)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://uredu.gne.go.kr/uredu/jo/jobshare/selectJobShareView.do?mi=6637"
+    },
+    {
+     "i": 29,
+     "label": "함안교육지원청 업무안내(교육지원과 초등·중등교육담당 교권)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://hmedu.gne.go.kr/hmedu/jo/jobshare/selectJobShareView.do?mi=6628"
+    },
+    {
+     "i": 30,
+     "label": "창녕교육지원청 업무안내(교육지원과 초등·중등교육담당 교권)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://cnedu.gne.go.kr/cnedu/jo/jobshare/selectJobShareView.do?mi=6626"
+    },
+    {
+     "i": 31,
+     "label": "고성교육지원청 업무안내(교육지원과 초등·중등교육담당 교육활동보호)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://gsedu.gne.go.kr/gsedu/jo/jobshare/selectJobShareView.do?mi=6588"
+    },
+    {
+     "i": 32,
+     "label": "남해교육지원청 업무안내(교육지원과 초등·중등교육담당 교육활동보호)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://nhedu.gne.go.kr/nhedu/jo/jobshare/selectJobShareView.do?mi=6586"
+    },
+    {
+     "i": 33,
+     "label": "하동교육지원청 업무안내(교육지원과 중등교육담당 교권보호)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://hdedu.gne.go.kr/hdedu/jo/jobshare/selectJobShareView.do?mi=6572"
+    },
+    {
+     "i": 34,
+     "label": "산청교육지원청 업무안내(교육지원과 초등·중등교육담당 교권)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://schedu.gne.go.kr/schedu/jo/jobshare/selectJobShareView.do?mi=6566"
+    },
+    {
+     "i": 35,
+     "label": "함양교육지원청 업무안내(교육지원과 교육활동보호)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://hyedu.gne.go.kr/hyedu/jo/jobshare/selectJobShareView.do?mi=6570"
+    },
+    {
+     "i": 36,
+     "label": "거창교육지원청 업무안내(교육지원과 초등·중등교육담당 교권보호)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://gcedu.gne.go.kr/gcedu/jo/jobshare/selectJobShareView.do?mi=6467"
+    },
+    {
+     "i": 37,
+     "label": "합천교육지원청 업무안내(교육지원과 초등·중등교육담당 교권보호)",
+     "verifiedAt": "2026-10-16",
+     "url": "https://hcedu.gne.go.kr/hcedu/jo/jobshare/selectJobShareView.do?mi=6568"
+    },
+    {
+     "i": 38,
+     "label": "「초·중등교육법」(법률 제21580호, 2026. 4. 28. 공포, 2026. 10. 29. 시행) 제37조(학교 민원대응팀·관할청 학교민원대응지원팀)",
+     "verifiedAt": "2026-10-26",
+     "sourceUpdatedAt": "2026-04-28",
+     "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=285599&chrClsCd=010202&urlMode=lsInfoP&efYd=20261029&ancYnChk=0"
+    },
+    {
+     "i": 39,
+     "label": "경남교육청 「교육활동 보호 관련 참고 법률 모음」(2021. 3. 10. 게시 — 고시 제2020-1호 전문: 10일 기한·옛 학교교권보호위원회 기준, 2026 기본계획 근거 목록에 포함, 현행 효력 미확정)",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2021-03-10",
+     "url": "https://www.gne.go.kr/forteacher/user/bbs/BD_selectBbs.do?q_bbsDocNo=1203188&q_bbsSn=1305"
+    }
+   ],
+   "benefits": [
+    {
+     "id": "transfer",
+     "label": "비정기 전보",
+     "verifiedAt": "2026-10-16"
+    }
+   ],
+   "review": {
+    "status": [
+     "changed",
+     "partial",
+     "conflict"
+    ],
+    "lastScanAt": "2026-12-13",
+    "lastDetailReviewAt": "2026-12-13",
+    "nextCheckAt": "2027-01-05",
+    "dataChanged": true,
+    "unresolved": [
+     "보호조치 비용 10일 신청기한의 현행 효력",
+     "마음건강 사업 12. 10. 이후 실제 종료 여부",
+     "경호 한도 1인당/사고당 표기 혼용",
+     "경남학교안전공제회 누리집 접근 불가",
+     "offices 17곳 미점검"
+    ],
+    "upcoming": []
+   }
+  },
+  {
+   "id": "jeju",
+   "short": "제주",
+   "region": {
+    "verifiedAt": "2026-10-22",
+    "contactsVerifiedAt": "2026-10-22",
+    "areasVerifiedAt": "2026-10-22",
+    "reviewBy": "2027-01-04",
+    "reviewStatus": "verified"
+   },
+   "programs": [
+    {
+     "i": 0,
+     "label": "교육활동 침해 신고·지역교권보호위원회 심의",
+     "area": "신고·심의",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-09-12",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 1,
+     "label": "안심콜센터(064-1395) 상담·현장 지원",
+     "area": "긴급 지원",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-10-23",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 2,
+     "label": "우리학교 변호사 법률상담",
+     "area": "법률 상담·자문",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-09-23",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 3,
+     "label": "교육활동보호센터 온라인 법률상담(비공개 게시판)",
+     "area": "법률 상담·자문",
+     "verifiedAt": "2026-10-22",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 4,
+     "label": "교원보호공제 소송비용(민·형사·수사단계·고소)",
+     "area": "수사·소송 지원·아동학대 피신고 교원 지원",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-04-27",
+     "reviewBy": "2027-01-15",
+     "validUntil": "2026-12-31",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 5,
+     "label": "아동학대 신고 사안 교육감 의견서",
+     "area": "아동학대 피신고 교원 지원",
+     "verifiedAt": "2026-10-22",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 6,
+     "label": "교원보호공제(제주특별자치도학교안전공제회)",
+     "area": "교원보호공제",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-04-27",
+     "reviewBy": "2027-01-15",
+     "validUntil": "2026-12-31",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 7,
+     "label": "교원보호공제 상해치료비·심리상담 및 조언 비용",
+     "area": "치료·비용",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-04-27",
+     "reviewBy": "2027-01-15",
+     "validUntil": "2026-12-31",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 8,
+     "label": "위협 대처 보호 서비스(긴급 경호)",
+     "area": "경호·신변 보호",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-04-27",
+     "reviewBy": "2027-01-15",
+     "validUntil": "2026-12-31",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 9,
+     "label": "분쟁조정 서비스(교원보호공제)",
+     "area": "갈등 중재",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-04-27",
+     "reviewBy": "2027-01-15",
+     "validUntil": "2026-12-31",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 10,
+     "label": "2026 교(직)원 심리상담 지원",
+     "area": "심리상담",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-06-29",
+     "reviewBy": "2027-01-15",
+     "validUntil": "2026-12-31",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 11,
+     "label": "정신건강의학과 병·의원 진료비 지원",
+     "area": "치료·비용",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-06-29",
+     "reviewBy": "2027-01-15",
+     "validUntil": "2026-12-07",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 12,
+     "label": "교원 마음건강 심리검사(온라인·대면)",
+     "area": "심리상담",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-02-13",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 13,
+     "label": "교원 회복력 향상 프로그램(마음돌봄·마음채움·마음단단)",
+     "area": "치유·회복 프로그램",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-02-13",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 14,
+     "label": "맞춤형 학교 회복 지원",
+     "area": "치유·회복 프로그램",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-02-13",
+     "reviewBy": "2027-02-01",
+     "validUntil": "2027-02-28",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 15,
+     "label": "학교 민원대응팀·교육(지원)청 학교민원대응지원팀",
+     "area": "학교민원·특이민원 지원",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-02-13",
+     "reviewStatus": "verified"
+    }
+   ],
+   "sources": [
+    {
+     "i": 0,
+     "label": "제주특별자치도교육청 교육활동보호센터 — 누리집(대표전화 064-1395, 전자우편 jecc@korea.kr)",
+     "verifiedAt": "2026-10-22",
+     "url": "https://www.jje.go.kr/forteacher/index.jje"
+    },
+    {
+     "i": 1,
+     "label": "교육활동보호센터 — 센터소개(상담·심리 지원 프로그램 운영, 센터 운영시간)",
+     "verifiedAt": "2026-10-22",
+     "url": "https://www.jje.go.kr/index.jje?menuCd=DOM_000000701000000000"
+    },
+    {
+     "i": 2,
+     "label": "제주교육소식 「교육활동 침해·학교민원, 교원 혼자 대응하지 않도록」(2026. 8. 31. — 9. 1.부터 센터 인력 증원·안심콜센터 상담 시간 확대)",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-08-31",
+     "url": "https://www.jje.go.kr/board/view.jje?boardId=BBS_0000216&menuCd=DOM_000000201001000000&dataSid=1478296"
+    },
+    {
+     "i": 3,
+     "label": "제주교육소식 「학교와 함께하는 교육활동보호센터, 예방부터 회복까지 지원」(2026. 9. 29. — 신고·현장 지원·법률·회복 체계, 사안 처리 절차 안내)",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-09-29",
+     "url": "https://www.jje.go.kr/board/view.jje?boardId=BBS_0000216&categoryCode1=main&dataSid=1482353&menuCd=DOM_000000201001000000&paging=ok&startPage=1"
+    },
+    {
+     "i": 4,
+     "label": "제주교육소식 「교육활동 침해·법률 고민, ‘우리학교 변호사’가 함께한다」(2026. 9. 23. — 변호사 25명 위촉, 대상·신청 방법)",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-09-23",
+     "url": "https://www.jje.go.kr/board/view.jje?boardId=BBS_0000216&menuCd=DOM_000000201001000000&dataSid=1482142"
+    },
+    {
+     "i": 5,
+     "label": "제주교육소식 「교육활동보호의 새로운 출발, 함께 길을 찾다」(2026. 10. 12. — 2027. 1. 1. 교육활동보호담당관 개편 준비 발표, 관련 조례 개정안은 2026. 10. 23. 본회의 부결)",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-10-12",
+     "url": "https://www.jje.go.kr/board/view.jje?boardId=BBS_0000216&menuCd=DOM_000000201001000000&dataSid=1483393"
+    },
+    {
+     "i": 6,
+     "label": "「2026학년도 교육활동보호 시행 계획」(정서회복과, 센터 자료실 2026. 2. 13. 게시)",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-02-13",
+     "url": "https://www.jje.go.kr/forteacher/board/view.jje?boardId=BBS_0000268&menuCd=DOM_000000705003000000&dataSid=1456760"
+    },
+    {
+     "i": 7,
+     "label": "「2026 교육활동 보호 매뉴얼 및 학교민원 대응 매뉴얼」(센터 자료실, 2026. 3. 25. 게시)",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-03-25",
+     "url": "https://www.jje.go.kr/forteacher/board/view.jje?boardId=BBS_0000268&menuCd=DOM_000000705003000000&dataSid=1461498"
+    },
+    {
+     "i": 8,
+     "label": "「2026학년도 교원보호공제 사업 운영 계획」(센터 자료실, 2026. 4. 16. 게시 — 공제기간 2026. 1. 1.~12. 31., 제주특별자치도학교안전공제회 위탁)",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-04-16",
+     "url": "https://www.jje.go.kr/forteacher/board/view.jje?boardId=BBS_0000268&menuCd=DOM_000000705003000000&dataSid=1465989"
+    },
+    {
+     "i": 9,
+     "label": "「2026년도 교원보호 공제 표준약관」(센터 자료실, 2026. 4. 27. 게시, 소급보장일자 2026. 1. 1.)",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-04-27",
+     "url": "https://www.jje.go.kr/forteacher/board/view.jje?boardId=BBS_0000268&menuCd=DOM_000000705003000000&dataSid=1466996"
+    },
+    {
+     "i": 10,
+     "label": "「2026 교(직)원 심리지원 세부 운영 계획」(정서회복과, 센터 자료실 2026. 6. 29. 게시 — 운영기간 2026. 3.~12.)",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-06-29",
+     "url": "https://www.jje.go.kr/forteacher/board/view.jje?boardId=BBS_0000268&dataSid=1473523&menuCd=DOM_000000705003000000&paging=ok&startPage=2"
+    },
+    {
+     "i": 11,
+     "label": "[서식] 교직원 심리지원(심리상담 신청서·진료비 지원 신청서, 센터 자료실 2026. 10. 2. 게시)",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-10-02",
+     "url": "https://www.jje.go.kr/forteacher/board/view.jje?boardId=BBS_0000268&menuCd=DOM_000000705003000000&dataSid=1482860"
+    },
+    {
+     "i": 12,
+     "label": "[서식] 교육활동 침해 관련 지역교권보호위원회 개최 등(센터 자료실, 2026. 9. 12. 게시 — 064-1395 유선 신고 후 공문 시행)",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-09-12",
+     "url": "https://www.jje.go.kr/forteacher/board/view.jje?boardId=BBS_0000268&menuCd=DOM_000000705003000000&dataSid=1480897"
+    },
+    {
+     "i": 13,
+     "label": "교육활동보호센터 — 법률상담 이용안내(실명·본인인증, 비밀글, 답변 약 7일)",
+     "verifiedAt": "2026-10-22",
+     "url": "https://www.jje.go.kr/index.jje?menuCd=DOM_000000703001000000"
+    },
+    {
+     "i": 14,
+     "label": "교육활동보호센터 — 상담지원 안내(심리상담 게시판)",
+     "verifiedAt": "2026-10-22",
+     "url": "https://www.jje.go.kr/index.jje?menuCd=DOM_000000702001000000"
+    },
+    {
+     "i": 15,
+     "label": "교육활동보호센터 — 아동학대 신고 사안 대응 절차(교육감 의견서 제출 흐름)",
+     "verifiedAt": "2026-10-22",
+     "url": "https://www.jje.go.kr/forteacher/index.jje?menuCd=DOM_000000704001000000"
+    },
+    {
+     "i": 16,
+     "label": "교육활동보호센터 — 민원대응팀 운영 절차(학교 민원대응팀 → 교육(지원)청 이관)",
+     "verifiedAt": "2026-10-22",
+     "url": "https://www.jje.go.kr/forteacher/index.jje?menuCd=DOM_000000704002000000"
+    },
+    {
+     "i": 17,
+     "label": "교육활동보호센터 — 교육활동 침해 사안처리 절차(24시간·5일·21일·14일)",
+     "verifiedAt": "2026-10-22",
+     "url": "https://www.jje.go.kr/forteacher/index.jje?menuCd=DOM_000000704003000000"
+    },
+    {
+     "i": 18,
+     "label": "제주특별자치도교육청 직원안내 — 교육국 정서회복과(교육활동보호센터) 담당 업무·전화번호(정서회복지원팀은 목록 2~3쪽)",
+     "verifiedAt": "2026-10-22",
+     "url": "https://www.jje.go.kr/index.jje?menuCd=DOM_000000106005001000&searchOffice=1000006007000"
+    },
+    {
+     "i": 19,
+     "label": "「제주특별자치도교육공무원(중등교원) 인사관리기준」 제17조(비정기전보) ①6호 — 2026. 8. 19. 개정 공고(2027. 3. 1. 시행, 신구조문 대비표상 이 호는 현행과 같음)",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-08-19",
+     "url": "https://www.jje.go.kr/board/view.jje?menuCd=DOM_000000103012001001&boardId=BBS_0000029&dataSid=1477551"
+    },
+    {
+     "i": 20,
+     "label": "「제주특별자치도교육공무원(유·초등) 인사관리기준」 제29조(비정기전보) ①7호 — 2026. 8. 19. 개정 공고(2027. 3. 1. 시행, 신구조문 대비표상 이 호는 현행과 같음)",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-08-19",
+     "url": "https://www.jje.go.kr/board/view.jje?menuCd=DOM_000000103012001001&boardId=BBS_0000029&dataSid=1477605"
+    },
+    {
+     "i": 21,
+     "label": "「제주특별자치도 설치 및 국제자유도시 조성을 위한 특별법」 제80조(교육지원청에 관한 특례) — 각 행정시를 관할구역으로 하는 교육지원청",
+     "verifiedAt": "2026-10-22",
+     "url": "https://www.law.go.kr/법령/제주특별자치도설치및국제자유도시조성을위한특별법"
+    },
+    {
+     "i": 22,
+     "label": "「제주특별자치도교육청 행정기구 설치 조례」 제34조·[별표] 교육지원청의 관할구역 및 위치(2024. 9. 1. 시행)",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2024-09-01",
+     "url": "https://www.law.go.kr/자치법규/제주특별자치도교육청행정기구설치조례"
+    },
+    {
+     "i": 23,
+     "label": "제주시교육지원청 부서안내 — 학생안전지원과 생활·안전(지역교권보호위원회·학교민원대응지원팀 담당)",
+     "verifiedAt": "2026-10-22",
+     "url": "https://www.jje.go.kr/jjse/index.jje?menuCd=DOM_000001506008004001"
+    },
+    {
+     "i": 24,
+     "label": "서귀포시교육지원청 부서안내 — 학생안전지원과 진로·생활지도(교육활동보호·지역교권보호위원회 담당)",
+     "verifiedAt": "2026-10-22",
+     "url": "https://www.jje.go.kr/jse/index.jje?menuCd=DOM_000001606008003000"
+    },
+    {
+     "i": 25,
+     "label": "학교안전공제중앙회 — 시·도 공제회 연락처(제주특별자치도학교안전공제회 Tel 064-711-1712~3, 064-711-1722)",
+     "verifiedAt": "2026-10-22",
+     "url": "https://www.ssif.or.kr/safety/contact.php"
+    },
+    {
+     "i": 26,
+     "label": "제주특별자치도의회 의안정보 — 13-312 「제주특별자치도교육청 행정기구 설치 조례 일부개정조례안」(교육활동보호담당관 신설 등, 2026. 10. 21. 교육위원회 원안가결 · 2026. 10. 23. 본회의 부결)",
+     "verifiedAt": "2026-10-26",
+     "sourceUpdatedAt": "2026-10-23",
+     "url": "https://www.council.jeju.kr/activity/bill/info/all.do?act=view&num=013&bill=00312&propType=01"
+    },
+    {
+     "i": 27,
+     "label": "입법예고 「제주특별자치도교육청 행정기구 설치 조례」 일부개정조례안(공고 제2026-326호, 2026. 11. 17. — 교육활동 보호 부서 신설·개편, 2027. 3. 1. 시행안)",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-11-17",
+     "url": "https://www.jje.go.kr/board/view.jje?boardId=BBS_0000218&menuCd=DOM_000000901000000000&dataSid=1486450"
+    }
+   ],
+   "benefits": [
+    {
+     "id": "official-sick-leave",
+     "label": "공무상 병가",
+     "verifiedAt": "2026-10-22"
+    },
+    {
+     "id": "transfer",
+     "label": "비정기 전보",
+     "verifiedAt": "2026-10-22"
+    }
+   ],
+   "review": {
+    "status": [
+     "changed",
+     "confirmed",
+     "partial"
+    ],
+    "lastScanAt": "2026-12-13",
+    "lastDetailReviewAt": "2026-12-13",
+    "nextCheckAt": "2026-12-23",
+    "dataChanged": true,
+    "unresolved": [
+     "의안 13-543 처리 결과",
+     "복무·징계 예규 제225호 병가 항목 본문",
+     "신고·심의 21일·14일 기한의 주말 포함 여부",
+     "2027 공제 약관·심리지원 계획"
+    ],
+    "upcoming": [
+     {
+      "title": "입법예고 「제주특별자치도교육청 행정기구 설치 조례」 일부개정조례안(공고 제2026-326호)",
+      "effectiveAt": "2027-03-01",
+      "publishedAt": "2026-11-17",
+      "result": "부결 뒤 재추진(2027. 3. 1. 시행안, 의안 13-543 심사 중) 반영"
+     }
+    ]
+   }
+  },
+  {
+   "id": "daegu",
+   "short": "대구",
+   "region": {
+    "verifiedAt": "2026-10-22",
+    "contactsVerifiedAt": "2026-10-22",
+    "areasVerifiedAt": "2026-10-22",
+    "reviewBy": "2027-01-04",
+    "reviewStatus": "verified"
+   },
+   "programs": [
+    {
+     "i": 0,
+     "label": "교육활동 침해 신고·지역교권보호위원회 심의",
+     "area": "신고·심의",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-04-06",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 1,
+     "label": "교육활동 보호 신속대응팀(교육지원청)",
+     "area": "긴급 지원",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-04-07",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 2,
+     "label": "교육권보호센터 교원 법률상담(무료)",
+     "area": "법률 상담·자문",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-04-07",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 3,
+     "label": "다품 긴급 법률 지원(2026 신설)",
+     "area": "수사·소송 지원·아동학대 피신고 교원 지원",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-04-07",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 4,
+     "label": "교육활동지원변호사단(검·경 수사단계부터)",
+     "area": "수사·소송 지원",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-04-07",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 5,
+     "label": "직무관련사건 비용지원(조례, 교원지원심의위원회)",
+     "area": "수사·소송 지원",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2023-11-01",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 6,
+     "label": "교원보호공제 소송비용(민·형사·수사단계)",
+     "area": "수사·소송 지원·아동학대 피신고 교원 지원",
+     "verifiedAt": "2026-11-07",
+     "sourceUpdatedAt": "2026-10-01",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 7,
+     "label": "교원보호공제(대구광역시학교안전공제회)",
+     "area": "교원보호공제",
+     "verifiedAt": "2026-11-07",
+     "sourceUpdatedAt": "2026-10-01",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 8,
+     "label": "교원보호공제 치료비·심리상담비",
+     "area": "치료·비용",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-10-01",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 9,
+     "label": "병원 연계 심리치료 지원(교육권보호센터)",
+     "area": "치료·비용",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-04-07",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 10,
+     "label": "교육권보호센터 심리상담(내방·전화·찾아가는 상담)",
+     "area": "심리상담",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-05-06",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 11,
+     "label": "맞춤형 에듀케어 프로그램",
+     "area": "심리상담·치유·회복 프로그램",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-04-07",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 12,
+     "label": "위협대처 보호 서비스(긴급 경호)",
+     "area": "경호·신변 보호",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-10-01",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 13,
+     "label": "분쟁조정 서비스(교원보호공제)",
+     "area": "갈등 중재",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-10-01",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 14,
+     "label": "관계회복지원단(교육활동 침해 사안 갈등 해결)",
+     "area": "갈등 중재",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-04-07",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 15,
+     "label": "학교 민원대응팀·교육지원청 통합민원팀",
+     "area": "학교민원·특이민원 지원",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-04-07",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 16,
+     "label": "아동학대 신고 사안 교육감 의견 제출",
+     "area": "아동학대 피신고 교원 지원",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-04-07",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 17,
+     "label": "모든 학교 교직원 다:행복한 소통·회복 프로그램",
+     "area": "치유·회복 프로그램",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-04-07",
+     "reviewBy": "2027-03-15",
+     "validUntil": "2026-12-31",
+     "reviewStatus": "verified"
+    }
+   ],
+   "sources": [
+    {
+     "i": 0,
+     "label": "대구광역시교육청 교육권보호센터 — 누리집",
+     "verifiedAt": "2026-10-22",
+     "url": "https://www.dge.go.kr/forteacher/main.do"
+    },
+    {
+     "i": 1,
+     "label": "교육권보호센터 — 찾아오시는 길(대구교육연수원 사도관 1층, 평일 08:30~17:30, 점심시간 12:00~13:00 제외)",
+     "verifiedAt": "2026-10-22",
+     "url": "https://www.dge.go.kr/forteacher/cm/cntnts/cntntsView.do?mi=4575&cntntsId=1403"
+    },
+    {
+     "i": 2,
+     "label": "교육권보호센터 — 교원심리상담소(상담 인력·대상·시간·사전예약 053-231-0540~4, 2026. 5. 6. 갱신)",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-05-06",
+     "url": "https://www.dge.go.kr/forteacher/cm/cntnts/cntntsView.do?cntntsId=1327&mi=4588"
+    },
+    {
+     "i": 3,
+     "label": "「2026. 교원의 교육활동 보호 기본 계획」(초등교육과, 2026. 2. — 교육권보호센터 자료실 2026. 4. 7. 게시)",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-04-07",
+     "url": "https://www.dge.go.kr/forteacher/na/ntt/selectNttInfo.do?mi=4601&nttSn=2189298"
+    },
+    {
+     "i": 4,
+     "label": "「[대구교육청] 2026 개정 교육활동보호 매뉴얼」(교육권보호센터 자료실, 2026. 4. 6. 게시)",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-04-06",
+     "url": "https://www.dge.go.kr/forteacher/na/ntt/selectNttInfo.do?mi=4601&nttSn=2189013"
+    },
+    {
+     "i": 5,
+     "label": "대구광역시학교안전공제회 — 교원보호공제 사업개요(「교원보호공제 약관」 약관 제5호 첨부: 2026. 9. 16. 개정, 2026. 10. 1. 시행)",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-10-01",
+     "url": "https://www.dge.go.kr/sch/cm/cntnts/cntntsView.do?mi=9801&cntntsId=4847"
+    },
+    {
+     "i": 6,
+     "label": "대구광역시학교안전공제회 — 교원보호공제 소송비용 지원",
+     "verifiedAt": "2026-10-22",
+     "url": "https://www.dge.go.kr/sch/cm/cntnts/cntntsView.do?mi=9806&cntntsId=4851"
+    },
+    {
+     "i": 7,
+     "label": "대구광역시학교안전공제회 — 교원보호공제 치료비 및 상담비 지원",
+     "verifiedAt": "2026-10-22",
+     "url": "https://www.dge.go.kr/sch/cm/cntnts/cntntsView.do?mi=9805&cntntsId=4850"
+    },
+    {
+     "i": 8,
+     "label": "대구광역시학교안전공제회 — 교원보호공제 위협대처 보호 서비스",
+     "verifiedAt": "2026-10-22",
+     "url": "https://www.dge.go.kr/sch/cm/cntnts/cntntsView.do?mi=9803&cntntsId=4849"
+    },
+    {
+     "i": 9,
+     "label": "대구광역시학교안전공제회 — 교원보호공제 분쟁조정서비스",
+     "verifiedAt": "2026-10-22",
+     "url": "https://www.dge.go.kr/sch/cm/cntnts/cntntsView.do?mi=9802&cntntsId=4848"
+    },
+    {
+     "i": 10,
+     "label": "대구광역시교육청 초등교육과 업무분장 — 초등인사담당(교육권보호센터) 담당 업무·전화번호",
+     "verifiedAt": "2026-10-22",
+     "url": "https://www.dge.go.kr/dep/jo/jobshare/selectJobShareView.do?dept_cd=7240365&mi=8210"
+    },
+    {
+     "i": 11,
+     "label": "「대구광역시교육청 교원의 교육활동 보호 등에 관한 조례」 제13조(직무관련사건 비용지원)·제14조·제15조(2023. 11. 1. 시행)",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2023-11-01",
+     "url": "https://www.law.go.kr/자치법규/대구광역시교육청교원의교육활동보호등에관한조례"
+    },
+    {
+     "i": 12,
+     "label": "교육권보호센터 — 교육활동지원 변호사단 운영(선임 계약 뒤 지원, 2023. 11. 10. 갱신)",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2023-11-10",
+     "url": "https://www.dge.go.kr/forteacher/cm/cntnts/cntntsView.do?mi=4582&cntntsId=1326"
+    },
+    {
+     "i": 13,
+     "label": "「2026학년도 교육공무원인사관리원칙(초등)」 제17조(비정기 전보) 제6호(2026. 3. 1. 시행)",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-03-01",
+     "url": "https://www.dge.go.kr/main/na/ntt/selectNttInfo.do?mi=6697&nttSn=2191260"
+    },
+    {
+     "i": 14,
+     "label": "「2026학년도 교육공무원인사관리원칙(유치원·특수)」 유치원 제17조 제6호·특수 제16조 제6호(2026. 3. 1. 시행)",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-03-01",
+     "url": "https://www.dge.go.kr/main/na/ntt/selectNttInfo.do?mi=6697&nttSn=2191261"
+    },
+    {
+     "i": 15,
+     "label": "「2025학년도 교육공무원 인사관리원칙(중등)」 제23조(만기이전 전보) 제3호(2025. 3. 1. 시행 — 2026학년도 중등 원칙은 게시판에서 찾지 못함)",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2025-03-01",
+     "url": "https://www.dge.go.kr/main/na/ntt/selectNttInfo.do?mi=6697&nttSn=2093569"
+    },
+    {
+     "i": 16,
+     "label": "지방교육자치에 관한 법률 시행령 부칙(대통령령 제36292호, 2026. 5. 12. 시행) 제2조 — 조례로 정하기 전까지 종전 [별표 2](2023. 6. 27. 개정, 대구 5개 교육지원청) 적용",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-05-12",
+     "url": "https://www.law.go.kr/법령/지방교육자치에관한법률시행령"
+    },
+    {
+     "i": 17,
+     "label": "「대구광역시교육청 행정기구 설치 조례」 일부개정조례안 입법예고(공고 제2026-331호, 2026. 8. 31. — 관할 별표 2 신설, 2027. 1. 1. 시행 예정)",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-08-31",
+     "url": "https://www.dge.go.kr/law/na/ntt/selectNttInfo.do?mi=4613&nttSn=2211349"
+    },
+    {
+     "i": 18,
+     "label": "대구동부교육지원청 업무안내(지역교권보호위원회·중등교육담당)",
+     "verifiedAt": "2026-10-22",
+     "url": "https://www.dge.go.kr/dgdbe/jo/jobshare/selectJobShareView.do?mi=6935"
+    },
+    {
+     "i": 19,
+     "label": "대구서부교육지원청 업무안내(지역교권보호센터)",
+     "verifiedAt": "2026-10-22",
+     "url": "https://www.dge.go.kr/dgsbe/jo/jobshare/selectJobShareView.do?mi=6541"
+    },
+    {
+     "i": 20,
+     "label": "대구남부교육지원청 업무안내(초등교육담당 — 지역교육권보호센터)",
+     "verifiedAt": "2026-10-22",
+     "url": "https://www.dge.go.kr/dgnbe/jo/jobshare/selectJobShareView.do?mi=7249"
+    },
+    {
+     "i": 21,
+     "label": "대구달성교육지원청 업무안내(초등교육담당 — 지역교권보호위원회)",
+     "verifiedAt": "2026-10-22",
+     "url": "https://www.dge.go.kr/dgdse/jo/jobshare/selectJobShareView.do?mi=7521"
+    },
+    {
+     "i": 22,
+     "label": "대구군위교육지원청 업무안내(교육지원과 중등교육담당 — 교권 보호 총괄)",
+     "verifiedAt": "2026-10-22",
+     "url": "https://www.dge.go.kr/dggwe/jo/jobshare/selectJobShareView.do?dept=%EA%B5%90%EC%9C%A1%EC%A7%80%EC%9B%90%EA%B3%BC&mi=9349"
+    },
+    {
+     "i": 23,
+     "label": "대구남부교육지원청 — 배정학교 및 학교군별 현황(중학교 배정 학교군, 2026. 3. 18. 갱신)",
+     "verifiedAt": "2026-10-22",
+     "sourceUpdatedAt": "2026-03-18",
+     "url": "https://www.dge.go.kr/dgnbe/cm/cntnts/cntntsView.do?cntntsId=2215&mi=7094"
+    },
+    {
+     "i": 24,
+     "label": "대구시교육청 보도자료 「‘글로벌 교육수도’ 도약을 위한 조직 개편 실시」(2026. 10. 13. — 2027. 3. 1. 교육활동보호담당 신설, 교원 안심지원관 2026. 11. 1. 도입)",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-10-13",
+     "url": "https://www.dge.go.kr/pr/na/ntt/selectNttInfo.do?mi=9870&bbsId=2680&nttSn=2218382"
+    }
+   ],
+   "benefits": [
+    {
+     "id": "official-sick-leave",
+     "label": "공무상 병가",
+     "verifiedAt": "2026-10-22"
+    },
+    {
+     "id": "transfer",
+     "label": "비정기 전보",
+     "verifiedAt": "2026-10-22"
+    }
+   ],
+   "review": {
+    "status": [
+     "changed",
+     "confirmed",
+     "partial"
+    ],
+    "lastScanAt": "2026-12-13",
+    "lastDetailReviewAt": "2026-12-13",
+    "nextCheckAt": "2027-01-05",
+    "dataChanged": true,
+    "unresolved": [
+     "직무관련사건 비용지원 조례 제13조(심의 생략 예외) 원문 미대조",
+     "신고·심의 기한의 주말 포함 여부(매뉴얼 미열람)",
+     "053-1395 응답 시간",
+     "교육지원청 관할 조례(2027. 1. 1. 시행 예정) 공포 여부"
+    ],
+    "upcoming": [
+     {
+      "title": "대구시교육청 보도자료 「글로벌 교육수도 도약을 위한 조직 개편 실시」",
+      "effectiveAt": "2027-03-01",
+      "publishedAt": "2026-10-13",
+      "result": "2027. 3. 1. 교육활동보호담당 신설 예고를 주의 문구로 안내"
+     }
+    ]
+   }
+  },
+  {
+   "id": "daejeon",
+   "short": "대전",
+   "region": {
+    "verifiedAt": "2026-10-23",
+    "contactsVerifiedAt": "2026-10-23",
+    "areasVerifiedAt": "2026-10-23",
+    "reviewBy": "2027-01-04",
+    "reviewStatus": "verified"
+   },
+   "programs": [
+    {
+     "i": 0,
+     "label": "교육활동 침해 신고·지역교권보호위원회 심의",
+     "area": "신고·심의",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-04-23",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 1,
+     "label": "원스톱 동행 지원(042-1395 접수·「바로ON」 신속대응팀)",
+     "area": "긴급 지원",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-10-15",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 2,
+     "label": "교육활동보호관 법률상담(교권전담변호사·우리학교 변호사)",
+     "area": "법률 상담·자문",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-10-15",
+     "reviewStatus": "review-needed"
+    },
+    {
+     "i": 3,
+     "label": "우리학교 변호사 연계(경찰·검찰 수사 시)",
+     "area": "수사·소송 지원",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-10-15",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 4,
+     "label": "교원보호공제 소송비용(민·형사·수사단계·고소)",
+     "area": "수사·소송 지원·아동학대 피신고 교원 지원",
+     "verifiedAt": "2026-12-13",
+     "reviewBy": "2027-01-04",
+     "validUntil": "2026-12-31",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 5,
+     "label": "교원보호공제(대전광역시학교안전공제회)",
+     "area": "교원보호공제",
+     "verifiedAt": "2026-12-13",
+     "reviewBy": "2027-01-04",
+     "validUntil": "2026-12-31",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 6,
+     "label": "교원보호공제 상해치료비·심리상담 및 조언 비용",
+     "area": "치료·비용",
+     "verifiedAt": "2026-12-13",
+     "reviewBy": "2027-01-04",
+     "validUntil": "2026-12-31",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 7,
+     "label": "정신건강의학분야 치료·상담비 지원(교육청, 위기 교원)",
+     "area": "치료·비용",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-10-15",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 8,
+     "label": "에듀힐링센터 피해교원 심리상담",
+     "area": "심리상담",
+     "verifiedAt": "2026-10-23",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 9,
+     "label": "에듀힐링센터 교직원 개인·집단 상담(예방)",
+     "area": "심리상담",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-10-15",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 10,
+     "label": "교원 치유 프로그램(뭉클)",
+     "area": "치유·회복 프로그램",
+     "verifiedAt": "2026-10-23",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 11,
+     "label": "위협 대처 보호 서비스(긴급 경호)",
+     "area": "경호·신변 보호",
+     "verifiedAt": "2026-12-13",
+     "reviewBy": "2027-01-04",
+     "validUntil": "2026-12-31",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 12,
+     "label": "분쟁조정 서비스(교원보호공제)",
+     "area": "갈등 중재",
+     "verifiedAt": "2026-12-13",
+     "reviewBy": "2027-01-04",
+     "validUntil": "2026-12-31",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 13,
+     "label": "갈등조정 동행(마음봄동행단)",
+     "area": "갈등 중재",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-10-15",
+     "reviewBy": "2027-02-01",
+     "validUntil": "2027-02-28",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 14,
+     "label": "학교 민원대응팀·교육지원청 학교민원대응지원팀",
+     "area": "학교민원·특이민원 지원",
+     "verifiedAt": "2026-10-29",
+     "sourceUpdatedAt": "2026-10-27",
+     "reviewBy": "2026-11-02",
+     "reviewStatus": "verified"
+    }
+   ],
+   "sources": [
+    {
+     "i": 0,
+     "label": "대전광역시교육청 교육활동보호관(에듀힐링센터) — 누리집",
+     "verifiedAt": "2026-10-23",
+     "url": "https://www.dje.go.kr/eduhealingnew/main.do"
+    },
+    {
+     "i": 1,
+     "label": "교육활동보호관(에듀힐링센터) — 조직도(업무별 전화번호)",
+     "verifiedAt": "2026-10-23",
+     "url": "https://www.dje.go.kr/sub/info.do?page=0102&m=0102&s=eduhealingnew"
+    },
+    {
+     "i": 2,
+     "label": "대전광역시교육청 교육활동보호관 개인별사무분장",
+     "verifiedAt": "2026-10-23",
+     "url": "https://www.dje.go.kr/charge/info.do?m=081802&s=dje"
+    },
+    {
+     "i": 3,
+     "label": "「대전교육활동보호 원스톱 동행 시스템 구축·운영 방안」(교육활동보호관, 2026. 9. — 교육활동보호 자료실 2026. 10. 15. 게시)",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-10-15",
+     "url": "https://www.dje.go.kr/boardCnts/view.do?boardID=1062&boardSeq=3365470&lev=0&m=0704&s=eduhealingnew"
+    },
+    {
+     "i": 4,
+     "label": "대전광역시교육청 보도자료 「9월 23일 교육활동보호관 신설」(2026. 9. 22.)",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-09-22",
+     "url": "https://www.dje.go.kr/boardCnts/view.do?boardID=8&boardSeq=3363643&lev=0&m=040201&s=dje"
+    },
+    {
+     "i": 5,
+     "label": "「개정 2026 교육활동보호 매뉴얼」(교육활동보호 자료실, 2026. 4. 23. 게시)",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-04-23",
+     "url": "https://www.dje.go.kr/boardCnts/view.do?boardID=1062&boardSeq=3352512&lev=0&m=0704&s=eduhealingnew"
+    },
+    {
+     "i": 6,
+     "label": "교육활동보호관(에듀힐링센터) — 교원보호공제사업(「2026년 교원보호공제사업 표준약관(대전)」 첨부, 2026. 12. 13. 기준 2027 약관 미게시)",
+     "verifiedAt": "2026-12-13",
+     "url": "https://www.dje.go.kr/sub/info.do?page=0504&m=0504&s=eduhealingnew"
+    },
+    {
+     "i": 7,
+     "label": "교육활동보호관(에듀힐링센터) — 교육활동 보호 법률 지원(2026. 12. 2. 접속 불가, 12. 13. 다시 열림 — 공문 신청·법률지원단 변호사 11명으로 적힌 예전 체계 안내)",
+     "verifiedAt": "2026-12-13",
+     "url": "https://www.dje.go.kr/sub/info.do?page=0505&m=0505&s=eduhealingnew"
+    },
+    {
+     "i": 8,
+     "label": "교육활동보호관(에듀힐링센터) — 심리상담 지원",
+     "verifiedAt": "2026-10-23",
+     "url": "https://www.dje.go.kr/sub/info.do?page=0506&m=0506&s=eduhealingnew"
+    },
+    {
+     "i": 9,
+     "label": "에듀힐링센터 — 교직원 개인상담 이용 안내(운영 시간·회기·신청)",
+     "verifiedAt": "2026-10-23",
+     "url": "https://www.dje.go.kr/eduhealing/indvdlCnsltReqstGuidePageT.do?m=0201&s=eduhealingnew"
+    },
+    {
+     "i": 10,
+     "label": "교육활동보호관(에듀힐링센터) — 교육활동보호 종합지원",
+     "verifiedAt": "2026-10-23",
+     "url": "https://www.dje.go.kr/sub/info.do?page=0508&m=0508&s=eduhealingnew"
+    },
+    {
+     "i": 11,
+     "label": "교육활동보호관(에듀힐링센터) — 교육활동침해 발생 시 대응절차(사안 처리 5단계·서식)",
+     "verifiedAt": "2026-10-23",
+     "url": "https://www.dje.go.kr/sub/info.do?page=050301&m=0503&s=eduhealingnew"
+    },
+    {
+     "i": 12,
+     "label": "「2026학년도 대전광역시교육청 유초등교원 인사관리원칙」 제26조(비정기 전보) ⑤(2026. 3. 1.자 인사부터 시행)",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-03-01",
+     "url": "https://www.dje.go.kr/boardCnts/view.do?boardID=10396&boardSeq=3329688&lev=0&m=031504&s=dje"
+    },
+    {
+     "i": 13,
+     "label": "「2026학년도 중등교원 인사관리원칙」 제25조(비정기인사) 제10호(2026. 3. 1.자 인사부터 시행)",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-03-01",
+     "url": "https://www.dje.go.kr/boardCnts/view.do?boardID=10396&boardSeq=3328740&lev=0&m=031504&s=dje"
+    },
+    {
+     "i": 14,
+     "label": "「2027학년도 대전광역시교육청 유초등교원 인사관리원칙」(2026. 7. 6. 개정, 2027. 3. 1. 시행) 제26조 ⑤",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-08-28",
+     "url": "https://www.dje.go.kr/boardCnts/view.do?boardID=10396&boardSeq=3361923&lev=0&m=031504&s=dje"
+    },
+    {
+     "i": 15,
+     "label": "지방교육자치에 관한 법률 시행령 부칙(대통령령 제36292호, 2026. 5. 12. 시행) 제2조 — 조례로 정하기 전까지 종전 [별표 2](2023. 6. 27. 개정, 대전 동부·서부 교육지원청) 적용",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-05-12",
+     "url": "https://www.law.go.kr/법령/지방교육자치에관한법률시행령"
+    },
+    {
+     "i": 16,
+     "label": "「대전광역시교육청 행정기구설치조례 시행규칙」(교육규칙 제813호, 2026. 9. 23. 시행) 제4조·제5조의2(교육활동보호관)",
+     "verifiedAt": "2026-10-23",
+     "sourceUpdatedAt": "2026-09-23",
+     "url": "https://www.law.go.kr/자치법규/대전광역시교육청행정기구설치조례시행규칙"
+    },
+    {
+     "i": 17,
+     "label": "대전동부교육지원청 학생생활지원센터 사무분장(지역교권보호위원회)",
+     "verifiedAt": "2026-10-23",
+     "url": "https://www.djdbe.go.kr/home/partWork.do?partCode=G100001360&menu_cd=000098"
+    },
+    {
+     "i": 18,
+     "label": "대전서부교육지원청 학생생활지원센터 개인별사무분장(지역교권보호위원회)",
+     "verifiedAt": "2026-10-23",
+     "url": "https://www.djsbe.go.kr/home/partWork.do?partCode=G100001361&menu_cd=000170"
+    },
+    {
+     "i": 19,
+     "label": "대전서부교육지원청 전화번호 안내(지역번호 없이 표기, 대표 042-530-1114)",
+     "verifiedAt": "2026-10-23",
+     "url": "https://www.djsbe.go.kr/home/content.do?menu_cd=000053"
+    },
+    {
+     "i": 20,
+     "label": "「초·중등교육법」(법률 제21580호, 2026. 4. 28. 공포, 2026. 10. 29. 시행) 제35조③(퇴거요청 등 조치)·제37조(민원대응팀·학교민원대응지원팀)",
+     "verifiedAt": "2026-10-26",
+     "sourceUpdatedAt": "2026-04-28",
+     "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=285599&chrClsCd=010202&urlMode=lsInfoP&efYd=20261029&ancYnChk=0"
+    },
+    {
+     "i": 21,
+     "label": "「초·중등교육법 시행령」 제65조(대통령령 제36785호, 2026. 10. 27. 공포, 2026. 10. 29. 시행)",
+     "verifiedAt": "2026-10-29",
+     "sourceUpdatedAt": "2026-10-27",
+     "url": "https://www.law.go.kr/법령/초ㆍ중등교육법시행령"
+    }
+   ],
+   "benefits": [
+    {
+     "id": "transfer",
+     "label": "비정기 전보",
+     "verifiedAt": "2026-10-23"
+    }
+   ],
+   "review": {
+    "status": [
+     "changed",
+     "conflict"
+    ],
+    "lastScanAt": "2026-12-13",
+    "lastDetailReviewAt": "2026-12-13",
+    "nextCheckAt": "2027-01-04",
+    "dataChanged": true,
+    "unresolved": [
+     "법률지원: 안내 페이지(공문·11명) vs 원스톱 방안(내부 메일·38명)",
+     "학교 민원대응팀 카드: 지역 담당 연락처 근거 없음 — 재확인일(2026. 11. 2.) 지남 상태 유지",
+     "2027 교원보호공제 약관",
+     "정신건강의학 치료비 카드 원문 재대조"
+    ],
+    "upcoming": []
+   }
+  },
+  {
+   "id": "gyeongbuk",
+   "short": "경북",
+   "region": {
+    "verifiedAt": "2026-11-03",
+    "contactsVerifiedAt": "2026-11-03",
+    "areasVerifiedAt": "2026-11-03",
+    "reviewBy": "2027-02-01",
+    "reviewStatus": "verified"
+   },
+   "programs": [
+    {
+     "i": 0,
+     "label": "교육활동 침해 신고·지역교권보호위원회 심의",
+     "area": "신고·심의",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-06-09",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 1,
+     "label": "교육활동 보호 긴급 전화·교육활동보호센터 교권 상담",
+     "area": "행정 지원",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-06-09",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 2,
+     "label": "교육활동보호센터 변호사 법률상담·교권 온(溫)힘 변호인단",
+     "area": "법률 상담·자문",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-06-09",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 3,
+     "label": "수사기관 출석 변호인 조력(교권 온(溫)힘 변호인단)",
+     "area": "수사·소송 지원·아동학대 피신고 교원 지원",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-06-09",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 4,
+     "label": "아동학대 신고 사안 교육감 의견서(교육지원청 아동학대 사안조사팀)",
+     "area": "아동학대 피신고 교원 지원",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-06-09",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 5,
+     "label": "교원보호공제 소송비용(민·형사·수사단계·고소)",
+     "area": "수사·소송 지원·아동학대 피신고 교원 지원",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-04-21",
+     "reviewBy": "2027-02-01",
+     "validUntil": "2027-02-28",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 6,
+     "label": "교원보호공제(경상북도학교안전공제회)",
+     "area": "교원보호공제",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-04-21",
+     "reviewBy": "2027-02-01",
+     "validUntil": "2027-02-28",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 7,
+     "label": "교육활동 침해 피해 교원 상해 치료비·심리상담비(교육청)",
+     "area": "치료·비용",
+     "verifiedAt": "2026-11-07",
+     "sourceUpdatedAt": "2026-04-21",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 8,
+     "label": "심리 소진 교원 상담·심리치료비 지원(권역별 연계 기관)",
+     "area": "심리상담",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-07-02",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 9,
+     "label": "위협 대처 보호 서비스(긴급 경호)",
+     "area": "경호·신변 보호",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-04-21",
+     "reviewBy": "2027-02-01",
+     "validUntil": "2027-02-28",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 10,
+     "label": "분쟁조정 서비스(교원보호공제)",
+     "area": "갈등 중재",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-04-21",
+     "reviewBy": "2027-02-01",
+     "validUntil": "2027-02-28",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 11,
+     "label": "교육지원청 교권보호 긴급지원단·행복학교거점지원센터 현장 지원",
+     "area": "긴급 지원",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-06-09",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 12,
+     "label": "학교 민원대응팀·교육지원청 학교민원대응지원팀",
+     "area": "학교민원·특이민원 지원",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-10-27",
+     "reviewStatus": "verified"
+    }
+   ],
+   "sources": [
+    {
+     "i": 0,
+     "label": "경상북도교육청 교육활동보호센터 — 누리집",
+     "verifiedAt": "2026-11-03",
+     "url": "https://www.gbe.kr/tprotect/main.do?mi=20814"
+    },
+    {
+     "i": 1,
+     "label": "교육활동보호센터 소개(열린 교권 상담 창구 — 신청 방법·운영 시간·전화번호)",
+     "verifiedAt": "2026-11-03",
+     "url": "https://www.gbe.kr/tprotect/cm/cntnts/cntntsView.do?mi=23202&cntntsId=9453"
+    },
+    {
+     "i": 2,
+     "label": "교육활동보호센터 조직도(센터장·장학사·변호사·전문상담사)",
+     "verifiedAt": "2026-11-03",
+     "url": "https://www.gbe.kr/tprotect/cm/cntnts/cntntsView.do?mi=23204&cntntsId=9455"
+    },
+    {
+     "i": 3,
+     "label": "교육활동보호센터 — 심리 상담 및 상해 치료비 지원 안내(지원 절차·연계 상담 기관)",
+     "verifiedAt": "2026-11-07",
+     "url": "https://www.gbe.kr/tprotect/cm/cntnts/cntntsView.do?mi=23203&cntntsId=9454"
+    },
+    {
+     "i": 4,
+     "label": "교육활동보호센터 — 교육활동침해 발생 시 대응 절차(기한·관련 서식)",
+     "verifiedAt": "2026-11-03",
+     "url": "https://www.gbe.kr/tprotect/cm/cntnts/cntntsView.do?mi=23211&cntntsId=9457"
+    },
+    {
+     "i": 5,
+     "label": "「2026 교육활동 보호 추진 계획」(경상북도교육청 중등교육과, 2026. 2. — 교육활동보호센터 업무자료 2026. 6. 9. 게시)",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-06-09",
+     "url": "https://www.gbe.kr/tprotect/na/ntt/selectNttInfo.do?mi=23353&nttSn=1618102"
+    },
+    {
+     "i": 6,
+     "label": "「2026 경상북도교육청 교원보호공제 안내」(교육활동보호센터 공지사항, 2026. 4. 21.)",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-04-21",
+     "url": "https://www.gbe.kr/tprotect/na/ntt/selectNttInfo.do?mi=23354&nttSn=1602820"
+    },
+    {
+     "i": 7,
+     "label": "「상담기관 안내 및 지원신청 절차」(교육활동보호센터 업무자료, 2026. 7. 2.)",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-07-02",
+     "url": "https://www.gbe.kr/tprotect/na/ntt/selectNttInfo.do?mi=23353&nttSn=1626089"
+    },
+    {
+     "i": 8,
+     "label": "「2026 학교민원 대응 및 교육활동 보호 강화 방안」(경북, 교육활동보호센터 공지사항 2026. 4. 21.)",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-04-21",
+     "url": "https://www.gbe.kr/tprotect/na/ntt/selectNttInfo.do?mi=23354&nttSn=1602726"
+    },
+    {
+     "i": 9,
+     "label": "경상북도학교안전공제회 — 교원보호공제 사업개요(대상·보장 내용)",
+     "verifiedAt": "2026-11-03",
+     "url": "https://www.gbe.kr/kbssia/cm/cntnts/cntntsView.do?mi=22542&cntntsId=9082"
+    },
+    {
+     "i": 10,
+     "label": "경상북도학교안전공제회 — 교원보호공제 소송비용 지원",
+     "verifiedAt": "2026-11-03",
+     "url": "https://www.gbe.kr/kbssia/cm/cntnts/cntntsView.do?mi=22545&cntntsId=9085"
+    },
+    {
+     "i": 11,
+     "label": "경상북도학교안전공제회 — 교원보호공제 위협대처 지원",
+     "verifiedAt": "2026-11-03",
+     "url": "https://www.gbe.kr/kbssia/cm/cntnts/cntntsView.do?mi=22548&cntntsId=9088"
+    },
+    {
+     "i": 12,
+     "label": "경상북도학교안전공제회 — 교원보호공제 분쟁조정 지원",
+     "verifiedAt": "2026-11-03",
+     "url": "https://www.gbe.kr/kbssia/cm/cntnts/cntntsView.do?mi=22543&cntntsId=9083"
+    },
+    {
+     "i": 13,
+     "label": "경상북도학교안전공제회 — 교원보호공제 배상책임 지원",
+     "verifiedAt": "2026-11-03",
+     "url": "https://www.gbe.kr/kbssia/cm/cntnts/cntntsView.do?mi=22544&cntntsId=9084"
+    },
+    {
+     "i": 14,
+     "label": "경상북도학교안전공제회 — 교원보호공제 재산피해 지원",
+     "verifiedAt": "2026-11-03",
+     "url": "https://www.gbe.kr/kbssia/cm/cntnts/cntntsView.do?mi=22546&cntntsId=9086"
+    },
+    {
+     "i": 15,
+     "label": "지방교육자치에 관한 법률 시행령 부칙(대통령령 제36292호, 2026. 5. 12. 시행) 제2조 — 조례로 정하기 전까지 종전 [별표 2](2023. 7. 1. 시행 경상북도란, 22개 교육지원청) 적용",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-05-12",
+     "url": "https://www.law.go.kr/법령/지방교육자치에관한법률시행령"
+    },
+    {
+     "i": 16,
+     "label": "「경상북도교육청 행정기구 설치 조례」(경상북도조례 제5398호, 2026. 1. 1. 시행) — 교육지원청 관할 조항 없음",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-01-01",
+     "url": "https://www.law.go.kr/자치법규/경상북도교육청행정기구설치조례"
+    },
+    {
+     "i": 17,
+     "label": "「초·중등교육법」(법률 제21580호, 2026. 4. 28. 공포, 2026. 10. 29. 시행) 제35조③(퇴거요청 등 조치)·제37조(민원대응팀·학교민원대응지원팀)",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-04-28",
+     "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=285599&chrClsCd=010202&urlMode=lsInfoP&efYd=20261029&ancYnChk=0"
+    },
+    {
+     "i": 18,
+     "label": "「초·중등교육법 시행령」 제65조(대통령령 제36785호, 2026. 10. 27. 공포, 2026. 10. 29. 시행)",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-10-27",
+     "url": "https://www.law.go.kr/법령/초ㆍ중등교육법시행령"
+    }
+   ],
+   "benefits": [],
+   "review": {
+    "status": [
+     "confirmed",
+     "no-change-found"
+    ],
+    "lastScanAt": "2026-12-13",
+    "lastDetailReviewAt": "2026-12-13",
+    "nextCheckAt": "2027-01-05",
+    "dataChanged": false,
+    "unresolved": [
+     "2027 조직개편(교육활동보호팀, 2027. 1. 1.·3. 1.) 공식 원문",
+     "법령 출처 2건 미재열람"
+    ],
+    "upcoming": []
+   }
+  },
+  {
+   "id": "sejong",
+   "short": "세종",
+   "region": {
+    "verifiedAt": "2026-11-03",
+    "contactsVerifiedAt": "2026-11-03",
+    "areasVerifiedAt": "2026-11-03",
+    "reviewBy": "2027-01-04",
+    "reviewStatus": "verified"
+   },
+   "programs": [
+    {
+     "i": 0,
+     "label": "교육활동 침해 신고·지역교권보호위원회 심의(학교지원본부)",
+     "area": "신고·심의",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-03-30",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 1,
+     "label": "우리변호사 법률 자문·수사기관 동행",
+     "area": "법률 상담·자문·수사·소송 지원·아동학대 피신고 교원 지원",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-03-26",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 2,
+     "label": "교원 심리상담(교육활동보호센터·외부 상담기관)",
+     "area": "심리상담",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-04-20",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 3,
+     "label": "전문의료기관 치료비 지원(병원 연계)",
+     "area": "치료·비용",
+     "verifiedAt": "2026-11-03",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 4,
+     "label": "교육활동보호 현장지원단 ‘바로샘’",
+     "area": "학교민원·특이민원 지원·갈등 중재·긴급 지원",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-03-26",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 5,
+     "label": "아동학대 신고 사안 교육감 의견서",
+     "area": "아동학대 피신고 교원 지원",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-03-30",
+     "reviewStatus": "verified"
+    }
+   ],
+   "sources": [
+    {
+     "i": 0,
+     "label": "학교지원본부 교육활동보호 — 지역교권보호위원회(목적·대상·흐름·서식)",
+     "verifiedAt": "2026-11-03",
+     "url": "https://sssc.sje.go.kr/sssc/cm/conts/contsView.do?mi=201320&contsId=201069"
+    },
+    {
+     "i": 1,
+     "label": "학교지원본부 교육활동보호 — 법률상담(우리변호사)",
+     "verifiedAt": "2026-11-03",
+     "url": "https://sssc.sje.go.kr/sssc/cm/conts/contsView.do?mi=201322&contsId=1005"
+    },
+    {
+     "i": 2,
+     "label": "학교지원본부 교육활동보호 — 교원 심리상담 신청",
+     "verifiedAt": "2026-11-03",
+     "url": "https://sssc.sje.go.kr/sssc/cm/conts/contsView.do?mi=201323&contsId=201070"
+    },
+    {
+     "i": 3,
+     "label": "학교지원본부 교육활동보호 — 병원 연계 신청(전문의료기관 치료 지원)",
+     "verifiedAt": "2026-11-03",
+     "url": "https://sssc.sje.go.kr/sssc/cm/conts/contsView.do?mi=201324&contsId=201071"
+    },
+    {
+     "i": 4,
+     "label": "학교지원본부 조직/업무안내 — 교육지원부(교권보호팀 업무분장·전화번호)",
+     "verifiedAt": "2026-11-03",
+     "url": "https://sssc.sje.go.kr/sssc/cm/conts/contsView.do?mi=201304&contsId=201058"
+    },
+    {
+     "i": 5,
+     "label": "「2026학년도 세종특별자치시교육청 교육활동 보호 운영 계획」(교육지원부, 2026. 1. — 학교지원본부 2026. 3. 30. 게시)",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-03-30",
+     "url": "https://sssc.sje.go.kr/sssc/pt/pst/selectPstInfo.do?pstSn=251203&mi=1065"
+    },
+    {
+     "i": 6,
+     "label": "「세종특별자치시교육청 행정기구 설치 조례」(세종특별자치시조례 제2921호, 2026. 1. 1. 시행) 제26조①·제28조 제2호 — 학교지원본부(지역교권보호)",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-01-01",
+     "url": "https://www.law.go.kr/자치법규/세종특별자치시교육청행정기구설치조례"
+    },
+    {
+     "i": 7,
+     "label": "세종교육청 보도자료 「학교지원본부, 교육활동보호 법률지원 강화…‘우리변호사’ 10명 위촉」(2026. 3. 26.)",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-03-26",
+     "url": "https://www.sje.go.kr/sje/na/ntt/selectNttInfo.do?mi=52234&bbsId=1039263&nttSn=3065891"
+    },
+    {
+     "i": 8,
+     "label": "세종교육청 보도자료 「학교지원본부, ‘바로샘’ 위촉식 열고 교육활동 보호 지원체계 본격 가동」(2026. 3. 26.)",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-03-26",
+     "url": "https://www.sje.go.kr/sje/na/ntt/selectNttInfo.do?mi=52234&bbsId=1039263&nttSn=3065917"
+    },
+    {
+     "i": 9,
+     "label": "세종교육청 보도자료 「세종 교원의 마음을 지키는 변화, 이제는 ‘체감’으로 이어진다」(교육활동보호센터 운영 체제 개선, 2026. 4. 20.)",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-04-20",
+     "url": "https://www.sje.go.kr/sje/na/ntt/selectNttInfo.do?mi=52234&bbsId=1039263&nttSn=3066948"
+    },
+    {
+     "i": 10,
+     "label": "세종교육청 보도자료 「세종교육청, 지역교권보호위원회 2기 출범」(2026. 5. 22.)",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-05-22",
+     "url": "https://www.sje.go.kr/sje/na/ntt/selectNttInfo.do?mi=52234&bbsId=1039263&nttSn=3067868"
+    },
+    {
+     "i": 11,
+     "label": "「초·중등교육법」(법률 제21580호, 2026. 4. 28. 공포, 2026. 10. 29. 시행) 제35조③(퇴거요청 등 조치)·제37조(민원대응팀)",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-04-28",
+     "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=285599&chrClsCd=010202&urlMode=lsInfoP&efYd=20261029&ancYnChk=0"
+    },
+    {
+     "i": 12,
+     "label": "「초·중등교육법 시행령」 제65조(대통령령 제36785호, 2026. 10. 27. 공포, 2026. 10. 29. 시행)",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-10-27",
+     "url": "https://www.law.go.kr/법령/초ㆍ중등교육법시행령"
+    },
+    {
+     "i": 13,
+     "label": "세종특별자치시교육청 보도자료 「‘세종교육통합지원센터’ 통합 개소… 4개 지원기관 한곳에」(2026. 11. 23. — 학교지원본부 2026. 11. 21. 이전)",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-11-23",
+     "url": "https://www.sje.go.kr/sje/na/ntt/selectNttInfo.do?mi=52234&bbsId=1039263&nttSn=3075561"
+    }
+   ],
+   "benefits": [],
+   "review": {
+    "status": [
+     "changed",
+     "conflict"
+    ],
+    "lastScanAt": "2026-12-13",
+    "lastDetailReviewAt": "2026-12-13",
+    "nextCheckAt": "2027-01-04",
+    "dataChanged": true,
+    "unresolved": [
+     "옛 414 번호 폐지 여부 — 새 330 번호로 바꾸지 않음",
+     "2027. 1. 조직 개편 조례 공포 여부"
+    ],
+    "upcoming": []
+   }
+  },
+  {
+   "id": "chungnam",
+   "short": "충남",
+   "region": {
+    "verifiedAt": "2026-11-03",
+    "contactsVerifiedAt": "2026-11-03",
+    "areasVerifiedAt": "2026-11-03",
+    "reviewBy": "2027-01-15",
+    "reviewStatus": "review-needed"
+   },
+   "programs": [
+    {
+     "i": 0,
+     "label": "교육활동 침해 신고·지역교권보호위원회 심의",
+     "area": "신고·심의",
+     "verifiedAt": "2026-12-13",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 1,
+     "label": "교원안심 온콜(교육활동 침해 신고·대응 지원)",
+     "area": "긴급 지원·행정 지원",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-09-07",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 2,
+     "label": "교육활동 침해 상담·회복 지원 연결",
+     "area": "심리상담·치유·회복 프로그램",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-10-14",
+     "reviewStatus": "review-needed"
+    },
+    {
+     "i": 3,
+     "label": "학교민원대응팀·관할청 처리 지원 요청(법령 절차)",
+     "area": "학교민원·특이민원 지원",
+     "verifiedAt": "2026-11-03",
+     "reviewStatus": "review-needed"
+    }
+   ],
+   "sources": [
+    {
+     "i": 0,
+     "label": "충청남도교육청 공식 채널 — 2026. 9. 7. 교원안심 온콜(1588-9331), 연중 24시간 신고 접수 안내",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-09-07",
+     "url": "https://pf.kakao.com/_xgxmBuT/posts"
+    },
+    {
+     "i": 1,
+     "label": "충청남도교육청 교육활동보호 공식 카카오톡 채널(1588-9331)",
+     "verifiedAt": "2026-11-03",
+     "url": "https://pf.kakao.com/_xgeTTX"
+    },
+    {
+     "i": 2,
+     "label": "한국교육개발원 교육활동보호센터 — 충남 센터 목록(구 자료, 현행 전화번호는 충남교육청 2026 안내로 확인)",
+     "verifiedAt": "2026-11-03",
+     "url": "https://forteacher.kedi.re.kr/web/mapBoard/list.do?mId=40&page=2"
+    },
+    {
+     "i": 3,
+     "label": "「교원의 지위 향상 및 교육활동 보호를 위한 특별법」(지역교권보호위원회)",
+     "verifiedAt": "2026-11-03",
+     "url": "https://www.law.go.kr/법령/교원의지위향상및교육활동보호를위한특별법"
+    },
+    {
+     "i": 4,
+     "label": "「초·중등교육법」 제35조·제37조(2026. 10. 29. 시행 학교민원대응팀·지원 요청)",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-04-28",
+     "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=285599&chrClsCd=010202&urlMode=lsInfoP&efYd=20261029&ancYnChk=0"
+    },
+    {
+     "i": 5,
+     "label": "「초·중등교육법 시행령」 제65조(2026. 10. 29. 시행 학교민원 필요 조치)",
+     "verifiedAt": "2026-11-03",
+     "url": "https://www.law.go.kr/법령/초ㆍ중등교육법시행령"
+    },
+    {
+     "i": 6,
+     "label": "「지방교육자치에 관한 법률 시행령」(2026. 5. 12. 시행) 부칙 제2조(교육지원청 관할 경과조치)",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-05-06",
+     "url": "https://www.law.go.kr/LSW/lsInfoP.do?ancYnChk=0&chrClsCd=010202&efYd=20260512&lsiSeq=285789"
+    },
+    {
+     "i": 7,
+     "label": "「지방교육자치에 관한 법률 시행령」 종전 [별표 2](2023. 6. 27. 개정, 충남 교육지원청 14곳·관할 15개 시·군)",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2023-06-27",
+     "url": "https://www.law.go.kr/LSW/flDownload.do?bylClsCd=110201&flSeq=129700305"
+    },
+    {
+     "i": 8,
+     "label": "충청남도교육청 교육활동보호센터 — 교원치유지원 신청(지원 대상·신청서류·중복 지원 제한·피해교원 의결일부터 6개월 이내 신청 표기)",
+     "verifiedAt": "2026-12-13",
+     "url": "https://www.cne.go.kr/boardCnts/list.do?boardID=11093&m=031703&s=cne"
+    },
+    {
+     "i": 9,
+     "label": "충청남도교육청 교육활동보호센터 — 심리상담(치료) 안내(10회기·1인당 100만 원 이내, 6개월 이내 신청 표기·중복 지원 제한)",
+     "verifiedAt": "2026-12-13",
+     "url": "https://www.cne.go.kr/sub/info.do?m=031706&page=031706&s=cne"
+    },
+    {
+     "i": 10,
+     "label": "「2026 교육활동보호 기본 계획」(충청남도교육청, 2026. 4. 1. 게시 — 기본 10회기 100만 원, 초과 포함 총 200만 원 한도, 의결일부터 1년 이내 신청)",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-04-01",
+     "url": "https://www.cne.go.kr/boardCnts/fileDown.do?m=031702&s=cne&fileSeq=5131aaf294240c382515eaf54e5a247c"
+    },
+    {
+     "i": 11,
+     "label": "「교육활동 보호 길라잡이」 개정판(충청남도교육청, 2026. 10. 14. 게시 — 1588-9331 3번 전문상담사 교원치유지원 접수, 의결일부터 1년 이내 신청)",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-10-14",
+     "url": "https://www.cne.go.kr/boardCnts/fileDown.do?m=031702&s=cne&fileSeq=22b3cc517033630c46f19d438614c8ee"
+    }
+   ],
+   "benefits": [],
+   "review": {
+    "status": [
+     "changed",
+     "partial",
+     "conflict"
+    ],
+    "lastScanAt": "2026-12-13",
+    "lastDetailReviewAt": "2026-12-13",
+    "nextCheckAt": "2027-01-04",
+    "dataChanged": true,
+    "unresolved": [
+     "치유지원 신청기한: 웹 6개월 vs 기본계획·길라잡이 1년",
+     "1588-9331 상담 연결 번호 표기 차이",
+     "온콜 게시일 9. 7. vs 9. 3.",
+     "마음든든 교원안심공제 약관 미열람"
+    ],
+    "upcoming": []
+   }
+  },
+  {
+   "id": "jeonnamgwangju",
+   "short": "전남광주",
+   "region": {
+    "verifiedAt": "2026-11-03",
+    "contactsVerifiedAt": "2026-11-03",
+    "areasVerifiedAt": "2026-11-03",
+    "reviewBy": "2027-01-15",
+    "reviewStatus": "review-needed"
+   },
+   "programs": [
+    {
+     "i": 0,
+     "label": "교육활동 침해 신고·지역교권보호위원회 심의",
+     "area": "신고·심의",
+     "verifiedAt": "2026-11-03",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 1,
+     "label": "광주권 교육활동보호센터 심리상담",
+     "area": "심리상담·치유·회복 프로그램",
+     "verifiedAt": "2026-11-04",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 2,
+     "label": "광주권 교권전담변호사 법률상담",
+     "area": "법률 상담·자문·수사·소송 지원",
+     "verifiedAt": "2026-11-04",
+     "reviewStatus": "verified"
+    },
+    {
+     "i": 3,
+     "label": "전남권 권역별 교육활동보호 전담변호사 법률상담",
+     "area": "법률 상담·자문",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-06-09",
+     "reviewStatus": "review-needed"
+    },
+    {
+     "i": 4,
+     "label": "전남권 교육활동보호센터 개인상담·심리치료 신청 안내",
+     "area": "심리상담·치유·회복 프로그램",
+     "verifiedAt": "2026-11-07",
+     "reviewStatus": "review-needed"
+    },
+    {
+     "i": 5,
+     "label": "전남권 교원보호공제 기존 안내·신청 경로 확인",
+     "area": "교원보호공제",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-06-10",
+     "reviewBy": "2027-02-01",
+     "validUntil": "2027-02-28",
+     "reviewStatus": "review-needed"
+    },
+    {
+     "i": 6,
+     "label": "광주권 교원보호공제(2026 약관·신청서)",
+     "area": "교원보호공제",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-03-24",
+     "reviewStatus": "review-needed"
+    },
+    {
+     "i": 7,
+     "label": "학교민원대응팀·관할청 처리 지원 요청(법령 절차)",
+     "area": "학교민원·특이민원 지원·행정 지원",
+     "verifiedAt": "2026-11-03",
+     "reviewStatus": "review-needed"
+    }
+   ],
+   "sources": [
+    {
+     "i": 0,
+     "label": "전남광주통합특별시교육청 공식 조직도(교육지원청 24곳)",
+     "verifiedAt": "2026-11-03",
+     "url": "https://gen.go.kr/sub/page.php?page_code=introduce_06_02"
+    },
+    {
+     "i": 1,
+     "label": "광주권 교육활동보호센터 심리상담·홈페이지 신청 안내",
+     "verifiedAt": "2026-11-03",
+     "url": "https://forteacher.gen.go.kr/sub/page.php?page_code=support_07"
+    },
+    {
+     "i": 2,
+     "label": "광주권 교권전담변호사 법률상담 안내·연락처",
+     "verifiedAt": "2026-11-03",
+     "url": "https://forteacher.gen.go.kr/sub/page.php?page_code=support_05"
+    },
+    {
+     "i": 3,
+     "label": "전남권 교육활동보호센터 법률상담·권역별 전담변호사 안내(통합교육청 교육활동보호센터 누리집, 기존 안내 2026. 6. 9. 갱신)",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-06-09",
+     "url": "https://www.jge.go.kr/jgethsupport/cm/cntnts/cntntsView.do?mi=2424&cntntsId=765"
+    },
+    {
+     "i": 4,
+     "label": "전남권 교육활동보호센터 자료실(2026 개인상담·심리치료 신청서, 연계기관 안내)",
+     "verifiedAt": "2026-12-13",
+     "url": "https://www.jge.go.kr/jgethsupport/na/ntt/selectNttList.do?mi=2434&bbsId=864"
+    },
+    {
+     "i": 5,
+     "label": "전남권 교육활동보호센터 심리상담 신청 안내(통합교육청 교육활동보호센터 누리집, 기존 안내 2026. 10. 15. 갱신)",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-10-15",
+     "url": "https://www.jge.go.kr/jgethsupport/cm/cntnts/cntntsView.do?mi=2422&cntntsId=764"
+    },
+    {
+     "i": 6,
+     "label": "「2026. 교육활동 보호를 위한 교원보호공제제도 안내」(구 전라남도교육청, 2026. 3. 작성·2026. 6. 10. 게시 — 통합 뒤 승계 공지 없음)",
+     "verifiedAt": "2026-12-13",
+     "sourceUpdatedAt": "2026-06-10",
+     "url": "https://www.jge.go.kr/thsupport/na/ntt/selectNttInfo.do?mi=668&nttSn=5179725"
+    },
+    {
+     "i": 7,
+     "label": "「교원의 지위 향상 및 교육활동 보호를 위한 특별법」(교육활동 침해 신고·보호조치)",
+     "verifiedAt": "2026-11-03",
+     "url": "https://www.law.go.kr/법령/교원의지위향상및교육활동보호를위한특별법"
+    },
+    {
+     "i": 8,
+     "label": "「초·중등교육법」 제37조(2026. 10. 29. 시행, 학교민원 대응)",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-04-28",
+     "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=285599&chrClsCd=010202&urlMode=lsInfoP&efYd=20261029&ancYnChk=0"
+    },
+    {
+     "i": 9,
+     "label": "「전남광주통합특별시 설치를 위한 특별법」(2026. 7. 1. 시행, 부칙 제7·9·10·14조 경과조치)",
+     "verifiedAt": "2026-11-03",
+     "url": "https://www.law.go.kr/LSW/lsInfoP.do?ancYnChk=0&chrClsCd=010202&efYd=20261013&lsiSeq=291147"
+    },
+    {
+     "i": 10,
+     "label": "광주권 2026 교원보호공제사업 공식 안내(2026. 3. 24. 공지, 약관·공제금 청구서·위협 대처·분쟁조정 신청서 첨부)",
+     "verifiedAt": "2026-11-03",
+     "sourceUpdatedAt": "2026-03-24",
+     "url": "https://forteacher.jge.go.kr/xboard/board.php?keyset=W_NAME&mode=view&number=1951&page=1&sCat=0&searchword=%EC%9A%B4%EC%98%81%EC%9E%90&tbnum=7"
+    },
+    {
+     "i": 11,
+     "label": "광주권 교육활동보호센터 법률지원단 이용 절차·법률지원신청서(학교 공문·광주지방변호사회 팩스)",
+     "verifiedAt": "2026-11-04",
+     "url": "https://forteacher.jge.go.kr/sub/page.php?page_code=support_06"
+    },
+    {
+     "i": 12,
+     "label": "광주권 교육활동보호센터 심리상담 온라인 신청·처리결과 확인",
+     "verifiedAt": "2026-11-04",
+     "url": "https://forteacher.jge.go.kr/sub/page.php?mode=board&page_code=counsel_01_02&tbnum=2"
+    }
+   ],
+   "benefits": [],
+   "review": {
+    "status": [
+     "changed",
+     "partial",
+     "conflict"
+    ],
+    "lastScanAt": "2026-12-13",
+    "lastDetailReviewAt": "2026-12-13",
+    "nextCheckAt": "2027-01-15",
+    "dataChanged": true,
+    "unresolved": [
+     "전남권 본청 법률상담 번호 061-260-0535 vs 061-260-0623",
+     "여수권 변호사 번호 표기 차이",
+     "교원보호공제 통합 뒤 계약 승계 공지 없음",
+     "새 센터 심리상담 대상(광주권 포함 여부)",
+     "통합 교권 조례 공포 여부"
+    ],
+    "upcoming": [
+     {
+      "title": "「전남광주통합특별시 설치를 위한 특별법」 부칙 경과조치",
+      "effectiveAt": "2026-07-01",
+      "result": "권역별 제도 유지 근거 확인"
+     }
+    ]
+   }
+  }
+ ],
+ "updates": [
+  {
+   "id": "2026-12-13-national-information-review",
+   "date": "2026-12-13",
+   "type": "정보 수정",
+   "title": "전국 지역별 교육활동 보호 지원 정보 점검 반영"
+  },
+  {
+   "id": "2026-12-12-regional-policy-clarifications",
+   "date": "2026-12-12",
+   "type": "정보 수정",
+   "title": "인천 보호조치 비용 개정 및 2027년 법률지원 정책 안내 보완"
+  },
+  {
+   "id": "2026-12-03-jiwi-law-21717",
+   "date": "2026-12-03",
+   "type": "정보 수정",
+   "title": "교원지위법 개정 반영(비대면 교육활동·민원 침해 기준)"
+  },
+  {
+   "id": "2026-12-02-regional-support-review",
+   "date": "2026-12-02",
+   "type": "정보 수정",
+   "title": "인천 보호조치 비용 지원 확대 및 지역별 지원 안내 개선"
+  },
+  {
+   "id": "2026-11-21-law-and-incheon-review",
+   "date": "2026-11-21",
+   "type": "정보 수정",
+   "title": "교원지위법·인천 교육지원청 안내 수정"
+  },
+  {
+   "id": "2026-11-08-guidance-accuracy",
+   "date": "2026-11-08",
+   "type": "정보 수정",
+   "title": "교육활동 보호 신청·연락처 안내 정정"
+  },
+  {
+   "id": "2026-11-04-gwangju-application",
+   "date": "2026-11-04",
+   "type": "정보 수정",
+   "title": "광주권 상담·법률지원 신청 경로 추가"
+  },
+  {
+   "id": "2026-11-03-pr20-accuracy",
+   "date": "2026-11-03",
+   "type": "정보 수정",
+   "title": "광주권 교원보호공제·공무상 병가 안내 보완"
+  },
+  {
+   "id": "2026-11-03-jeonnamgwangju",
+   "date": "2026-11-03",
+   "type": "지역 확대",
+   "title": "전남광주통합특별시 지역 안내 추가"
+  },
+  {
+   "id": "2026-11-03-chungnam",
+   "date": "2026-11-03",
+   "type": "지역 확대",
+   "title": "충남 지역 안내 추가"
+  },
+  {
+   "id": "2026-11-03-sejong",
+   "date": "2026-11-03",
+   "type": "지역 확대",
+   "title": "세종 지역 안내 추가"
+  },
+  {
+   "id": "2026-11-03-gyeongbuk",
+   "date": "2026-11-03",
+   "type": "지역 확대",
+   "title": "경북 지역 안내 추가"
+  },
+  {
+   "id": "2026-10-29-school-complaint-procedure",
+   "date": "2026-10-29",
+   "type": "정보 수정",
+   "title": "학교 민원 대응 절차 추가"
+  },
+  {
+   "id": "2026-10-27-design-refine",
+   "date": "2026-10-27",
+   "type": "기능 개선",
+   "title": "지역 선택과 화면 읽기 다듬기",
+   "visibility": "internal"
+  },
+  {
+   "id": "2026-10-26-12-region-accuracy-audit",
+   "date": "2026-10-26",
+   "type": "정보 수정",
+   "title": "12개 지역 지원 정보 정정"
+  },
+  {
+   "id": "2026-10-23-daejeon",
+   "date": "2026-10-23",
+   "type": "지역 확대",
+   "title": "대전 지역 안내 추가"
+  },
+  {
+   "id": "2026-10-22-daegu",
+   "date": "2026-10-22",
+   "type": "지역 확대",
+   "title": "대구 지역 안내 추가"
+  },
+  {
+   "id": "2026-10-22-jeju",
+   "date": "2026-10-22",
+   "type": "지역 확대",
+   "title": "제주 지역 안내 추가"
+  },
+  {
+   "id": "2026-10-22-region-chooser",
+   "date": "2026-10-22",
+   "type": "기능 개선",
+   "title": "홈에서 다른 지역 안내 보기",
+   "visibility": "internal"
+  },
+  {
+   "id": "2026-10-16-gyeongnam",
+   "date": "2026-10-16",
+   "type": "지역 확대",
+   "title": "경남 지역 안내 추가"
+  },
+  {
+   "id": "2026-10-16-jeonbuk",
+   "date": "2026-10-16",
+   "type": "지역 확대",
+   "title": "전북 지역 안내 추가"
+  },
+  {
+   "id": "2026-10-16-ulsan",
+   "date": "2026-10-16",
+   "type": "지역 확대",
+   "title": "울산 지역 안내 추가"
+  },
+  {
+   "id": "2026-10-07-regional-contact-audit",
+   "date": "2026-10-10",
+   "type": "정보 수정",
+   "title": "6개 지역 연락처·지원 정보 정정"
+  },
+  {
+   "id": "2026-10-06-busan-chungbuk-gangwon",
+   "date": "2026-10-06",
+   "type": "지역 확대",
+   "title": "부산·충북·강원 지역 안내 추가"
+  },
+  {
+   "id": "2026-10-04-first-release",
+   "date": "2026-10-04",
+   "type": "첫 공개",
+   "title": "선생님 곁에 공개"
+  }
+ ]
+}

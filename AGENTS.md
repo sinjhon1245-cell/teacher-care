@@ -80,13 +80,14 @@ node tools/check-data.js
 node tools/check-admin.js
 node tools/sync-admin-shared.js --check
 node tools/build-catalog.js --check
+node tools/build-ops-info.js --check
 git diff --check
 ```
 
-- 화면·스크립트를 바꾸면 브라우저 점검도: `node tools/release-browser-qa.js`, `node tools/notice-browser-qa.js`, 운영자 통계·데이터 관리는 `node tools/stats-browser-qa.js`(Playwright).
+- 화면·스크립트를 바꾸면 브라우저 점검도: `node tools/release-browser-qa.js`, `node tools/notice-browser-qa.js`, 운영센터(대시보드·분석·리포트·정보 관리·데이터 관리·설정)는 `node tools/stats-browser-qa.js`(Playwright).
 - 데이터·법령·지역을 바꾸면 해당 `tools/check-*.js`와 `node tools/check-all.js`(공식 링크 포함).
 - GitHub CI(`.github/workflows/*.yml`)가 모두 통과해야 병합해요.
-- 공용 서버 코드(`api/_lib/shared/`)·`notice.js`·`notice.css`를 고치면 `node tools/sync-admin-shared.js`로 운영자 화면 사본을 맞춰요. 데이터의 화면·항목 id를 바꾸면 `node tools/build-catalog.js`도 실행해요.
+- 공용 서버 코드(`api/_lib/shared/`)·`notice.js`·`notice.css`를 고치면 `node tools/sync-admin-shared.js`로 운영자 화면 사본을 맞춰요. 데이터의 화면·항목 id를 바꾸면 `node tools/build-catalog.js`도 실행해요. `data/*.js`·`data/updates.js`·`docs/audit/national-review-status.json`을 바꾸면 `node tools/build-ops-info.js`로 운영센터 ‘정보 관리’ 자료(`admin/ops-info.json`)를 다시 만들어요.
 
 ## 7. 릴리스 절차
 

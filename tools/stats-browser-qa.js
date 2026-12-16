@@ -1,4 +1,4 @@
-// 이용 분석·데이터 관리(v1.1) 브라우저 점검(Playwright) — 로컬 개발 서버(메모리 저장소)에 3년 가까운 시험 집계를 넣고 실제 화면으로 확인해요
+// 운영센터(v2.0: 대시보드·상세 이용 분석·운영 리포트·정보 관리·데이터 관리·운영 설정) 브라우저 점검(Playwright) — 로컬 개발 서버(메모리 저장소)에 3년 가까운 시험 집계를 넣고 실제 화면으로 확인해요
 //   node tools/stats-browser-qa.js            (Playwright 필요: npm install --no-save playwright && npx playwright install chromium)
 //   QA_SCREEN_DIR=폴더 를 주면 PC·모바일 화면을 저장해요
 // 운영 저장소·공개 사이트에는 닿지 않아요. 시험 집계는 화면의 ‘복원’ API로 메모리 저장소에만 넣어요.
@@ -65,6 +65,7 @@ function seedDays(today) {
     add('ss|mobile|direct', 1 + rnd(12)); add('ss|desktop|search', rnd(4)); add('uv|mobile', 1 + rnd(8)); add('uv|desktop', rnd(3));
     add(`pv|${pages[rnd(pages.length)]}|${regions[rnd(regions.length)]}`, 1 + rnd(15)); add('pv|landing|-', 1 + rnd(5));
     add(`it|situ|${situ[rnd(situ.length)]}`, rnd(7)); add('it|benefit|special-leave', rnd(3));
+    if (d >= shift(today, -12)) add('it|type|counsel', 4); // 최근에만 늘어난 항목(급상승 확인용)
     days[d.replace(/-/g, '')] = h;
     const y = d.slice(0, 4);
     sum.byYear[y] = sum.byYear[y] || 0;
@@ -97,8 +98,10 @@ function seedDays(today) {
     await ap.click('#login-btn');
     await ap.waitForSelector('.nav-links');
     const navText = await ap.textContent('.nav-links');
-    for (const l of ['한눈에 보기', '상세 이용 분석', '공지 관리', '데이터 관리', '설정']) assert.ok(navText.includes(l), l);
-    step('운영자 메뉴: 한눈에 보기·상세 이용 분석·공지 관리·데이터 관리·설정');
+    const navLabels = ['대시보드', '상세 이용 분석', '운영 리포트', '공지 관리', '정보 관리', '데이터 관리', '운영 설정'];
+    for (const l of navLabels) assert.ok(navText.includes(l), l);
+    assert.equal(await ap.locator('.nav-links a').count(), navLabels.length, '메뉴 7개');
+    step('운영센터 메뉴 7개: 대시보드·상세 이용 분석·운영 리포트·공지 관리·정보 관리·데이터 관리·운영 설정');
 
     // ── 시험 집계 넣기(화면의 복원 API · 메모리 저장소) ──
     const today = kstToday();
@@ -111,7 +114,7 @@ function seedDays(today) {
     }
     step(`시험 집계 ${entries.length}일(${SINCE}부터, 기록 없는 날 섞음)을 메모리 저장소에 복원`);
 
-    // ── 한눈에 보기 ──
+    // ── 대시보드 ──
     await ap.goto(ADM + '/#/dashboard');
     await ap.reload(); // 같은 주소(#)로는 다시 그리지 않아서 새로 불러요
     await ap.waitForSelector('#dash-chart svg');
@@ -123,7 +126,7 @@ function seedDays(today) {
     const keep = await ap.textContent('#dash-keep >> xpath=ancestor::section');
     assert.ok(keep.includes('영구 보존') && keep.includes('백업할 때예요'), keep);
     await shot(ap, 'v11-dashboard-pc', { fullPage: true });
-    step('한눈에 보기: 오늘·어제·7일·30일·전체 기간 5칸, 전체 기간 = 수집 시작일부터 일별 방문자 합계, 수집·보존 상태(백업 알림)');
+    step('대시보드: 오늘·어제·7일·30일·전체 기간 5칸, 전체 기간 = 수집 시작일부터 일별 방문자 합계, 수집·보존 상태(백업 알림)');
 
     // ── 상세 이용 분석: 기간·비교·CSV ──
     await ap.goto(ADM + '/#/analytics');
@@ -171,14 +174,24 @@ function seedDays(today) {
     assert.ok((await meta()).startsWith('2025.01.01 ~ 2025.12.31'), await meta());
     assert.equal(await tileNum(1), sum.byYear['2025']);
     assert.equal((await ap.textContent('.card .card-title >> nth=0')).trim(), '일별 추이');
-    await ap.click('[data-compare="yoy"]');
-    await settle();
-    const sub = await ap.locator('.tiles .tile').nth(1).textContent();
-    assert.ok(sub.includes('전년 같은 기간') && sub.includes('일부만 수집됨'), sub);
+    assert.equal(await ap.locator('[data-compare="yoy"]').count(), 0, '연도별은 ‘전년’ 하나만(전년 같은 기간과 같은 범위)');
     await ap.click('[data-compare="prev"]');
     await settle();
-    assert.ok((await ap.locator('.tiles .tile').nth(1).textContent()).includes('이전 기간'));
+    const sub = await ap.locator('.tiles .tile').nth(1).textContent();
+    assert.ok(sub.includes('전년') && sub.includes('일부만 수집') && sub.includes('증감률 없음') && !/%/.test(sub), sub);
+    const trendCard = ap.locator('.card:has(h2:text("급상승 콘텐츠"))');
+    assert.ok((await trendCard.textContent()).includes('같은 기준으로 비교할 수 없어 계산하지 않아요'), '비교 기간이 일부만 수집되면 급상승을 계산하지 않아요');
+    assert.equal(await trendCard.locator('table').count(), 0);
+    await ap.selectOption('#r-year', '2026');
+    await settle();
+    const sub26 = await ap.locator('.tiles .tile').nth(1).textContent();
+    assert.ok(sub26.includes('전년') && /%/.test(sub26), '2026 vs 2025(같은 날까지)는 증감률 표시: ' + sub26);
     assert.ok(await ap.locator('.rank-value small').count() > 0, '순위에 변화 표시');
+    await ap.click('[data-period="30"]');
+    await settle();
+    await ap.click('[data-compare="yoy"]');
+    await settle();
+    assert.ok((await ap.locator('.tiles .tile').nth(1).textContent()).includes('전년 같은 기간'));
     await ap.click('[data-compare=""]');
     await settle();
     await ap.click('[data-period="custom"]');
@@ -187,7 +200,7 @@ function seedDays(today) {
     await ap.click('#range-form button[type="submit"]');
     await settle();
     assert.ok((await meta()).startsWith('2024.06.01 ~ 2026.06.30'), await meta());
-    step('연도별(2025)·전년 같은 기간 비교(일부만 수집됨 표시)·이전 기간 비교(순위 변화)·사용자 지정(2년, 길이 제한 없음)');
+    step('연도별(2025 대 전년: 일부만 수집 → 증감률·급상승 없음, 2026 대 전년: 증감률·순위 변화)·30일 전년 같은 기간 비교·사용자 지정(2년, 길이 제한 없음)');
 
     // ── 데이터 관리 ──
     await ap.goto(ADM + '/#/data');
@@ -265,22 +278,115 @@ function seedDays(today) {
     assert.ok((await ap.textContent('#dm-restore-msg')).includes('바꿀 것이 없어요'));
     step('백업 파일 확인·복원: 같은 파일은 바꿀 것 없음, 손상 파일은 거절, 없는 날만 채우고(확인 창) 두 번째 복원은 그대로');
 
+    // ── 운영센터 v2.0: 대시보드 타일 → 상세 분석, 월별·전월 비교, 급상승 기준 ──
+    await ap.goto(ADM + '/#/dashboard');
+    await ap.reload();
+    await ap.waitForSelector('#dash-chart svg');
+    for (const t of ['인기 콘텐츠 TOP 5', '급상승 콘텐츠', '정보 재확인']) assert.ok(await ap.locator(`.card-title:text("${t}")`).count() > 0, '대시보드 카드: ' + t);
+    assert.equal(await ap.locator('a.tile-link').count(), 5, '대시보드 타일 5개는 모두 상세 분석으로 가요');
+    await ap.locator('a.tile-link').nth(3).click();
+    await ap.waitForSelector('#an-chart svg');
+    assert.ok(ap.url().endsWith('#/analytics'));
+    assert.equal(await ap.getAttribute('[data-period="30"]', 'aria-pressed'), 'true', '30일 타일 → 30일 분석');
+    step('대시보드: 인기 TOP 5·급상승·정보 재확인 카드, 타일을 누르면 같은 기간의 상세 이용 분석으로 이동');
+
+    await ap.click('[data-period="month"]');
+    await settle();
+    const lastMonth = shift(today.slice(0, 7) + '-01', -1).slice(0, 7);
+    await ap.selectOption('#r-month', lastMonth);
+    await settle();
+    const lmEnd = shift(shift(today.slice(0, 7) + '-01', 0), -1);
+    assert.ok((await meta()).startsWith(`${lastMonth.replace('-', '.')}.01 ~ ${lmEnd.replace(/-/g, '.')}`), await meta());
+    await ap.click('[data-compare="prev"]');
+    await settle();
+    assert.ok((await ap.locator('.tiles .tile').nth(1).textContent()).includes('전월'));
+    // 급상승 규칙: 서버 응답을 직접 확인(이번 기간 10회 이상 · 5회 이상 증가 · 증가율은 비교값 10회 이상일 때만)
+    const tr = await ap.evaluate(async q => (await fetch('/api/stats?' + q, { headers: { 'X-TC-Admin': '1' } })).json(), `from=${shift(today, -29)}&to=${today}&compare=prev`);
+    assert.ok(tr.trending && Array.isArray(tr.trending.rows), JSON.stringify(tr.trending));
+    for (const r of tr.trending.rows) {
+      assert.ok(r.count >= 10 && r.gain >= 5, JSON.stringify(r));
+      if (r.rate != null) assert.ok(r.prev >= 10, '증가율은 비교값 10회 이상일 때만: ' + JSON.stringify(r));
+      if (r.prevSmall) assert.equal(r.prev, null, '작은 비교값은 숨겨요');
+    }
+    assert.ok(tr.trending.rows.some(r => r.kind === 'type' && r.id === 'counsel'), '최근에 늘어난 항목이 급상승에 올라요');
+    await ap.click('[data-period="30"]');
+    await settle();
+    await ap.click('[data-compare="prev"]');
+    await settle();
+    assert.ok(await ap.locator('.card:has(h2:text("급상승 콘텐츠")) table.trend tbody tr').count() >= 1, '급상승 표');
+    step(`월별(${lastMonth}) 범위·전월 비교, 30일 급상승 ${tr.trending.rows.length}개(최근에 늘어난 항목 포함) 모두 최소 건수·최소 증가 기준을 지킴`);
+
+    // ── 운영 리포트 ──
+    await ap.goto(ADM + '/#/reports');
+    await ap.waitForSelector('#rp-title');
+    const rpSettle = () => ap.waitForFunction(() => document.querySelector('#rp-title') && !document.querySelector('.page.is-loading'));
+    await ap.click('[data-rtype="year"]');
+    await rpSettle();
+    await ap.selectOption('#rp-year', '2025');
+    await rpSettle();
+    assert.ok((await ap.textContent('#rp-title')).includes('2025'), await ap.textContent('#rp-title'));
+    assert.equal(await ap.locator('.report-sec').count(), 10, '리포트 10개 항목');
+    const rpText = await ap.textContent('.report');
+    assert.ok(rpText.includes(sum.byYear['2025'].toLocaleString('ko-KR')), '연간 방문 합계가 원본과 같아요');
+    assert.ok(rpText.includes('수집 기준과 해석상 한계'));
+    const [rdl] = await Promise.all([ap.waitForEvent('download'), ap.click('[data-rp="csv"]')]);
+    const rcsv = fs.readFileSync(await rdl.path(), 'utf8');
+    assert.ok(/\.csv$/.test(rdl.suggestedFilename()) && rcsv.includes('2025'), rdl.suggestedFilename());
+    assert.ok(!/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}/.test(rcsv), 'CSV에 IP 형태 값 없음');
+    await shot(ap, 'v2-report-pc', { fullPage: true });
+    await ap.emulateMedia({ media: 'print' });
+    assert.equal(await ap.isVisible('.nav'), false, '인쇄할 때 메뉴는 숨겨요');
+    assert.equal(await ap.isVisible('[data-rp="print"]'), false, '인쇄할 때 단추는 숨겨요');
+    assert.equal(await ap.isVisible('.report'), true);
+    await ap.emulateMedia({ media: 'screen' });
+    for (const k of ['week', 'month', 'all']) { await ap.click(`[data-rtype="${k}"]`); await rpSettle(); assert.equal(await ap.locator('.report-sec').count(), 10, k); }
+    step('운영 리포트: 연간(2025) 방문 합계가 원본과 같고 10개 항목, 주간·월간·전체 기간 전환, CSV 내려받기, 인쇄 화면에서 메뉴·단추 숨김');
+
+    // ── 정보 관리 ──
+    const ops = JSON.parse(fs.readFileSync(path.join(ROOT, 'admin/ops-info.json'), 'utf8'));
+    const all = [...ops.common.benefits, ...ops.common.sources, ...ops.regions.flatMap(r => [r.region, ...r.programs, ...r.benefits])];
+    const overdue = all.reduce((n, it) => n + (it.reviewBy && it.reviewBy <= today ? 1 : 0) + (it.areasReviewBy && it.areasReviewBy <= today ? 1 : 0), 0);
+    await ap.goto(ADM + '/#/info');
+    await ap.waitForSelector('.tiles-6');
+    assert.equal(await ap.locator('.tiles-6 .tile').count(), 6);
+    assert.equal(num(await ap.locator('.tiles-6 .tile-value').first().textContent()), overdue, '재확인 기한 지남 = 점검 기록 기준');
+    assert.equal(await ap.locator('#in-regions >> xpath=ancestor::section >> tbody tr').count(), 16, '16개 시·도');
+    const infoText = await ap.textContent('.page');
+    assert.ok(infoText.includes('재확인 필요는 오류가 아니에요'));
+    assert.ok(!/<button[^>]*>(수정|고치기|자동 수정)/.test(await ap.innerHTML('.page')), '지원 정보를 고치는 단추 없음');
+    await shot(ap, 'v2-info-pc', { fullPage: true });
+    step(`정보 관리: 6칸 요약(재확인 기한 지남 ${overdue}건 = 점검 기록), 16개 시·도 현황, 오류와 재확인 필요를 구분, 고치는 단추 없음`);
+
+    // ── 운영 설정 · 데이터 관리 v2 ──
+    await ap.goto(ADM + '/#/settings');
+    await ap.waitForFunction(() => /서비스 상태/.test(document.querySelector('.page') && document.querySelector('.page').textContent));
+    const setText = await ap.textContent('.page');
+    for (const t of ['운영 설정', '서비스 상태', '공개 홈페이지', '수집 API', '무료 이용량', '장애 대응']) assert.ok(setText.includes(t), '운영 설정: ' + t);
+    assert.ok(!/\d+(\.\d+)?\s*%\s*사용/.test(setText), '무료 이용량을 지어낸 숫자로 보이지 않아요');
+    await shot(ap, 'v2-settings-pc', { fullPage: true });
+    await ap.goto(ADM + '/#/data');
+    await ap.waitForSelector('#dm-keep');
+    const dm2 = await ap.textContent('.page');
+    for (const t of ['장기 저장 용량 예상', '수집·지표 기준 변경 기록', '20년']) assert.ok(dm2.includes(t), '데이터 관리: ' + t);
+    step('운영 설정: 서비스 상태(공개 홈페이지·수집 API 등)·무료 이용량(공식 콘솔 안내)·장애 대응, 데이터 관리: 1~20년 저장 예상·기준 변경 기록');
+
     // ── 모바일 390 ──
     const am = await browser.newContext({ userAgent: UA_M, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
     await am.addCookies(await admin.cookies());
     const mp = await am.newPage();
     watch(mp, 'admin-mobile');
-    for (const [hash, sel, name] of [['#/dashboard', '#dash-chart svg', 'v11-dashboard-mobile'], ['#/analytics', '#an-chart svg', 'v11-analytics-mobile'], ['#/data', '#dm-keep', 'v11-data-mobile']]) {
+    for (const [hash, sel, name] of [['#/dashboard', '#dash-chart svg', 'v11-dashboard-mobile'], ['#/analytics', '#an-chart svg', 'v11-analytics-mobile'], ['#/data', '#dm-keep', 'v11-data-mobile'],
+      ['#/reports', '#rp-title', 'v2-report-mobile'], ['#/info', '.tiles-6', 'v2-info-mobile'], ['#/settings', '.kv', 'v2-settings-mobile']]) {
       await mp.goto(ADM + '/' + hash);
       await mp.waitForSelector(sel);
       assert.ok(await mp.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' 가로 넘침 없음');
       await shot(mp, name, { fullPage: true });
     }
-    step('모바일 390: 한눈에 보기·상세 이용 분석·데이터 관리 가로 넘침 없음');
+    step('모바일 390: 대시보드·상세 이용 분석·데이터 관리·운영 리포트·정보 관리·운영 설정 가로 넘침 없음');
 
     assert.deepEqual(errors, [], '화면 오류: ' + errors.join('\n'));
     step('스크립트 오류·CSP 위반 없음');
-    console.log(`\n이용 분석·데이터 관리 브라우저 점검 ${results.length}개 통과`);
+    console.log(`\n운영센터 브라우저 점검 ${results.length}개 통과`);
   } finally {
     await browser.close();
     server.kill();
