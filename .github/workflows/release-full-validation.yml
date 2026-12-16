@@ -14,6 +14,7 @@ on:
       - 'assets/notice/**'
       - '.vercelignore'
       - 'data/**'
+      - 'docs/audit/national-review-status.json'
       - 'tools/**'
       - '.github/workflows/release-full-validation.yml'
   workflow_dispatch:
@@ -74,13 +75,14 @@ jobs:
           node-version: '22'
       - name: JavaScript syntax (public notice/stats, APIs, operator screen)
         run: |
-          for f in notice.js stats.js api/*.js api/_lib/shared/*.js admin/*.js admin/api/*.js admin/api/_lib/*.js admin/api/_lib/shared/*.js tools/build-catalog.js tools/sync-admin-shared.js tools/dev-server.js tools/check-admin.js tools/notice-browser-qa.js tools/admin-password-hash.js; do
+          for f in notice.js stats.js api/*.js api/_lib/shared/*.js admin/*.js admin/api/*.js admin/api/_lib/*.js admin/api/_lib/shared/*.js tools/build-catalog.js tools/build-ops-info.js tools/sync-admin-shared.js tools/dev-server.js tools/check-admin.js tools/notice-browser-qa.js tools/admin-password-hash.js; do
             node --check "$f"
           done
-      - name: Shared copies and content catalog are in sync
+      - name: Shared copies, content catalog and operator info snapshot are in sync
         run: |
           node tools/sync-admin-shared.js --check
           node tools/build-catalog.js --check
+          node tools/build-ops-info.js --check
       - name: Notice, operator auth and stats API behavior (memory store)
         run: node tools/check-admin.js
 
@@ -104,6 +106,10 @@ jobs:
         run: node tools/notice-browser-qa.js
         env:
           QA_SCREEN_DIR: /tmp/teacher-care-release-qa/notice
+      - name: Operator center (dashboard, analytics, reports, info, data, settings)
+        run: node tools/stats-browser-qa.js
+        env:
+          QA_SCREEN_DIR: /tmp/teacher-care-release-qa/stats
       - name: Save responsive screenshots
         if: always()
         uses: actions/upload-artifact@v4

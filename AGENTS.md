@@ -58,7 +58,9 @@ Explore → Plan → Implement → Test → PR → Merge → Production → Veri
 
 - 검색어 원문, 체크리스트 선택값, 사용자 입력, 학교명, 이름, 이메일, 정확한 위치, IP 원문, 쿠키·기기 식별값을 수집·저장하지 않아요.
 - 이용 통계는 날짜별 건수 집계만(`stats.js` → `api/collect.js`). 서버는 정해 둔 목록(`api/_lib/shared/catalog.json`)의 값만 받아요. 전체 URL·쿼리·외부 링크를 분석 도구로 보내지 않아요.
-- 5회 미만 항목은 이름을 숨기고 묶어요. 브라우저의 추적 거부(GPC·DNT)를 존중해요. 날짜별 기록은 400일 뒤 삭제돼요.
+- 5회 미만 항목은 이름을 숨기고 묶어요(운영자 화면·CSV 모두, 비교 기간 값 포함). 조건을 겹친 표(지역 × 항목 등)는 만들지 않아요. 브라우저의 추적 거부(GPC·DNT)를 존중해요.
+- 날짜별 집계는 영구 보존해요(2026-12-16 운영자 결정). 지우거나 줄이지 않고, 저장 방식을 바꿀 때는 옮겨 담아요. 월·연 합계는 날짜별 집계에서 계산하고, 여러 날의 방문자를 ‘순 방문자’로 보여 주지 않아요. 없는 과거 값을 만들지 않아요. 만료는 기술용 값(세션·로그인 실패 횟수)에만 둬요.
+- 백업 파일(운영 데이터 전체)은 공개 저장소·공개 주소에 올리지 않아요.
 - 사용자 기기에 저장하는 값은 `README.md` ‘저장하는 정보’에 적힌 것뿐이에요. 새 값을 저장하거나 서버로 보내려면 먼저 확인받아요(1절).
 - 하단 ‘이용 통계 안내’ 문구는 실제로 보내는 값과 같아야 해요.
 
@@ -78,13 +80,14 @@ node tools/check-data.js
 node tools/check-admin.js
 node tools/sync-admin-shared.js --check
 node tools/build-catalog.js --check
+node tools/build-ops-info.js --check
 git diff --check
 ```
 
-- 화면·스크립트를 바꾸면 브라우저 점검도: `node tools/release-browser-qa.js`, `node tools/notice-browser-qa.js`(Playwright).
+- 화면·스크립트를 바꾸면 브라우저 점검도: `node tools/release-browser-qa.js`, `node tools/notice-browser-qa.js`, 운영센터(대시보드·분석·리포트·정보 관리·데이터 관리·설정)는 `node tools/stats-browser-qa.js`(Playwright).
 - 데이터·법령·지역을 바꾸면 해당 `tools/check-*.js`와 `node tools/check-all.js`(공식 링크 포함).
 - GitHub CI(`.github/workflows/*.yml`)가 모두 통과해야 병합해요.
-- 공용 서버 코드(`api/_lib/shared/`)·`notice.js`·`notice.css`를 고치면 `node tools/sync-admin-shared.js`로 운영자 화면 사본을 맞춰요. 데이터의 화면·항목 id를 바꾸면 `node tools/build-catalog.js`도 실행해요.
+- 공용 서버 코드(`api/_lib/shared/`)·`notice.js`·`notice.css`를 고치면 `node tools/sync-admin-shared.js`로 운영자 화면 사본을 맞춰요. 데이터의 화면·항목 id를 바꾸면 `node tools/build-catalog.js`도 실행해요. `data/*.js`·`data/updates.js`·`docs/audit/national-review-status.json`을 바꾸면 `node tools/build-ops-info.js`로 운영센터 ‘정보 관리’ 자료(`admin/ops-info.json`)를 다시 만들어요.
 
 ## 7. 릴리스 절차
 

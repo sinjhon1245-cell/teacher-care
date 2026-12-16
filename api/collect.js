@@ -1,6 +1,7 @@
 // 이용 통계 수집 API — POST /api/collect (stats.js가 navigator.sendBeacon으로 보내요)
 // 받는 값은 정해진 목록 안의 화면·지역·항목 id와 기기 종류·유입 경로 범주, ‘오늘 첫 방문’ 여부뿐이에요.
-// IP·브라우저 정보·쿠키·전체 주소·검색어는 저장하지 않고, 날짜별(KST) 건수만 더해요(400일 뒤 자동 삭제).
+// IP·브라우저 정보·쿠키·전체 주소·검색어는 저장하지 않고, 날짜별(KST) 건수만 더해요.
+// 날짜별 집계는 영구 보존해요: 만료 시간(EXPIRE)을 걸지 않아요(2026-12-16부터. 그 전에 걸린 만료는 운영자 화면 ‘데이터 관리 → 보존 점검’이 풀어요).
 // 형식이 하나라도 맞지 않으면 아무것도 세지 않아요. 검토용 미리보기·로컬은 운영 통계와 다른 칸(dev)에 쌓여요.
 'use strict';
 
@@ -48,11 +49,8 @@ module.exports = async function handler(req, res) {
   const today = kstDate();
   const day = key('st', S.dayKey(today));
   const cmds = fields.map(f => ['HINCRBY', day, f, 1]);
-  // 하루 해시의 보관 기간과 수집 시작일은 방문(세션) 이벤트 때만 맞춰요(명령 수 절약)
-  if (value.t === 'ss') {
-    cmds.push(['EXPIRE', day, S.RETENTION_DAYS * 86400]);
-    cmds.push(['SET', key('st', 'since'), today, 'NX']);
-  }
+  // 수집 시작일은 방문(세션) 이벤트 때만 맞춰요(명령 수 절약). 날짜별 해시에는 만료 시간을 걸지 않아요(영구 보존)
+  if (value.t === 'ss') cmds.push(['SET', key('st', 'since'), today, 'NX']);
   try { await kv.pipeline(cmds); } catch (e) { /* 통계는 잃어도 화면에는 영향이 없어요 */ }
   send(res, 204, null, noStore);
 };

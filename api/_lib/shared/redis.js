@@ -103,6 +103,20 @@ function devStore() {
       }
       case 'EXPIRE': { if (!alive(a[0])) return 0; expires.set(a[0], Date.now() + Number(a[1]) * 1000); return 1; }
       case 'TTL': { if (!alive(a[0])) return -2; const t = expires.get(a[0]); return t === undefined ? -1 : Math.ceil((t - Date.now()) / 1000); }
+      case 'PERSIST': { if (!alive(a[0]) || !expires.has(a[0])) return 0; expires.delete(a[0]); return 1; }
+      case 'EXISTS': return a.filter(k => alive(k)).length;
+      case 'STRLEN': { const e = alive(a[0]); return e && e.type === 'string' ? Buffer.byteLength(e.value) : 0; }
+      case 'RENAME': {
+        const e = alive(a[0]);
+        if (!e) throw new StoreError('ERR no such key');
+        data.set(a[1], e); data.delete(a[0]);
+        const t = expires.get(a[0]); expires.delete(a[0]); if (t !== undefined) expires.set(a[1], t); else expires.delete(a[1]);
+        return 'OK';
+      }
+      case 'HLEN': { const h = hash(a[0]); return h ? h.size : 0; }
+      case 'HSETNX': { const h = hash(a[0], true); if (h.has(a[1])) return 0; h.set(a[1], a[2]); return 1; }
+      case 'RPUSH': { const l = list(a[0], true); a.slice(1).forEach(v => l.push(v)); return l.length; }
+      case 'LLEN': { const l = list(a[0]); return l ? l.length : 0; }
       case 'HGET': { const h = hash(a[0]); return h && h.has(a[1]) ? h.get(a[1]) : null; }
       case 'HSET': { const h = hash(a[0], true); let n = 0; for (let i = 1; i < a.length; i += 2) { if (!h.has(a[i])) n++; h.set(a[i], a[i + 1]); } return n; }
       case 'HDEL': { const h = hash(a[0]); if (!h) return 0; let n = 0; a.slice(1).forEach(f => { if (h.delete(f)) n++; }); return n; }

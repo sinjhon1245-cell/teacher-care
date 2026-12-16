@@ -5,6 +5,8 @@ on:
     paths:
       - 'app.js'
       - 'data/**'
+      - 'docs/audit/national-review-status.json'
+      - 'tools/build-ops-info.js'
       - 'tools/check-data.js'
       - 'tools/check-public-updates.js'
       - '.github/workflows/public-update-regression.yml'
@@ -27,7 +29,10 @@ jobs:
           node --check data/updates.js
           node --check tools/check-data.js
           node --check tools/check-public-updates.js
+          node --check tools/build-ops-info.js
       - name: Public update behavior
         run: node tools/check-public-updates.js
       - name: Content and source consistency
         run: node tools/check-data.js
+      - name: Operator info-freshness snapshot is current (admin/ops-info.json)
+        run: node tools/build-ops-info.js --check
