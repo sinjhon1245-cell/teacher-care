@@ -6,6 +6,7 @@
 // - 닫기(×·Esc·‘7일간 보지 않기’)는 그 공지를 이 기기에서 7일 숨기고, ‘이 공지 다시 보지 않기’를 고르고 닫으면 계속 숨겨요.
 //   숨김은 공지 id별로 이 기기(localStorage)에만 저장해요. 새 공지는 새 id라 다시 보여요. 하단 ‘공지사항’에서 읽는 것은 숨김을 바꾸지 않아요.
 // - 운영자 화면의 미리보기도 이 파일의 같은 그리기 함수를 써요(admin/preview/에 같은 복사본, tools/sync-admin-shared.js).
+// - 이용 통계(stats.js가 있을 때만): 공지 id와 동작(노출·재열람·닫기·7일간 보지 않기·다시 보지 않기) 건수만 알려요. 미리보기는 세지 않아요.
 (function () {
   'use strict';
 
@@ -183,7 +184,12 @@
     return d;
   }
 
+  function stat(id, act) {
+    try { if (!R.preview && window.TCStats && typeof window.TCStats.notice === 'function') window.TCStats.notice(id, act); } catch (e) { /* 무시 */ }
+  }
+
   function open(n, mode, trigger) {
+    stat(n.id, mode === 'auto' ? 'show' : 'reopen');
     const d = dialogEl();
     R.mode = mode;
     R.openId = n.id;
@@ -205,7 +211,8 @@
     if (R.mode === 'auto' && R.openId) {
       const never = document.getElementById('tcn-never');
       hide(R.openId, !!(never && never.checked));
-    }
+      stat(R.openId, never && never.checked ? 'never' : 'hide7');
+    } else if (R.openId) stat(R.openId, 'close');
     if (typeof d.close === 'function') d.close(); else { d.removeAttribute('open'); afterClose(); }
   }
 

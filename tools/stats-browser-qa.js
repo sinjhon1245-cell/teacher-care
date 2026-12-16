@@ -370,12 +370,128 @@ function seedDays(today) {
     for (const t of ['장기 저장 용량 예상', '수집·지표 기준 변경 기록', '20년']) assert.ok(dm2.includes(t), '데이터 관리: ' + t);
     step('운영 설정: 서비스 상태(공개 홈페이지·수집 API 등)·무료 이용량(공식 콘솔 안내)·장애 대응, 데이터 관리: 1~20년 저장 예상·기준 변경 기록');
 
+    // ── 운영자 대시보드 v1.1: 공개 화면 이벤트(형식 2) → 상세 이용 분석 · 자동 백업 ──
+    const PUB = `http://localhost:${PUB_PORT}`;
+    const pubCtx = await browser.newContext({ userAgent: UA, viewport: { width: 1280, height: 900 } });
+    // 외부 사이트로는 나가지 않아요(새 창 링크는 막아요)
+    await pubCtx.route('**/*', r => (/^http:\/\/localhost:/.test(r.request().url()) ? r.continue() : r.abort()));
+    await pubCtx.addInitScript(() => {
+      window.__beacons = [];
+      const orig = navigator.sendBeacon.bind(navigator);
+      navigator.sendBeacon = (u, b) => { window.__beacons.push(b); return orig(u, b); };
+      window.print = () => {};
+      window.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (a) e.preventDefault(); }); // 링크를 실제로 열지 않아요
+    });
+    const pp = await pubCtx.newPage();
+    pp.on('pageerror', e => errors.push('public pageerror: ' + e.message)); // 외부 주소는 일부러 막아 ‘불러오기 실패’ 콘솔은 세지 않아요
+    const beacons = async () => (await pp.evaluate(async () => Promise.all(window.__beacons.map(b => (b && b.text ? b.text() : String(b)))))).map(t => JSON.parse(t));
+    await pp.goto(PUB + '/?region=incheon&page=care');
+    await pp.waitForSelector('#care-search');
+    await pp.fill('#care-search', '학부모 악성 민원 상담');
+    await pp.waitForTimeout(2000);
+    await pp.fill('#care-search', 'zzzqqq없는말');
+    await pp.waitForTimeout(2000);
+    await pp.fill('#care-search', '');
+    const ol = pp.locator('a[data-ol]:visible').first();
+    const olKind = await ol.getAttribute('data-ol');
+    await ol.click();
+    await pp.evaluate(() => { const a = document.querySelector('a[href^="tel:"]'); if (a) a.click(); });
+    const pre = await beacons();   // 다른 주소로 가면 기록이 비어서 먼저 받아 둬요
+    await pp.goto(PUB + '/?region=incheon&page=care&benefit=special-leave');
+    await pp.locator('button.tool-btn[onclick*="printTarget"]:visible').first().click();
+    const bs = [...pre, ...(await beacons())];
+    const raw = JSON.stringify(bs);
+    assert.ok(!raw.includes('학부모') && !raw.includes('zzzqqq'), '검색어를 보내지 않아요');
+    assert.ok(!/https?:\/\/(?!localhost)|tel:|\d{3,4}-\d{3,4}/.test(raw), '링크 주소·전화번호를 보내지 않아요');
+    const sr = bs.filter(b => b.t === 'sr');
+    assert.deepEqual(sr.map(b => Object.keys(b).sort().join()), ['b,n,t', 'b,n,t'], '검색은 검색창·결과 구간만');
+    assert.equal(sr[1].n, 'none', '결과 없음 구간');
+    assert.ok(bs.some(b => b.t === 'ol' && b.k === olKind && b.r === 'incheon'), '도움 연결: 종류·선택 지역');
+    assert.ok(bs.some(b => b.t === 'ol' && (b.k === 'phone' || b.k === 'call112')), '전화 버튼: 종류만');
+    assert.ok(bs.some(b => b.t === 'ux' && b.a === 'print' && b.p === 'care'), '인쇄하기');
+    // 상황별 도움: 조건 필터를 켤 때만(끌 때는 세지 않아요)
+    await pp.goto(PUB + '/?region=incheon&page=guide');
+    const chip = pp.locator('button.chip[onclick*="toggleFilter"]:not([disabled])').first();
+    await chip.waitFor();
+    const n0 = (await beacons()).filter(b => b.t === 'fl').length;
+    await chip.click();
+    await pp.locator('button.chip[aria-pressed="true"][onclick*="toggleFilter"]').first().click();
+    const fl = (await beacons()).filter(b => b.t === 'fl');
+    assert.equal(fl.length - n0, 1, '켤 때 한 번');
+    assert.deepEqual(Object.keys(fl[fl.length - 1]).sort(), ['g', 'o', 't']);
+    // 추적 거부(GPC)를 켠 브라우저는 아무것도 보내지 않아요
+    const gpc = await browser.newContext({ userAgent: UA });
+    await gpc.addInitScript(() => { Object.defineProperty(navigator, 'globalPrivacyControl', { get: () => true }); window.__b = 0; const o = navigator.sendBeacon.bind(navigator); navigator.sendBeacon = (u, b) => { window.__b++; return o(u, b); }; });
+    const gp = await gpc.newPage();
+    await gp.goto(PUB + '/?region=incheon&page=care');
+    await gp.waitForSelector('#care-search');
+    await gp.fill('#care-search', '상담');
+    await gp.waitForTimeout(1800);
+    assert.equal(await gp.evaluate(() => window.__b), 0, 'GPC면 보내지 않아요');
+    await gpc.close();
+    step('공개 화면 형식 2: 검색은 결과 구간만(검색어 없음)·도움 연결은 종류·지역만(주소·번호 없음)·인쇄·필터는 켤 때만, GPC면 보내지 않음');
+
+    // 5회 이상이 되도록 같은 형식으로 더 보내고 상세 이용 분석에서 확인
+    await pp.evaluate(async () => {
+      const s = b => fetch('/api/collect', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(b) });
+      for (let i = 0; i < 6; i++) { await s({ t: 'sr', b: 'care', n: 'none' }); await s({ t: 'ol', k: 'apply', r: 'incheon' }); await s({ t: 'ux', a: 'share', p: 'support' }); await s({ t: 'ss', d: 'desktop', f: 'direct', n: 0 }); }
+    });
+    await pubCtx.close();
+    {
+      await ap.goto(ADM + '/#/analytics');
+      await ap.reload();
+      await ap.waitForSelector('#an-chart svg');
+      await ap.click('[data-period="7"]');
+      await ap.waitForSelector('#ev-search');
+      const t = await ap.textContent('.page');
+      for (const s of ['시간대별 방문', '검색', '상황 조건 필터', '도움 연결', '인쇄 · 링크 복사', '공지 반응', '상세 이용 분석으로 새로 세는 지표']) assert.ok(t.includes(s), '분석 카드: ' + s);
+      const evs = await ap.textContent("section[aria-labelledby=ev-search]"); assert.ok(/결과 없음\s*(\d[\d,]*|5회 미만)회?/.test(evs), "결과 없음 건수: " + evs);
+      assert.ok((await ap.textContent("section[aria-labelledby=ev-out]")).includes('신청'), '도움 연결 종류');
+      assert.ok(!(await ap.textContent('.page')).includes('학부모'), '검색어 없음');
+      const [edl] = await Promise.all([ap.waitForEvent('download'), ap.click('[data-act="csv-events"]')]);
+      const ecsv = fs.readFileSync(await edl.path(), 'utf8');
+      assert.ok(ecsv.includes('도움 연결(종류)') && ecsv.includes('시간대별 방문') && !ecsv.includes('학부모'));
+      await ap.click('[data-period="today"]');
+      await ap.waitForFunction(() => /7일 이상 기간에서만/.test(document.body.textContent));
+      await shot(ap, 'v11-analytics-events-pc', { fullPage: true });
+      step('상세 이용 분석: 시간대·검색·필터(하루 기간은 숨김)·도움 연결·인쇄/복사·공지 반응 카드, 이벤트 CSV(검색어 없음)');
+    }
+
+    // 자동 백업(메모리 Blob): 지금 백업 → 파일 목록 → .json.gz 내려받기 → 복원 점검 화면에 그대로 넣기
+    await ap.goto(ADM + '/#/data');
+    await ap.reload();
+    await ap.waitForSelector('#dm-auto');
+    await ap.click('[data-dm="auto-run"]');
+    await ap.waitForFunction(() => /백업했어요|백업하지 못했어요/.test(document.getElementById('dm-auto-msg').textContent), null, { timeout: 60000 });
+    assert.ok((await ap.textContent('#dm-auto-msg')).includes('검증 통과'), await ap.textContent('#dm-auto-msg'));
+    await ap.waitForFunction(() => { const c = document.querySelector('section[aria-labelledby="dm-auto"]'); return c && /켜져 있어요/.test(c.textContent); }, null, { timeout: 30000 });
+    assert.ok(!(await ap.textContent('.page')).includes('자동 백업이 아직 한 번도'), '36시간 경고 사라짐');
+    await ap.click('[data-dm="auto-check"]');
+    await ap.waitForFunction(() => /복원 점검 (통과|실패)/.test(document.getElementById('dm-auto-msg').textContent), null, { timeout: 60000 });
+    assert.ok((await ap.textContent('#dm-auto-msg')).includes('통과'), await ap.textContent('#dm-auto-msg'));
+    await ap.waitForFunction(() => { const c = document.querySelector('section[aria-labelledby="dm-auto"]'); return c && /통과/.test(c.textContent) && !document.getElementById('dm-auto-msg').textContent; }, null, { timeout: 30000 });
+    await ap.click('[data-dm="auto-files"]');
+    await ap.waitForSelector('#dm-auto-files [data-dm="auto-download"]');
+    const [gzdl] = await Promise.all([ap.waitForEvent('download'), ap.locator('#dm-auto-files [data-dm="auto-download"]').first().click()]);
+    assert.match(gzdl.suggestedFilename(), /\.json\.gz$/);
+    const gzPath = path.join(path.dirname(await gzdl.path()), 'auto.json.gz');
+    fs.copyFileSync(await gzdl.path(), gzPath);
+    const gzDoc = JSON.parse(require('zlib').gunzipSync(fs.readFileSync(gzPath)).toString('utf8'));
+    assert.equal(gzDoc.integrity.sha256, shaOf(gzDoc), '자동 백업 파일도 같은 확인값 규칙');
+    await ap.setInputFiles('#dm-file', gzPath);
+    await ap.waitForSelector('#dm-file-info .box-info');
+    await ap.click('[data-dm="restore-check"]');
+    await ap.waitForFunction(() => /점검 결과/.test(document.getElementById('dm-restore-msg').textContent));
+    assert.ok((await ap.textContent('#dm-restore-msg')).includes('바꿀 것이 없어요'), await ap.textContent('#dm-restore-msg'));
+    await shot(ap, 'v11-data-auto-pc', { fullPage: true });
+    step('자동 백업(메모리 Blob): 지금 백업·검증 통과·복원 점검 통과·파일 목록·.json.gz 내려받기 → 복원 화면이 압축 파일을 풀어 확인(바꿀 것 없음)');
+
     // ── 모바일 390 ──
     const am = await browser.newContext({ userAgent: UA_M, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
     await am.addCookies(await admin.cookies());
     const mp = await am.newPage();
     watch(mp, 'admin-mobile');
-    for (const [hash, sel, name] of [['#/dashboard', '#dash-chart svg', 'v11-dashboard-mobile'], ['#/analytics', '#an-chart svg', 'v11-analytics-mobile'], ['#/data', '#dm-keep', 'v11-data-mobile'],
+    for (const [hash, sel, name] of [['#/dashboard', '#dash-chart svg', 'v11-dashboard-mobile'], ['#/analytics', '#an-chart svg', 'v11-analytics-mobile'], ['#/data', '#dm-auto', 'v11-data-mobile'],
       ['#/reports', '#rp-title', 'v2-report-mobile'], ['#/info', '.tiles-6', 'v2-info-mobile'], ['#/settings', '.kv', 'v2-settings-mobile']]) {
       await mp.goto(ADM + '/' + hash);
       await mp.waitForSelector(sel);

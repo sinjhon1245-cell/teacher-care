@@ -7,7 +7,7 @@ const vm = require('vm');
 
 const ROOT = path.join(__dirname, '..', '..');
 const NAMES = ['PAGES', 'REGIONS', 'REGION_ORDER', 'SUPPORT_TYPES', 'SITUS', 'SITU_GROUPS', 'STEPS', 'BENEFITS', 'COMPARISONS', 'SITU_ACTIONS',
-  'COMMON_PUBLIC_SOURCES', 'VALIDATION_SOURCES', 'REVIEW_STATUSES', 'FRESHNESS_DAYS', 'FEEDBACK_URL'];
+  'COMMON_PUBLIC_SOURCES', 'VALIDATION_SOURCES', 'REVIEW_STATUSES', 'FRESHNESS_DAYS', 'FEEDBACK_URL', 'FILTER_DEFS'];
 
 function loadSiteData(root = ROOT) {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');

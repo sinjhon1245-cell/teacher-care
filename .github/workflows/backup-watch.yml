@@ -1,0 +1,36 @@
+# 자동 백업 감시 — 하루 한 번 공개 사이트의 /api/health에 ‘자동 백업이 제때 됐는지’만 물어봐요.
+# - 실패(36시간 넘게 백업 성공 없음 · 복원 점검 실패 · 응답 없음)하면 이 작업이 실패하고, GitHub가 저장소 주인에게 메일을 보내요.
+# - 필요한 비밀값(저장소 Settings → Secrets and variables → Actions):
+#     TC_HEALTH_TOKEN  공개 프로젝트 환경 변수 HEALTH_TOKEN과 같은 값(16자 이상 무작위)
+#   비밀값이 없으면 아무것도 하지 않고 성공으로 끝나요(자동 백업을 켜기 전).
+# - 응답에는 성공 여부·경과 시간만 있어요(통계 값·파일 위치 없음). 로그에도 토큰을 찍지 않아요.
+# - GitHub는 저장소 활동이 60일 없으면 예약 작업을 멈춰요 → 운영자 화면이 ‘GitHub 감시 멈춤’으로 알려요(7일 기준).
+name: backup-watch
+
+on:
+  schedule:
+    - cron: '30 2 * * *'   # 매일 02:30 UTC = 11:30 KST(자동 백업 04:00~04:59 KST 뒤)
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check auto backup health
+        env:
+          TOKEN: ${{ secrets.TC_HEALTH_TOKEN }}
+          URL: https://teacher-care.vercel.app/api/health
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "TC_HEALTH_TOKEN이 없어 건너뛰어요(자동 백업을 켜기 전)."
+            exit 0
+          fi
+          body=$(curl -sS --max-time 20 -H "x-health-token: $TOKEN" "$URL" || echo '{"ok":false,"reason":"no_response"}')
+          echo "$body" | jq '{ok, backupOk, ageHours, restoreCheckOk, reason}'
+          if [ "$(echo "$body" | jq -r '.ok')" != "true" ]; then
+            echo "::error::자동 백업 점검 실패 — 운영자 화면 → 데이터 관리 → 자동 백업에서 확인해 주세요."
+            exit 1
+          fi

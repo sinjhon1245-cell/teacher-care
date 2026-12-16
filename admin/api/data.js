@@ -8,6 +8,10 @@
 //     backup-done      내려받기를 마친 백업의 요약(날짜 수·필드 수·SHA-256)을 ‘마지막 백업’으로 기록
 //     restore          백업 파일의 날짜별 원본을 병합(dryRun이면 바꾸지 않고 결과만). 필드마다 큰 값을 남겨 중복 집계가 없어요
 //     restore-notices  백업 파일의 공지·이력 가운데 지금 없는 것만 되살려요(공지는 보관함으로)
+//     auto-run         자동 백업을 지금 한 번(수동 백업 · Blob manual/에 보관). 자동 백업이 켜져 있을 때만
+//     auto-check       복원 점검(바꾸지 않음)을 지금 한 번
+//     auto-files       Blob에 있는 백업 파일 목록
+//     auto-download    Blob 백업 파일 하나를 그대로(.json.gz) 내려받기 — 이 응답만 JSON이 아니에요
 // 지우는 기능은 없어요. 저장 공간이 부족해져도 자동으로 지우지 않고 알리기만 해요.
 // 백업 파일은 운영자 기기로만 내려받아요(공개 저장소·공개 주소에 올리지 않아요).
 'use strict';
@@ -18,6 +22,9 @@ const { guard, reply } = require('./_lib/guard');
 const SS = require('./_lib/shared/stats-schema');
 const ST = require('./_lib/stats-store');
 const NS = require('./_lib/notices-store');
+const BK = require('./_lib/backup');
+const { blobFromEnv } = require('./_lib/blob');
+const { kvFromEnv } = require('./_lib/shared/redis');
 
 const BACKUP_FORMAT = 'teacher-care-backup';
 const BACKUP_VERSION = 1;
@@ -29,12 +36,17 @@ const LIMITS = { storageBytes: 250 * 1024 * 1024, commandsPerMonth: 500000 };
 const EST = { field: 64, dayKey: 80, rollupKey: 2500 };
 const BACKUP_DUE_DAYS = 35;
 // 하루에 쓰일 수 있는 칸 수(최대): 화면 × 지역(+지역 선택 첫 화면) + 항목 + 기기 × 유입 + 기기 — 목록(catalog)에서 계산해요
+// 형식 2: + 시 24 + 검색창 × 결과 구간 + 조건 필터 + 외부 연결 종류 + 지역 + 인쇄·복사 × 화면 + 공지(동시에 3개 가정) × 동작
 const MAX_FIELDS_PER_DAY = (() => {
   const C = SS.CATALOG;
   const pages = Object.keys(C.pages).filter(p => p !== 'landing').length;
   const items = SS.ITEM_KINDS.reduce((n, k) => n + Object.keys(C[k] || {}).length, 0);
-  return pages * Object.keys(C.regions).length + 1 + items + SS.DEVICES.length * SS.REFERRERS.length + SS.DEVICES.length;
+  const v1 = pages * Object.keys(C.regions).length + 1 + items + SS.DEVICES.length * SS.REFERRERS.length + SS.DEVICES.length;
+  const filters = Object.values(C.filters || {}).reduce((n, g) => n + Object.keys(g.opts).length, 0);
+  const v2 = 24 + SS.SEARCH_BOXES.length * SS.SEARCH_BUCKETS.length + filters + SS.OUTBOUND.length + Object.keys(C.regions).length + SS.UX_ACTS.length * pages + 3 * SS.NOTICE_ACTS.length;
+  return v1 + v2;
 })();
+const LEVEL_TEXT = { warn: '70% 사전 경고', plan: '85% 추가 보관 대안 검토', urgent: '95% 긴급' };
 
 async function dataLog(kv, entry) {
   try { await kv.cmd('LPUSH', key('data', 'log'), JSON.stringify({ at: new Date().toISOString(), ...entry })); } catch (e) { /* 기록 실패는 작업을 막지 않아요 */ }
@@ -59,14 +71,28 @@ async function status(g, res) {
   const lastBackup = parse(lastBackupRaw);
   const months = range ? range.months.filter(m => m.visitors !== null) : [];
   const thisMonth = months.length ? months[months.length - 1] : null;
-  // 통계 기록 명령 수 추정: 화면 조회·항목 조회 1회씩, 방문 2회(+처음 온 기기 1회)
-  const cmdEstimate = thisMonth ? thisMonth.pageviews + thisMonth.itemViews + thisMonth.visits * 2 + thisMonth.visitors : 0;
+  // 통계 기록 명령 수 추정(이번 달): 칸 하나 더하기 = 명령 1회 → 이번 달 모든 칸 값의 합 + 방문마다 수집 시작일 확인 1~2회 + 공지 반응 확인 1회
+  let cmdEstimate = 0;
+  if (thisMonth) {
+    const ms = `${thisMonth.month}-01` > since ? `${thisMonth.month}-01` : since;
+    const cur = await ST.readRange(kv, { from: ms, to: today, today, daily: false });
+    const f = cur.fields || {};
+    const sumAll = Object.values(f).reduce((a, b) => a + Number(b || 0), 0);
+    const nt = Object.entries(f).filter(([k]) => k.startsWith('nt|')).reduce((a, [, v]) => a + Number(v || 0), 0);
+    const ev = Object.keys(f).some(k => SS.EVENT_KINDS.includes(k.slice(0, 2)));
+    cmdEstimate = sumAll + thisMonth.visits * (ev ? 2 : 1) + nt;
+  }
   const fieldCount = range ? range.fieldCount : 0;
   const recordedDays = range ? range.recordedDays : 0;
   const rollupKeys = months.length + (range ? range.years.length : 0);
   const statsBytes = fieldCount * EST.field + recordedDays * EST.dayKey + rollupKeys * EST.rollupKey;
   const estBytes = statsBytes + noticeBytes + Number(logLen || 0) * 220;
   const backupAge = lastBackup && lastBackup.at ? Math.floor((Date.now() - Date.parse(lastBackup.at)) / 86400000) : null;
+  const evSince = (await kv.cmd('GET', key('st', 'evsince'))) || null;
+  let auto = null;
+  try { auto = await BK.status(kvFromEnv({ readOnly: true }) || kv, { blob: blobFromEnv() }); } catch (e) { auto = { error: '자동 백업 상태를 읽지 못했어요' }; }
+  const storageRatio = estBytes / LIMITS.storageBytes;
+  const cmdRatio = cmdEstimate / LIMITS.commandsPerMonth;
   reply(res, 200, {
     namespace: namespace(), today, retention: SS.RETENTION, statsSchema: SS.STATS_SCHEMA, rollupVersion: ST.ROLLUP_V, backupVersion: BACKUP_VERSION,
     since, spanDays: since ? ST.daysBetween(since, today) : 0, recordedDays, fieldCount,
@@ -77,10 +103,11 @@ async function status(g, res) {
     notices: { count: Array.isArray(noticesRaw) ? noticesRaw.length / 2 : 0, log: Number(logLen || 0) },
     lastBackup, backupDue: !lastBackup || backupAge === null || backupAge >= BACKUP_DUE_DAYS, backupAgeDays: backupAge, backupDueDays: BACKUP_DUE_DAYS,
     lastVerify: parse(lastVerifyRaw),
-    storage: { estimatedBytes: estBytes, limitBytes: LIMITS.storageBytes, ratio: estBytes / LIMITS.storageBytes },
+    storage: { estimatedBytes: estBytes, limitBytes: LIMITS.storageBytes, ratio: storageRatio, level: BK.level(storageRatio) },
+    eventsSince: evSince, auto, levelText: LEVEL_TEXT,
     // 장기 예상(문서 7절과 같은 기준): 지금 수준은 실측 칸당 약 70B, 최대는 칸당 100B로 넉넉하게
     estimate: { fieldBytes: 70, maxFieldBytes: 100, dayKeyBytes: EST.dayKey, rollupKeyBytes: EST.rollupKey, maxFieldsPerDay: MAX_FIELDS_PER_DAY },
-    commands: { month: thisMonth ? thisMonth.month : null, estimatedStatsWrites: cmdEstimate, limitPerMonth: LIMITS.commandsPerMonth, ratio: cmdEstimate / LIMITS.commandsPerMonth },
+    commands: { month: thisMonth ? thisMonth.month : null, estimatedStatsWrites: cmdEstimate, limitPerMonth: LIMITS.commandsPerMonth, ratio: cmdRatio, level: BK.level(cmdRatio) },
     log: (dataLogRaw || []).map(parse).filter(Boolean),
     generatedAt: new Date().toISOString()
   });
@@ -170,6 +197,39 @@ module.exports = async function handler(req, res) {
         const r = await ST.mergeDays(kv, { days, today, apply: body.dryRun !== true });
         if (body.dryRun !== true && r.days) await dataLog(kv, { action: 'restore', days: r.days, newDays: r.newDays, raised: r.raised, months: r.months.length });
         reply(res, 200, { dryRun: body.dryRun === true, ...r });
+        return;
+      }
+      case 'auto-run':
+      case 'auto-check': {
+        const blob = blobFromEnv();
+        if (!BK.enabled(blob)) { reply(res, 409, { error: 'auto_backup_off', message: blob ? '자동 백업이 꺼져 있어요(운영 환경 변수 AUTO_BACKUP=on 뒤 사용).' : '백업 저장소(Vercel Blob)가 연결되지 않았어요.' }); return; }
+        const kvRead = kvFromEnv({ readOnly: true }) || kv;
+        const writer = BK.limitedWriter(kv);
+        const r = body.action === 'auto-run'
+          ? await BK.runBackup({ kvRead, writer, blob, trigger: 'manual' })
+          : await BK.restoreCheck({ kvRead, writer, blob });
+        reply(res, 200, { result: { ...r, error: r.error || null } });
+        return;
+      }
+      case 'auto-files': {
+        const blob = blobFromEnv();
+        if (!blob) { reply(res, 409, { error: 'no_blob_store', message: '백업 저장소(Vercel Blob)가 연결되지 않았어요.' }); return; }
+        reply(res, 200, { files: await BK.listFiles(blob) });
+        return;
+      }
+      case 'auto-download': {
+        const blob = blobFromEnv();
+        if (!blob) { reply(res, 409, { error: 'no_blob_store', message: '백업 저장소(Vercel Blob)가 연결되지 않았어요.' }); return; }
+        if (!BK.validPath(body.path)) { reply(res, 400, { error: 'bad_path', message: '백업 파일 이름이 올바르지 않아요.' }); return; }
+        const buf = await BK.readFile(blob, body.path);
+        if (!buf) { reply(res, 404, { error: 'not_found', message: '백업 파일을 찾지 못했어요.' }); return; }
+        const name = `teacher-care-${namespace()}_${body.path.replace(/\//g, '_')}`;
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'application/gzip');
+        res.setHeader('Content-Disposition', `attachment; filename="${name}"`);
+        res.setHeader('Cache-Control', 'no-store, private, max-age=0');
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+        res.end(buf);
         return;
       }
       case 'restore-notices': {

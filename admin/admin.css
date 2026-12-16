@@ -190,6 +190,16 @@ details.table-view summary { cursor: pointer; font-size: 0.875rem; font-weight: 
 .meter-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 0.9375rem; }
 .meter .rank-track { grid-column: auto; }
 .empty { padding: 14px 0; color: var(--muted); font-size: 0.9375rem; }
+.section-title { margin: 28px 0 12px; font-size: 1.125rem; font-weight: 800; }
+.rank-hours { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(12, auto); grid-auto-flow: column; column-gap: 20px; }
+.rank-hours li { gap: 2px 8px; }
+.meter-level { font-size: 0.8125rem; font-weight: 700; }
+.meter-level.lv-warn { color: var(--accent-text); }
+.meter-level.lv-plan, .meter-level.lv-urgent { color: var(--danger); }
+.rank-fill.is-bad { background: var(--danger); }
+.file-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 0.875rem; }
+.file-list li { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; align-items: center; }
+.file-list code { font-family: inherit; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 
 /* ── 표 ── */
 table.tbl { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
@@ -390,6 +400,7 @@ a.tile-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 2
   .tile-value { font-size: 1.5rem; }
   .row-2 { grid-template-columns: minmax(0, 1fr); }
   .kv { grid-template-columns: minmax(0, 1fr); gap: 2px 0; }
+  .rank-hours { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
   .kv dd { margin-bottom: 10px; }
   .history li { grid-template-columns: minmax(0, 1fr); }
   .tbl.stack thead { display: none; }

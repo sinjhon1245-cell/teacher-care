@@ -13,6 +13,8 @@ const ROOT = path.join(__dirname, '..');
 delete process.env.VERCEL; delete process.env.VERCEL_ENV;
 delete process.env.KV_REST_API_URL; delete process.env.KV_REST_API_TOKEN; delete process.env.KV_REST_API_READ_ONLY_TOKEN;
 process.env.TC_DEV_STORE = 'memory';
+process.env.TC_DEV_BLOB = 'memory';
+delete process.env.BLOB_READ_WRITE_TOKEN; delete process.env.AUTO_BACKUP; delete process.env.STATS_EVENTS_V2; delete process.env.CRON_SECRET; delete process.env.HEALTH_TOKEN;
 process.env.ADMIN_SESSION_SECRET = 'x'.repeat(48);
 process.env.PUBLIC_SITE_ORIGIN = 'http://localhost:1'; // 상태 확인의 공개 API 호출은 실패해도 돼요
 
@@ -281,7 +283,8 @@ const asAdmin = (extra = {}) => ({ ...ORIGIN, cookie, ...extra });
     const kv = kvFromEnv();
     const day = await kv.cmd('HGETALL', 'tc:dev:st:' + new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, ''));
     const o = {}; for (let i = 0; i < day.length; i += 2) o[day[i]] = day[i + 1];
-    assert.deepEqual(o, { 'pv|care|seoul': '1', 'it|benefit|special-leave': '1', 'ss|mobile|search': '1', 'uv|mobile': '1' });
+    // 검토용(dev)은 형식 2가 늘 켜져 있어 방문 시각(시) 칸이 함께 생겨요
+    assert.deepEqual(o, { 'pv|care|seoul': '1', 'it|benefit|special-leave': '1', 'ss|mobile|search': '1', 'uv|mobile': '1', [`hr|${collect.kstHour()}`]: '1' });
   });
 
   test('운영자 통계: 기준별 합계, 수집 시작 전은 데이터 없음, 5회 미만 항목은 숨김', async () => {
@@ -502,6 +505,264 @@ const asAdmin = (extra = {}) => ({ ...ORIGIN, cookie, ...extra });
     for (let i = 0; i < 5; i++) await call(adminAuthApi, { method: 'POST', headers: H, body: { action: 'login', password: 'nope' } });
     const r = await call(adminAuthApi, { method: 'POST', headers: H, body: { action: 'login', password: 'correct horse battery staple' } });
     assert.equal(r.status, 429);
+  });
+
+  // ── 운영자 대시보드 v1.1: 상세 이용 분석(형식 2) · 자동 백업 ──
+  const zlib = require('zlib');
+  const BK = require(path.join(ROOT, 'admin/api/_lib/backup'));
+  const { devBlob } = require(path.join(ROOT, 'admin/api/_lib/blob'));
+  const cronApi = require(path.join(ROOT, 'admin/api/cron/backup'));
+  const healthApi = require(path.join(ROOT, 'api/health'));
+  const SITE = { origin: 'https://site.test', host: 'site.test', 'content-type': 'text/plain', 'user-agent': 'Mozilla/5.0' };
+  const post = body => call(collect, { method: 'POST', headers: SITE, body });
+  const todayFields = async (ns = 'dev') => { const raw = await kvFromEnv().cmd('HGETALL', `tc:${ns}:st:${kstToday().replace(/-/g, '')}`); const o = {}; if (Array.isArray(raw)) for (let i = 0; i < raw.length; i += 2) o[raw[i]] = Number(raw[i + 1]); else Object.assign(o, raw || {}); return o; };
+  const TEST_NOTICE = 'n-evtest-0001';
+
+  test('(다시 로그인: 앞의 ‘모든 기기 로그아웃’ 뒤)', async () => {
+    const r = await call(adminAuthApi, { method: 'POST', headers: { ...ORIGIN, 'x-forwarded-for': '10.0.0.31' }, body: { action: 'login', password: 'correct horse battery staple' } });
+    assert.equal(r.status, 200);
+    cookie = r.headers['set-cookie'].split(';')[0];
+  });
+
+  test('형식 2 수집: 정해 둔 항목의 건수만 더해요(검색어·주소·번호 없이)', async () => {
+    const kv = kvFromEnv();
+    const pubKey = 'tc:dev:notices:public';
+    const pub = await kv.cmd('GET', pubKey);
+    const list = pub ? JSON.parse(pub) : [];
+    await kv.cmd('SET', pubKey, JSON.stringify([...list, { id: TEST_NOTICE }]));
+    try {
+      const before = await todayFields();
+      for (const b of [
+        { t: 'sr', b: 'care', n: 'none' }, { t: 'sr', b: 'guide', n: 'few' }, { t: 'fl', g: 1, o: 1 },
+        { t: 'ol', k: 'apply', r: 'incheon' }, { t: 'ol', k: 'call112', r: '-' }, { t: 'ux', a: 'print', p: 'care' },
+        { t: 'nt', id: TEST_NOTICE, a: 'show' }, { t: 'ss', d: 'mobile', f: 'direct', n: 0 }
+      ]) assert.equal((await post(b)).status, 204);
+      const after = await todayFields();
+      const grew = k => (after[k] || 0) - (before[k] || 0);
+      assert.equal(grew('sr|care|none'), 1); assert.equal(grew('sr|guide|few'), 1);
+      assert.equal(grew('fl|g1|o1'), 1);
+      assert.equal(grew('ol|apply'), 1); assert.equal(grew('oa|incheon'), 1); assert.equal(grew('ol|call112'), 1);
+      assert.equal(grew('ux|print|care'), 1);
+      assert.equal(grew(`nt|${TEST_NOTICE}|show`), 1);
+      assert.equal(grew(`hr|${collect.kstHour()}`), 1, '방문 시각(시)은 서버가 세요');
+      assert.ok(await kv.cmd('GET', 'tc:dev:st:evsince'), '형식 2 수집 시작일');
+      // 지역 × 종류처럼 겹친 칸은 만들지 않아요
+      assert.ok(!Object.keys(after).some(k => /^ol\|[^|]+\|/.test(k)));
+    } finally { await kv.cmd('SET', pubKey, pub || '[]'); }
+  });
+
+  test('형식 2 수집: 정해 두지 않은 값·여분 칸·게시 안 된 공지는 세지 않아요', async () => {
+    const before = JSON.stringify(await todayFields());
+    for (const b of [
+      { t: 'sr', b: 'care', n: 'none', q: '학부모 민원' },     // 검색어를 붙이면 통째로 버려요
+      { t: 'sr', b: 'care', n: '3' }, { t: 'sr', b: 'everything', n: 'none' },
+      { t: 'fl', g: 99, o: 1 }, { t: 'fl', g: 1, o: 999 }, { t: 'fl', g: '1', o: '1' },
+      { t: 'ol', k: 'https://evil.example/' }, { t: 'ol', k: 'phone', r: 'atlantis' }, { t: 'ol', k: 'phone', tel: '01012345678' },
+      { t: 'ux', a: 'print', p: 'landing' }, { t: 'ux', a: 'screenshot', p: 'care' },
+      { t: 'nt', id: 'n-not-published', a: 'show' }, { t: 'nt', id: TEST_NOTICE, a: 'show' }, // 스냅샷에서 뺀 뒤라 세지 않아요
+      { t: 'nt', id: '<script>', a: 'show' }
+    ]) assert.ok([204, 400].includes((await post(b)).status));
+    assert.equal(JSON.stringify(await todayFields()), before);
+  });
+
+  test('형식 2 스위치: 운영(prod)은 STATS_EVENTS_V2=on일 때만 세요', async () => {
+    process.env.VERCEL_ENV = 'production';
+    delete process.env.STATS_EVENTS_V2;
+    try {
+      const before = JSON.stringify(await todayFields('prod'));
+      assert.equal(collect.eventsOn(), false);
+      await post({ t: 'sr', b: 'care', n: 'none' });
+      await post({ t: 'ol', k: 'apply', r: 'seoul' });
+      const mid = await todayFields('prod');
+      assert.equal(JSON.stringify(Object.fromEntries(Object.entries(mid).filter(([k]) => !/^(ss|uv|pv|it)\|/.test(k)))), JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(before)).filter(([k]) => !/^(ss|uv|pv|it)\|/.test(k)))));
+      await post({ t: 'ss', d: 'mobile', f: 'direct', n: 0 });
+      assert.ok(!Object.keys(await todayFields('prod')).some(k => k.startsWith('hr|')), '꺼져 있으면 시간대도 세지 않아요');
+      assert.equal(await kvFromEnv().cmd('GET', 'tc:prod:st:evsince'), null);
+      process.env.STATS_EVENTS_V2 = 'on';
+      assert.equal(collect.eventsOn(), true);
+    } finally { delete process.env.STATS_EVENTS_V2; delete process.env.VERCEL_ENV; }
+  });
+
+  test('공개 화면 코드: 검색어·링크 주소·전화번호를 보내지 않아요', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'stats.js'), 'utf8');
+    assert.match(src, /send\(\{ t: 'sr', b: box, n: count === 0 \? 'none'/);
+    assert.match(src, /send\(\{ t: 'ol', k, r: curRegion \|\| '-' \}\)/);
+    const app = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+    assert.ok(app.includes('버튼의 종류') && app.includes('누른 링크의 주소·전화번호'), '공개 ‘이용 통계 안내’ 문구');
+    const notice = fs.readFileSync(path.join(ROOT, 'notice.js'), 'utf8');
+    assert.match(notice, /if \(!R\.preview && window\.TCStats/, '미리보기는 세지 않아요');
+  });
+
+  test('상세 이용 분석: 5회 미만 숨김 · 필터는 7일 이상 · 5 단위 내림', async () => {
+    for (let i = 0; i < 6; i++) await post({ t: 'sr', b: 'support', n: 'many' });
+    for (let i = 0; i < 7; i++) await post({ t: 'fl', g: 2, o: 1 });
+    const t = kstToday();
+    const one = await getAll(`/api/stats?from=${t}&to=${t}`, { cookie });
+    assert.equal(one.status, 200);
+    const ev = one.json.events;
+    assert.equal(ev.since, t);
+    assert.ok(ev.search.byBox.rows.some(r => r.id === 'support' && r.count >= 6));
+    assert.ok(!ev.search.byBox.rows.some(r => r.count < 5), '5회 미만 이름 숨김');
+    assert.equal(ev.filters.available, false, '하루짜리 기간은 필터를 보여 주지 않아요');
+    assert.equal(ev.filters.rows.length, 0);
+    const wk = await getAll(`/api/stats?from=${ST_shift(t, -6)}&to=${t}`, { cookie });
+    const F = wk.json.events.filters;
+    assert.equal(F.available, true);
+    assert.ok(F.rows.every(r => r.count % 5 === 0), '5 단위 내림');
+    assert.equal(F.hidden.count, null, '숨긴 필터의 합계는 내보내지 않아요');
+    assert.ok(wk.json.events.hours.rows.length === 24);
+    assert.ok(wk.json.events.hours.rows.every(r => r.count === null || r.count === 0 || r.count >= 5));
+  });
+
+  test('인쇄·링크 복사 합계: 하나만 5회 미만이면 둘 다 숨겨요(빼기로 드러나지 않게)', () => {
+    const b = adminStats.breakdown({ 'ux|print|care': 1, 'ux|share|support': 6 });
+    const v = adminStats.eventsView(b, null, 1, '2026-12-16', require(path.join(ROOT, 'api/_lib/shared/catalog.json')));
+    assert.equal(v.ux.print, null); assert.equal(v.ux.share, null);
+  });
+
+  test('maskSeries: 숨긴 칸이 하나뿐이면 가장 작은 칸도 숨겨요', () => {
+    const r = adminStats.maskSeries({ '01': 3, '02': 9, '03': 40 }, ['01', '02', '03']);
+    assert.deepEqual(r.rows.map(x => x.count), [null, null, 40]);
+    assert.equal(r.complement, 1);
+  });
+
+  test('백업 문서: 운영자 화면의 확인값 계산과 같아요', async () => {
+    const src = fs.readFileSync(path.join(ROOT, 'admin/admin.js'), 'utf8');
+    const fn = src.slice(src.indexOf('  function canonical(v) {'), src.indexOf('  async function sha256Hex'));
+    const clientCanonical = new Function(fn + '; return canonical;')();
+    const doc = await BK.buildDoc(kvFromEnv(), Date.now());
+    const body = { ...doc }; delete body.integrity;
+    assert.equal(clientCanonical(body), BK.canonical(body));
+    assert.equal(doc.integrity.sha256, require('crypto').createHash('sha256').update(clientCanonical(body)).digest('hex'));
+    assert.equal(doc.format, 'teacher-care-backup'); assert.equal(doc.formatVersion, 1);
+    assert.ok(doc.summary.days >= 1 && doc.notices && Array.isArray(doc.notices.items));
+    assert.deepEqual(BK.checkDoc(doc, BK.FORMAT), []);
+  });
+
+  test('자동 백업: 압축·검증·주간/월간 사본·월별 원본 묶음 판 올리기·순환은 사본만', async () => {
+    globalThis.__tcDevBlob = new Map();
+    const kv = kvFromEnv(); const blob = devBlob(); const writer = BK.limitedWriter(kv);
+    const DAY = 86400000; const t0 = Date.parse(kstToday() + 'T20:00:00Z');
+    await kv.cmd('HSET', 'tc:dev:st:20251103', 'pv|home|-', '2');   // 끝난 달 하나
+    const r1 = await BK.runBackup({ kvRead: kv, writer, blob, trigger: 'cron', now: t0 });
+    assert.equal(r1.ok, true, r1.error); assert.equal(r1.verified, true);
+    assert.ok(r1.archives.includes('2025-11 v1'));
+    const dup = await BK.runBackup({ kvRead: kv, writer, blob, trigger: 'cron', now: t0 + 60000 });
+    assert.equal(dup.ok, true); assert.equal(dup.reused, true, '같은 날 두 번 돌아도 파일을 덮어쓰지 않아요'); assert.deepEqual(dup.archives, []);
+    await kv.cmd('HINCRBY', 'tc:dev:st:20251103', 'pv|home|-', '1');  // 뒤늦은 보정
+    const r2 = await BK.runBackup({ kvRead: kv, writer, blob, trigger: 'cron', now: t0 + DAY });
+    assert.ok(r2.archives.includes('2025-11 v2'));
+    for (let i = 2; i < 18; i++) assert.equal((await BK.runBackup({ kvRead: kv, writer, blob, trigger: 'cron', now: t0 + i * DAY })).ok, true);
+    const files = await BK.listFiles(blob);
+    assert.equal(files.filter(f => f.path.startsWith('daily/')).length, 14);
+    assert.ok(files.some(f => f.path === 'archive/2025-11/v1.json.gz') && files.some(f => f.path === 'archive/2025-11/v2.json.gz'), '예전 판도 남아요');
+    const gz = await BK.readFile(blob, files.find(f => f.path.startsWith('daily/')).path);
+    const doc = JSON.parse(zlib.gunzipSync(gz).toString('utf8'));
+    assert.deepEqual(BK.checkDoc(doc, BK.FORMAT), []);
+    const arch = JSON.parse(zlib.gunzipSync(await BK.readFile(blob, 'archive/2025-11/v2.json.gz')).toString('utf8'));
+    assert.deepEqual(BK.checkDoc(arch, 'teacher-care-archive'), []);
+    assert.equal(arch.days['20251103']['pv|home|-'], 3);
+    await kv.cmd('DEL', 'tc:dev:st:20251103');
+  });
+
+  test('자동 백업 실패: 아무것도 지우지 않고 실패를 기록해요', async () => {
+    const kv = kvFromEnv(); const blob = devBlob(); const writer = BK.limitedWriter(kv);
+    const n0 = globalThis.__tcDevBlob.size;
+    process.env.TC_DEV_BLOB = 'down';
+    try {
+      const r = await BK.runBackup({ kvRead: kv, writer, blob, trigger: 'cron', now: Date.now() + 40 * 86400000 });
+      assert.equal(r.ok, false); assert.ok(r.error);
+    } finally { process.env.TC_DEV_BLOB = 'memory'; }
+    assert.equal(globalThis.__tcDevBlob.size, n0);
+    const st = await BK.status(kv, { blob, now: Date.now() + 40 * 86400000 });
+    assert.equal(st.lastTry.ok, false);
+    assert.equal(st.stale, true, '36시간 넘게 성공이 없으면 경고');
+    assert.ok(st.lastOk && st.lastOk.ok, '마지막 성공 기록은 그대로');
+  });
+
+  test('복원 점검: 바꾸지 않고, 기록이 줄었거나 파일이 손상되면 실패해요', async () => {
+    const kv = kvFromEnv(); const blob = devBlob(); const writer = BK.limitedWriter(kv);
+    const ok = await BK.runBackup({ kvRead: kv, writer, blob, trigger: 'manual' });
+    assert.equal(ok.ok, true, ok.error);
+    const snap = JSON.stringify(await todayFields());
+    const rc = await BK.restoreCheck({ kvRead: kv, writer, blob, now: Date.now() + 1000 });
+    assert.equal(rc.ok, true, rc.error); assert.equal(rc.raised, 0);
+    assert.equal(JSON.stringify(await todayFields()), snap, '점검은 값을 바꾸지 않아요');
+    const p = BK.prefix() + ok.path;
+    const good = globalThis.__tcDevBlob.get(p).body;
+    const bad = JSON.parse(zlib.gunzipSync(good).toString('utf8')); bad.summary.visits += 1;
+    devBlob()._tamper(p, zlib.gzipSync(JSON.stringify(bad)));
+    const rc2 = await BK.restoreCheck({ kvRead: kv, writer, blob, now: Date.now() + 2000 });
+    assert.equal(rc2.ok, false); assert.match(rc2.error, /검증 실패/);
+    devBlob()._tamper(p, good);
+  });
+
+  test('자동 백업 쓰기 제한: 원본·공지 키에는 쓰지 못해요', async () => {
+    const w = BK.limitedWriter(kvFromEnv());
+    await assert.rejects(w.cmd('HSET', 'tc:dev:st:20261216', 'x', '1'), /write_not_allowed/);
+    await assert.rejects(w.cmd('SET', 'tc:dev:notices:public', '[]'), /write_not_allowed/);
+    await assert.rejects(w.cmd('DEL', 'tc:dev:meta:autoBackupOk'), /write_not_allowed/);
+    await assert.rejects(w.pipeline([['SET', 'tc:dev:meta:autoBackup', '{}'], ['DEL', 'tc:dev:st:since']]), /write_not_allowed/);
+    const src = fs.readFileSync(path.join(ROOT, 'admin/api/_lib/backup.js'), 'utf8').replace(/\/\/.*$/gm, '');
+    assert.ok(!/EXPIRE/.test(src), '백업 기록에 만료를 걸지 않아요');
+  });
+
+  test('Cron 주소: 비밀값이 맞아야 하고, 운영은 AUTO_BACKUP=on일 때만 백업해요', async () => {
+    process.env.CRON_SECRET = 'c'.repeat(32);
+    try {
+      assert.equal((await call(cronApi, { url: '/api/cron/backup' })).status, 401);
+      assert.equal((await call(cronApi, { url: '/api/cron/backup', headers: { authorization: 'Bearer wrong' } })).status, 401);
+      assert.equal((await call(cronApi, { method: 'POST', url: '/api/cron/backup', headers: { authorization: 'Bearer ' + 'c'.repeat(32) } })).status, 405);
+      process.env.VERCEL_ENV = 'production'; delete process.env.AUTO_BACKUP;
+      const off = await call(cronApi, { url: '/api/cron/backup', headers: { authorization: 'Bearer ' + 'c'.repeat(32) } });
+      assert.equal(off.status, 200); assert.equal(off.json.skipped, 'disabled');
+      assert.equal(await kvFromEnv().cmd('GET', 'tc:prod:meta:autoBackup'), null, '꺼져 있으면 아무것도 쓰지 않아요');
+      delete process.env.VERCEL_ENV;
+      const on = await call(cronApi, { url: '/api/cron/backup', headers: { authorization: 'Bearer ' + 'c'.repeat(32) } });
+      assert.equal(on.status, 200, JSON.stringify(on.json)); assert.equal(on.json.ok, true);
+      assert.ok(!JSON.stringify(on.json).includes('pv|'), '응답에 통계 값이 없어요');
+      process.env.CRON_SECRET = 'short';
+      assert.equal((await call(cronApi, { url: '/api/cron/backup', headers: { authorization: 'Bearer short' } })).status, 401, '짧은 비밀값은 받지 않아요');
+    } finally { delete process.env.CRON_SECRET; delete process.env.VERCEL_ENV; }
+    const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'admin/vercel.json'), 'utf8'));
+    assert.deepEqual(cfg.crons, [{ path: '/api/cron/backup', schedule: BK.SCHEDULE.cron }]);
+  });
+
+  test('백업 감시(/api/health): 토큰이 없으면 404, 있으면 성공 여부만', async () => {
+    assert.equal((await call(healthApi, { url: '/api/health' })).status, 404, '토큰 설정 전');
+    process.env.HEALTH_TOKEN = 'h'.repeat(24);
+    try {
+      assert.equal((await call(healthApi, { url: '/api/health', headers: { 'x-health-token': 'nope' } })).status, 404);
+      const r = await call(healthApi, { url: '/api/health', headers: { 'x-health-token': 'h'.repeat(24) } });
+      assert.equal(r.status, 200);
+      assert.deepEqual(Object.keys(r.json).sort(), ['ageHours', 'backupOk', 'checkedAt', 'ok', 'restoreCheckOk']);
+      assert.equal(r.json.backupOk, true);
+      assert.match(r.headers['cache-control'], /no-store/);
+      assert.ok(await kvFromEnv().cmd('GET', 'tc:dev:meta:lastWatch'));
+    } finally { delete process.env.HEALTH_TOKEN; }
+  });
+
+  test('데이터 관리 API: 자동 백업 상태·한도 단계·지금 백업·파일 내려받기', async () => {
+    const st = await call(adminData, { url: '/api/data?status=1', headers: { cookie } });
+    assert.equal(st.status, 200);
+    const A = st.json.auto;
+    assert.equal(A.configured, true); assert.equal(A.enabled, true);
+    assert.ok(A.lastOk && A.usage.bytes > 0 && A.schedule.next);
+    assert.ok(['ok', 'warn', 'plan', 'urgent'].includes(st.json.storage.level));
+    assert.equal(BK.level(0.69), 'ok'); assert.equal(BK.level(0.7), 'warn'); assert.equal(BK.level(0.85), 'plan'); assert.equal(BK.level(0.95), 'urgent');
+    assert.ok(st.json.estimate.maxFieldsPerDay >= 280, '하루 최대 칸 수에 형식 2 칸(약 120칸)이 들어가요');
+    const run = await dataPost({ action: 'auto-run' });
+    assert.equal(run.status, 200); assert.equal(run.json.result.ok, true, run.json.result.error);
+    assert.match(run.json.result.path, /^manual\//);
+    const files = await dataPost({ action: 'auto-files' });
+    assert.ok(files.json.files.some(f => f.path === run.json.result.path));
+    assert.equal((await dataPost({ action: 'auto-download', path: '../../etc/passwd' })).status, 400);
+    assert.equal((await dataPost({ action: 'auto-download', path: 'daily/1999-01-01.json.gz' })).status, 404);
+    const dl = await dataPost({ action: 'auto-download', path: run.json.result.path });
+    assert.equal(dl.status, 200); assert.equal(dl.headers['content-type'], 'application/gzip');
+    assert.equal((await call(adminData, { method: 'POST', headers: { ...ORIGIN, cookie, 'x-tc-admin': '' }, body: { action: 'auto-run' } })).status, 403, '요청 위조 방어');
+    const chk = await dataPost({ action: 'auto-check' });
+    assert.equal(chk.json.result.ok, true, chk.json.result.error);
   });
 
   // ── Vercel 계정 방식(비밀번호 없음): 서버가 Vercel 접속 보호를 직접 확인하고, 확인 안 되면 잠가요 ──
