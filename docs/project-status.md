@@ -10,27 +10,21 @@
 | --- | --- | --- |
 | 공개 홈페이지 | https://teacher-care.vercel.app/ | 페이지의 `asset-version` |
 | 운영자 화면 | https://teacher-care-admin.vercel.app/ (Vercel 계정 인증 ‘All Deployments’) | 로그인 없이 열면 Vercel 로그인으로 넘어가요 |
-| Production 코드 | `main` `d205253`(#56 공지 팝업 아래 안내 문구 빼기) — 두 Vercel 프로젝트 모두 | Vercel → Deployments |
-| asset version | `20261216-1` | 공개 홈페이지 `<meta name="asset-version">` |
+| Production 코드 | `main`의 PR #58 squash 병합(#57 영구 보존·백업/복원 + 운영센터 v2.0, 2026-12-16) — 두 Vercel 프로젝트 모두. 그 전 배포는 `d205253`(#56) | Vercel → Deployments |
+| asset version | `20261216-2` | 공개 홈페이지 `<meta name="asset-version">` |
 | 저장소 | Upstash Redis `teacher-care-redis`(무료), 키 공간 `tc:prod:`/`tc:dev:` | 운영자 화면 → 운영 설정 |
 | 게시 중인 공지 | 제작자의 편지(`n-20261215-56710d`, rev 5) | 운영자 화면 → 공지 관리 |
 
-## 진행 중(병합·배포 전)
+## 배포 뒤 남은 운영 작업
 
-| 작업 | 브랜치·PR | 상태 |
-| --- | --- | --- |
-| 운영 데이터 영구 보존·장기 조회·백업/복원(v1.1) | `claude/admin-v1-1-retention`, PR #57(Draft) | Preview(`tc:dev`) 검증 완료. Production 배포와 운영 저장소 만료 풀기는 운영자 승인 대기 |
-| 운영센터 v2.0(7개 메뉴·리포트·정보 관리·급상승·서비스 상태) | `claude/ops-center-v2`(PR #57 위에 쌓음) | 로컬·Preview 검증. 병합은 #57과 함께 한 번의 squash 병합·한 번의 asset version으로 |
-
-- **운영 저장소 만료 위험:** 지금 Production 코드(`main`)는 방문이 있던 날의 통계 해시에 ‘400일 뒤 삭제’를 걸어요. 가장 이른 만료는 2028-01 중순이라 급하지 않지만, #57(또는 v2.0과 묶은 릴리스) 배포 뒤 운영자 화면 → 데이터 관리 → 보존 점검으로 남은 만료를 풀어야 해요(백업 → 만료 풀기 → 만료 0 확인 → 백업). 운영 저장소를 바꾸는 일이라 승인 뒤에만 해요.
-- 두 브랜치를 함께 배포할 때 asset version은 배포하는 날 값으로 한 번만 올려요(#57이 `20261216-2`로 올려 둠, v2.0은 공개 파일을 바꾸지 않아요).
+- **운영 저장소 만료 풀기(승인 대기):** 2026-12-16 배포 전 코드가 2026-12-15·12-16 통계 해시에 ‘400일 뒤 삭제’를 걸어 두었어요(가장 이른 만료 2028-01 중순). 새 코드는 더 걸지 않아요. 운영자 화면 → 데이터 관리에서 백업 → 만료 시간 풀기 → 만료 0 확인 → 백업 순서로 풀어요. 운영 저장소를 바꾸는 일이라 승인 뒤에만 해요.
+- 옛 배포로 되돌리면(Instant Rollback) 그날 해시에 만료가 다시 걸려요. 새 배포로 돌아온 뒤 보존 점검으로 다시 확인해요.
 
 ## 운영자 승인이 필요한 남은 일
 
-1. `main` 병합·Production 배포(#57 + v2.0).
-2. 배포 뒤 운영 저장소 만료 풀기(위 순서).
-3. 추가 이벤트 수집(링크·전화·공지 효과 등) — 검토안은 `docs/admin-operations.md` 6절.
-4. 자동 백업(Vercel Blob + Cron 새 연결) — `docs/admin-operations.md` 11절.
+1. 운영 저장소 만료 풀기(위 순서).
+2. 추가 이벤트 수집(링크·전화·공지 효과 등) — 검토안은 `docs/admin-operations.md` 6절.
+3. 자동 백업(Vercel Blob + Cron 새 연결) — `docs/admin-operations.md` 11절.
 
 ## 지원 정보 점검(코드와 별개)
 
