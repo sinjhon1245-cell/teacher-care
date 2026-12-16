@@ -1672,15 +1672,15 @@
     const E = ds.estimate;
     if (!E) return '<p class="empty">추정 기준을 받지 못했어요.</p>';
     const avg = ds.recordedDays ? ds.fieldCount / ds.recordedDays : 0;
-    const perDay = f => f * E.fieldBytes + E.dayKeyBytes;
-    const yearsBytes = (y, f) => 365 * y * perDay(f) + 13 * y * E.rollupKeyBytes;
+    const perDay = (f, b) => f * b + E.dayKeyBytes;
+    const yearsBytes = (y, f, b) => 365 * y * perDay(f, b) + 13 * y * E.rollupKeyBytes;
     const limit = ds.storage.limitBytes;
     const rows = [1, 3, 5, 10, 20].map(y => {
-      const a = yearsBytes(y, avg); const m = yearsBytes(y, E.maxFieldsPerDay);
+      const a = yearsBytes(y, avg, E.fieldBytes); const m = yearsBytes(y, E.maxFieldsPerDay, E.maxFieldBytes || E.fieldBytes);
       return `<tr><td>${y}년</td><td class="r" data-l="지금 이용 수준">${ds.recordedDays ? `${esc(fmtBytes(a))} <span class="muted small">(${esc(pct(a / limit))})</span>` : '-'}</td><td class="r" data-l="최대(모든 칸)">${esc(fmtBytes(m))} <span class="muted small">(${esc(pct(m / limit))})</span></td></tr>`;
     }).join('');
     return `<div class="table-scroll"><table class="tbl stack"><thead><tr><th scope="col">보존 기간</th><th scope="col" class="r">지금 이용 수준</th><th scope="col" class="r">최대(모든 칸)</th></tr></thead><tbody>${rows}</tbody></table></div>
-      <p class="help">기준: 하루 평균 ${fmtN(Math.round(avg * 10) / 10)}칸(기록한 ${fmtN(ds.recordedDays)}일 평균) · 하루 최대 ${fmtN(E.maxFieldsPerDay)}칸 · 칸당 ${fmtN(E.fieldBytes)}B 보수적 추정 · 무료 한도 ${esc(fmtBytes(limit))} 대비. ${ds.recordedDays < 30 ? '<b>기록이 30일 미만이라 참고용이에요.</b> ' : ''}화면·항목 목록이 늘면 최대치도 늘어요. 한도에 가까워져도 지우지 않고 최적화·압축·백업·이전 순서로 대응해요(docs/admin-operations.md 7절).</p>`;
+      <p class="help">기준: 하루 평균 ${fmtN(Math.round(avg * 10) / 10)}칸(기록한 ${fmtN(ds.recordedDays)}일 평균) · 하루 최대 ${fmtN(E.maxFieldsPerDay)}칸 · 칸당 약 ${fmtN(E.fieldBytes)}B(실측) · 최대는 칸당 ${fmtN(E.maxFieldBytes || E.fieldBytes)}B로 넉넉하게 계산 · 무료 한도 ${esc(fmtBytes(limit))} 대비. ${ds.recordedDays < 30 ? '<b>기록이 30일 미만이라 참고용이에요.</b> ' : ''}화면·항목 목록이 늘면 최대치도 늘어요. 한도에 가까워져도 지우지 않고 최적화·압축·백업·이전 순서로 대응해요(docs/admin-operations.md 7절).</p>`;
   }
   function dataLogDetail(r) {
     const parts = [];
@@ -1729,7 +1729,7 @@
             <dt>통계 수집 API</dt><dd>${st.collectApi ? ok(st.collectApi.ok, '응답함', `응답 없음${st.collectApi.status ? '(' + st.collectApi.status + ')' : ''}`) : '-'}<br><span class="muted small">받기만 하는 주소라 확인 요청(GET)에는 405로 답하면 정상이에요. 확인 요청은 통계에 세지 않아요.</span></dd>
             <dt>저장소(Upstash Redis)</dt><dd>${ok(st.store.ok, `연결됨 · 응답 ${st.store.latencyMs}ms`, '연결 안 됨')}</dd>
             <dt>저장 공간</dt><dd>${st.namespace === 'prod' ? '<span class="env-chip env-prod">운영</span> 공개 사이트와 같은 데이터' : '<span class="env-chip env-dev">검토용</span> 운영 데이터와 분리된 검토용 데이터예요'}</dd>
-          </dl>`}
+          </dl>${st.namespace !== 'prod' && pa ? `<p class="help">공개 홈페이지·공지 API·수집 API는 실제 공개 사이트(${esc(pa.origin)})를 확인한 결과예요. 그래서 ‘지금 공개 중’ 공지 수는 이 검토용 저장 공간의 공지 수와 다를 수 있어요.</p>` : ''}`}
         </section>
         <section class="card"><div class="card-head"><h2 class="card-title">이용 통계 수집</h2></div>
           ${st && !st.error ? `<dl class="kv">

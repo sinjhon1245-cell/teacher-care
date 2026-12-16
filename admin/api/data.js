@@ -78,7 +78,8 @@ async function status(g, res) {
     lastBackup, backupDue: !lastBackup || backupAge === null || backupAge >= BACKUP_DUE_DAYS, backupAgeDays: backupAge, backupDueDays: BACKUP_DUE_DAYS,
     lastVerify: parse(lastVerifyRaw),
     storage: { estimatedBytes: estBytes, limitBytes: LIMITS.storageBytes, ratio: estBytes / LIMITS.storageBytes },
-    estimate: { fieldBytes: EST.field, dayKeyBytes: EST.dayKey, rollupKeyBytes: EST.rollupKey, maxFieldsPerDay: MAX_FIELDS_PER_DAY },
+    // 장기 예상(문서 7절과 같은 기준): 지금 수준은 실측 칸당 약 70B, 최대는 칸당 100B로 넉넉하게
+    estimate: { fieldBytes: 70, maxFieldBytes: 100, dayKeyBytes: EST.dayKey, rollupKeyBytes: EST.rollupKey, maxFieldsPerDay: MAX_FIELDS_PER_DAY },
     commands: { month: thisMonth ? thisMonth.month : null, estimatedStatsWrites: cmdEstimate, limitPerMonth: LIMITS.commandsPerMonth, ratio: cmdEstimate / LIMITS.commandsPerMonth },
     log: (dataLogRaw || []).map(parse).filter(Boolean),
     generatedAt: new Date().toISOString()
