@@ -10,21 +10,20 @@
 | --- | --- | --- |
 | 공개 홈페이지 | https://teacher-care.vercel.app/ | 페이지의 `asset-version` |
 | 운영자 화면 | https://teacher-care-admin.vercel.app/ (Vercel 계정 인증 ‘All Deployments’) | 로그인 없이 열면 Vercel 로그인으로 넘어가요 |
-| Production 코드 | `main`의 PR #58 squash 병합(#57 영구 보존·백업/복원 + 운영센터 v2.0, 2026-12-16) — 두 Vercel 프로젝트 모두. 그 전 배포는 `d205253`(#56) | Vercel → Deployments |
+| Production 코드 | `main` `1cbcd3f`(PR #58 squash 병합: #57 영구 보존·백업/복원 + 운영센터 v2.0, 2026-12-16) — 두 Vercel 프로젝트 모두. 그 전 배포는 `d205253`(#56) | Vercel → Deployments |
 | asset version | `20261216-2` | 공개 홈페이지 `<meta name="asset-version">` |
 | 저장소 | Upstash Redis `teacher-care-redis`(무료), 키 공간 `tc:prod:`/`tc:dev:` | 운영자 화면 → 운영 설정 |
 | 게시 중인 공지 | 제작자의 편지(`n-20261215-56710d`, rev 5) | 운영자 화면 → 공지 관리 |
 
 ## 배포 뒤 남은 운영 작업
 
-- **운영 저장소 만료 풀기(승인 대기):** 2026-12-16 배포 전 코드가 2026-12-15·12-16 통계 해시에 ‘400일 뒤 삭제’를 걸어 두었어요(가장 이른 만료 2028-01 중순). 새 코드는 더 걸지 않아요. 운영자 화면 → 데이터 관리에서 백업 → 만료 시간 풀기 → 만료 0 확인 → 백업 순서로 풀어요. 운영 저장소를 바꾸는 일이라 승인 뒤에만 해요.
+- **운영 저장소 만료 풀기: 완료(2026-12-16 17:48 KST, 운영자 승인).** 1차 백업(17:46) → ‘만료 시간 풀기’(살펴본 키 9개 · 푼 것 2개: `st:20261215`·`st:20261216`) → 만료가 남은 기록 ‘없음’, 누적 기록 그대로(일별 방문자 합계 10 · 방문 12 · 화면 조회 40 · 항목 조회 14) → 2차 백업. 백업 파일은 운영자 기기에만 있어요.
 - 옛 배포로 되돌리면(Instant Rollback) 그날 해시에 만료가 다시 걸려요. 새 배포로 돌아온 뒤 보존 점검으로 다시 확인해요.
 
 ## 운영자 승인이 필요한 남은 일
 
-1. 운영 저장소 만료 풀기(위 순서).
-2. 추가 이벤트 수집(링크·전화·공지 효과 등) — 검토안은 `docs/admin-operations.md` 6절.
-3. 자동 백업(Vercel Blob + Cron 새 연결) — `docs/admin-operations.md` 11절.
+1. 추가 이벤트 수집(링크·전화·공지 효과 등) — 검토안은 `docs/admin-operations.md` 6절.
+2. 자동 백업(Vercel Blob + Cron 새 연결) — `docs/admin-operations.md` 11절.
 
 ## 지원 정보 점검(코드와 별개)
 
