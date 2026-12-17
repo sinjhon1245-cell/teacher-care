@@ -292,6 +292,7 @@ const App = {
     });
     const count = document.getElementById('sup-count');
     if (count) count.textContent = terms.length ? `지원 ${shown}건을 찾았어요` : '';
+    statsCall('search', 'support', terms.length ? this._supQuery : '', shown);
     const empty = document.getElementById('sup-empty');
     if (empty) empty.hidden = shown > 0;
     const clear = document.getElementById('sup-search-clear');
@@ -325,6 +326,7 @@ const App = {
     document.querySelectorAll('.care-cat').forEach(sec => { sec.hidden = !sec.querySelector('[data-bf]:not([hidden])'); });
     const count = document.getElementById('care-count');
     if (count) count.textContent = terms.length ? `제도 ${shown}개를 찾았어요` : '';
+    statsCall('search', 'care', terms.length ? this._careQuery : '', shown);
     const empty = document.getElementById('care-empty');
     if (empty) empty.hidden = shown > 0;
     const clear = document.getElementById('care-search-clear');
@@ -415,6 +417,10 @@ const App = {
   toggleFilter(group, opt, from) {
     const f = { ...this.state.filters };
     const set = new Set(f[group] || []);
+    if (!set.has(opt)) {
+      const gi = FILTER_DEFS.findIndex(d => d.g === group);
+      if (gi >= 0) statsCall('filter', gi, FILTER_DEFS[gi].opts.indexOf(opt));
+    }
     set.has(opt) ? set.delete(opt) : set.add(opt);
     if (set.size) f[group] = [...set]; else delete f[group];
     this.setState({ filters: f, situ: null }, from);
@@ -450,6 +456,7 @@ const App = {
     this.state.query = query;
     this.state.situ = null;
     this.refreshGuideResults();
+    statsCall('search', 'guide', guideSearchTerms(query).length ? query : '', guideSearchTerms(query).length ? this.guideMatches(query).length : 0);
   },
 
   clearGuideSearch() {
@@ -591,6 +598,7 @@ const App = {
   },
 
   async copyLink(url) {
+    statsCall('ux', 'share');
     try {
       await navigator.clipboard.writeText(url);
       this.showToast('링크를 복사했어요.');
@@ -602,6 +610,7 @@ const App = {
 
   // 이 내용만 인쇄: 버튼이 속한 상세([data-print])만 남기고 형제 영역은 인쇄에서 숨겨요. 상세 안의 접힌 근거도 펼쳐서 인쇄해요
   printTarget(btn) {
+    statsCall('ux', 'print');
     const target = btn.closest('[data-print]');
     if (!target) { window.print(); return; }
     preparePrint(target, btn.dataset.title);
@@ -1590,7 +1599,7 @@ const App = {
     const links = (R.links || []).slice().sort((a, b) => CHANNEL_ORDER.indexOf(a.type) - CHANNEL_ORDER.indexOf(b.type));
     // 바로가기 줄: 이름(제목) + 종류(보조 글) + ↗. 종류를 버튼 안 배지로 겹쳐 넣지 않아요
     const linkHtml = links.map(l => `
-      <li><a class="link-row hub-link" href="${l.url}" target="_blank" rel="noopener">
+      <li><a class="link-row hub-link" href="${l.url}" target="_blank" rel="noopener" data-ol="${l.type}">
         <span class="link-row-text"><span class="link-row-title">${l.label}</span><span class="link-row-meta">${HUB_TYPE_LABEL[l.type]} · 새 창</span></span><span class="link-row-go" aria-hidden="true">↗</span>
       </a></li>
     `).join('');
@@ -1806,7 +1815,7 @@ const App = {
             <div class="footer-official">
               <p class="footer-side-title">최신 안내 확인</p>
               ${R
-                ? `<p>최신 내용은 <a href="${R.officeUrl}" target="_blank" rel="noopener">${R.office} 홈페이지<span class="sr-only"> (새 창)</span> <span aria-hidden="true">↗</span></a>에서 확인하세요.</p>`
+                ? `<p>최신 내용은 <a href="${R.officeUrl}" target="_blank" rel="noopener" data-ol="office">${R.office} 홈페이지<span class="sr-only"> (새 창)</span> <span aria-hidden="true">↗</span></a>에서 확인하세요.</p>`
                 : `<p>공통 안내는 교육부 「교육활동 보호 매뉴얼」과 관련 법령을 바탕으로 해요. 근무 지역을 고르면 그 시·도교육청 안내를 함께 보여 줘요.</p>`}
               <p>화면마다 아래쪽 ‘안내 근거’에 그 화면에 쓴 공식 자료를 적어 두었어요.</p>
             </div>
@@ -1828,8 +1837,8 @@ const App = {
         <summary>이용 통계 안내</summary>
         <p>서비스 개선을 위해 개인을 알아볼 수 없는 집계 통계만 모아요.</p>
         <ul>
-          <li>모으는 것: 본 화면과 펼친 항목(제도·상황·지원 유형 등)의 조회 수, 사이트에서 고른 지역, 기기 종류(PC·모바일·태블릿), 들어온 경로의 종류(검색·카카오톡 등), 이 기기의 오늘 첫 방문 여부</li>
-          <li>모으지 않는 것: 이름·학교·연락처, IP 주소, 쿠키, 검색어, 체크 내용, 이전 페이지 주소</li>
+          <li>모으는 것: 본 화면과 펼친 항목(제도·상황·지원 유형 등)의 조회 수, 사이트에서 고른 지역, 기기 종류(PC·모바일·태블릿), 들어온 경로의 종류(검색·카카오톡 등), 이 기기의 오늘 첫 방문 여부, 방문한 시간대(시 단위), 검색 결과가 있었는지(결과 수 구간만), 켠 상황 조건, 누른 신청·상담·안내·전화 버튼의 종류, 인쇄·링크 복사, 공지를 보고 닫은 횟수</li>
+          <li>모으지 않는 것: 이름·학교·연락처, IP 주소, 쿠키, 검색어, 체크 내용, 이전 페이지 주소, 누른 링크의 주소·전화번호</li>
           <li>보관: 날짜별 건수로만 저장하고, 개인을 알아볼 수 없는 집계라 서비스 개선 기록으로 계속 보관해요. 운영자(진진쌤)만 집계 화면으로 확인해요.</li>
           <li>브라우저의 추적 거부(Global Privacy Control·Do Not Track)를 켜면 보내지 않아요.</li>
         </ul>
@@ -1840,7 +1849,7 @@ const App = {
   feedbackCard() {
     if (!feedbackEnabled()) return '';
     const S = this.state;
-    const link = (type, text, cls) => `<a class="${cls}" href="${escapeAttr(buildFeedbackUrl(S, type))}" target="_blank" rel="noopener">${text}<span class="sr-only"> (의견 양식, 새 창)</span></a>`;
+    const link = (type, text, cls) => `<a class="${cls}" href="${escapeAttr(buildFeedbackUrl(S, type))}" target="_blank" rel="noopener" data-ol="feedback">${text}<span class="sr-only"> (의견 양식, 새 창)</span></a>`;
     return `
       <section class="fb-card" aria-labelledby="fb-title">
         <h2 class="fb-title" id="fb-title">의견을 들려주세요</h2>
@@ -1975,7 +1984,7 @@ function refsBox(refs, basis, verifiedAt) {
       ${disclosureHead('공식 근거', srcs.length ? `${srcs.length}건 · ${fmtDate(verifiedAt || latestDate(srcs))} 자료 확인` : '')}
       <div class="disclosure-body">
         ${basis ? `<p>${basis}</p>` : ''}
-        ${srcs.length ? `<ul class="source-common">${srcs.map(s => `<li><a href="${s.url}" target="_blank" rel="noopener">${s.title}<span class="sr-only"> (새 창)</span></a></li>`).join('')}</ul>` : ''}
+        ${srcs.length ? `<ul class="source-common">${srcs.map(s => `<li><a href="${s.url}" target="_blank" rel="noopener" data-ol="source">${s.title}<span class="sr-only"> (새 창)</span></a></li>`).join('')}</ul>` : ''}
       </div>
     </details>`;
 }
@@ -2048,7 +2057,7 @@ function actionButtons(channels) {
     const cls = c.unverified ? 'btn btn-secondary btn-unverified' : i === 0 ? 'btn btn-primary' : 'btn btn-secondary';
     return c.type === 'phone'
       ? `<a class="${cls} btn-call" href="${telHref(c.tel)}"><span aria-hidden="true">☎</span> <span class="btn-label">${label}</span> <span class="btn-sub">${c.tel}</span></a>`
-      : `<a class="${cls}" href="${c.url}" target="_blank" rel="noopener">${label} <span aria-hidden="true">↗</span></a>`;
+      : `<a class="${cls}" href="${c.url}" target="_blank" rel="noopener" data-ol="${c.type}">${label} <span aria-hidden="true">↗</span></a>`;
   }).join('')}</div>`;
 }
 
@@ -2296,7 +2305,7 @@ function sourceLine(R, item) {
   const when = scope ? `${fmtDate(scope.date)} ${scope.label}` : `${fmtDate(item.verifiedAt || latestDate(srcs.length ? srcs : [R]) || R.verifiedAt)} ${item.change ? '전체 자료 확인' : '자료 확인'}`;
   const changed = item.change ? `${fmtDate(item.change.checkedAt)} 변경 확인 · ` : '';
   const links = srcs.filter(s => s.url).map((s, i, arr) =>
-    `<a href="${s.url}" target="_blank" rel="noopener" title="${escapeAttr(s.title)}" aria-label="${escapeAttr(`근거 자료${arr.length > 1 ? ' ' + (i + 1) : ''}: ${s.title} (새 창)`)}">근거 자료${arr.length > 1 ? ' ' + (i + 1) : ''}</a>`);
+    `<a href="${s.url}" target="_blank" rel="noopener" data-ol="source" title="${escapeAttr(s.title)}" aria-label="${escapeAttr(`근거 자료${arr.length > 1 ? ' ' + (i + 1) : ''}: ${s.title} (새 창)`)}">근거 자료${arr.length > 1 ? ' ' + (i + 1) : ''}</a>`);
   // 원문 게시물이 사라진 항목은 날짜 옆에 짧게 알려요(reviewStatus: source-unavailable)
   const gone = item.reviewStatus === 'source-unavailable' ? ' · 원문 게시물을 지금 열 수 없어요' : '';
   return `${changed}${when}${gone}${links.length ? ' · ' + links.join(' · ') : ''}`;
@@ -2326,7 +2335,7 @@ function criteriaBox(rows) {
 function sourceBox(label, sources, verifiedAt, note, common) {
   const dates = s => [s.sourceUpdatedAt ? `${fmtDate(s.sourceUpdatedAt)} 게시·시행` : '', s.verifiedAt ? `${fmtDate(s.verifiedAt)} 확인` : ''].filter(Boolean).join(', ');
   const list = arr => arr.map(s => `
-    <li>${s.url ? `<a href="${s.url}" target="_blank" rel="noopener">${s.title}<span class="sr-only"> (새 창)</span></a>` : s.title}${dates(s) ? ` <span class="muted">· ${dates(s)}</span>` : ''}</li>
+    <li>${s.url ? `<a href="${s.url}" target="_blank" rel="noopener" data-ol="source">${s.title}<span class="sr-only"> (새 창)</span></a>` : s.title}${dates(s) ? ` <span class="muted">· ${dates(s)}</span>` : ''}</li>
   `).join('');
   return `
     <details class="disclosure disclosure-box source-box">
@@ -2382,7 +2391,7 @@ function buildFeedbackUrl(st, type) {
 // 상세(상황·제도·지원 유형) 아래의 한 줄 의견 링크. 큰 카드는 서비스 안내에만 있어요
 function feedbackLine(st, label) {
   if (!feedbackEnabled()) return '';
-  return `<p class="fb-line">정보가 달라졌거나 보완이 필요하면 알려 주세요. <a href="${escapeAttr(buildFeedbackUrl(st, 'general'))}" target="_blank" rel="noopener" aria-label="${escapeAttr(label)} 의견 보내기 (의견 양식, 새 창)">의견 보내기 <span aria-hidden="true">↗</span></a></p>`;
+  return `<p class="fb-line">정보가 달라졌거나 보완이 필요하면 알려 주세요. <a href="${escapeAttr(buildFeedbackUrl(st, 'general'))}" target="_blank" rel="noopener" data-ol="feedback" aria-label="${escapeAttr(label)} 의견 보내기 (의견 양식, 새 창)">의견 보내기 <span aria-hidden="true">↗</span></a></p>`;
 }
 
 function latestDate(sources) {
@@ -2392,6 +2401,11 @@ function latestDate(sources) {
 function fmtDate(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
   return m ? `${+m[1]}. ${+m[2]}. ${+m[3]}.` : '확인일 미기재';
+}
+
+// 이용 통계(stats.js)에 알리기 — 통계 파일이 없거나 실패해도 화면 동작은 그대로예요
+function statsCall(fn, ...args) {
+  try { if (window.TCStats && typeof window.TCStats[fn] === 'function') window.TCStats[fn](...args); } catch (e) { /* 무시 */ }
 }
 
 function telHref(num) {

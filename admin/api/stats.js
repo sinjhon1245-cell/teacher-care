@@ -19,6 +19,10 @@
 //   급상승(trending): 비교 기간이 있을 때만. 이번 기간 10회 이상 + 5회 이상 늘어난 항목만, 늘어난 횟수 순.
 //              증가율(%)은 비교 기간 값이 10회 이상일 때만 붙여요(1회 → 2회 같은 작은 수의 ‘+100%’를 내세우지 않게).
 //              비교 기간이 수집 시작 전에 걸치면(일부만 수집) 급상승을 만들지 않아요
+//   형식 2 이벤트(events): 검색·필터·외부 연결·인쇄/링크 복사·공지 반응·방문 시각. 모두 같은 5회 미만 숨김·보완 숨김을 따라요.
+//     민감할 수 있는 조건 필터(상황 유형 등)는 더 조심해요: 7일 이상 기간에서만 · 비교 값 없이 · 5 단위로 내림한 값만
+//     (하루씩 어긋난 두 기간을 빼서 특정 날의 작은 수를 알아내지 못하게). CSV도 같은 값만 내보내요(admin.js).
+//     events.since = 형식 2를 처음 모은 날(없으면 null: 아직 켜지 않음)
 'use strict';
 
 const { query } = require('./_lib/shared/http');
@@ -69,9 +73,27 @@ function trending(cur, prev, labelOf) {
   return { min: TREND_MIN, gain: TREND_GAIN, rateBase: TREND_RATE_BASE, rows: rows.slice(0, 10) };
 }
 
+const SENSITIVE_MIN_DAYS = 7;   // 조건 필터 표를 보여 주는 최소 기간
+const ROUND = 5;                // 조건 필터 값 내림 단위
+const floorTo = n => Math.floor(n / ROUND) * ROUND;
+
+// 순서가 정해진 칸(시간대)의 작은 값 가리기: 5 미만은 null, 하나만 가려졌으면 보이는 칸 가운데 가장 작은 것도 가려요(보완 숨김)
+function maskSeries(map, keys) {
+  const rows = keys.map(k => ({ id: k, count: map[k] || 0 }));
+  const small = rows.filter(r => r.count > 0 && r.count < K_MIN);
+  let complement = 0;
+  if (small.length === 1) {
+    const shown = rows.filter(r => r.count >= K_MIN).sort((a, b) => a.count - b.count);
+    if (shown.length) { shown[0].masked = true; complement = 1; }
+  }
+  rows.forEach(r => { if ((r.count > 0 && r.count < K_MIN) || r.masked) { r.count = null; r.small = true; } delete r.masked; });
+  return { rows, complement };
+}
+
 // 원본 필드 합계 → 메뉴·지역·항목·기기·유입·합계
 function breakdown(fields) {
   const pages = {}; const regions = {}; const items = {}; const devVisits = {}; const devVisitors = {}; const refs = {};
+  const ev = { hours: {}, search: {}, searchNone: {}, searchBuckets: {}, filters: {}, outbound: {}, outRegions: {}, ux: {}, notices: {} };
   const totals = { visitorsDailySum: 0, visits: 0, pageviews: 0, itemViews: 0 };
   SS.ITEM_KINDS.forEach(k => { items[k] = {}; });
   for (const [field, n] of Object.entries(fields)) {
@@ -81,8 +103,68 @@ function breakdown(fields) {
     else if (f.t === 'it') { totals.itemViews += n; items[f.kind][f.id] = (items[f.kind][f.id] || 0) + n; }
     else if (f.t === 'ss') { totals.visits += n; devVisits[f.device] = (devVisits[f.device] || 0) + n; refs[f.ref] = (refs[f.ref] || 0) + n; }
     else if (f.t === 'uv') { totals.visitorsDailySum += n; devVisitors[f.device] = (devVisitors[f.device] || 0) + n; }
+    else if (f.t === 'hr') ev.hours[f.hour] = (ev.hours[f.hour] || 0) + n;
+    else if (f.t === 'sr') {
+      ev.search[f.box] = (ev.search[f.box] || 0) + n;
+      ev.searchBuckets[f.bucket] = (ev.searchBuckets[f.bucket] || 0) + n;
+      if (f.bucket === 'none') ev.searchNone[f.box] = (ev.searchNone[f.box] || 0) + n;
+    }
+    else if (f.t === 'fl') ev.filters[`${f.group}|${f.opt}`] = (ev.filters[`${f.group}|${f.opt}`] || 0) + n;
+    else if (f.t === 'ol') ev.outbound[f.type] = (ev.outbound[f.type] || 0) + n;
+    else if (f.t === 'oa') ev.outRegions[f.region] = (ev.outRegions[f.region] || 0) + n;
+    else if (f.t === 'ux') ev.ux[`${f.act}|${f.page}`] = (ev.ux[`${f.act}|${f.page}`] || 0) + n;
+    else if (f.t === 'nt') { const m = ev.notices[f.id] || (ev.notices[f.id] = {}); m[f.act] = (m[f.act] || 0) + n; }
   }
-  return { pages, regions, items, devVisits, devVisitors, refs, totals };
+  return { pages, regions, items, devVisits, devVisitors, refs, totals, ev };
+}
+
+const sumOf = m => Object.values(m).reduce((a, b) => a + b, 0);
+// 작은 값을 가린 숫자 하나(합계 칸): 5 미만이면 null
+const maskOne = n => (n > 0 && n < K_MIN ? null : n);
+
+// 형식 2 이벤트 → 화면·CSV용(숨김 규칙 적용). P: 비교 기간 breakdown(없으면 null)
+function eventsView(b, P, span, evSince, C) {
+  const L = SS.LABELS;
+  const E = b.ev; const PE = P ? P.ev : null;
+  const filterLabel = id => { const [g, o] = id.split('|'); const grp = C.filters && C.filters[g]; return grp ? `${grp.label} · ${grp.opts[o] || o}` : id; };
+  const filtersOk = span >= SENSITIVE_MIN_DAYS;
+  let filters = { available: filtersOk, minDays: SENSITIVE_MIN_DAYS, round: ROUND, rows: [], hidden: { items: 0, count: 0, complement: 0 }, total: null };
+  if (filtersOk) {
+    const r = ranked(E.filters, filterLabel, true, null);
+    // 보이는 값은 5 단위로 내림해요(숨긴 묶음의 합계도 내보내지 않아요)
+    filters = { ...filters, rows: r.rows.map(x => ({ id: x.id, label: x.label, count: floorTo(x.count) })), hidden: { items: r.hidden.items, count: null, complement: r.hidden.complement }, total: floorTo(sumOf(E.filters)) };
+  }
+  const noticeIds = Object.keys(E.notices);
+  const notices = noticeIds.map(id => {
+    const m = E.notices[id];
+    const closes = (m.close || 0) + (m.hide7 || 0) + (m.never || 0);
+    return { id, show: maskOne(m.show || 0), reopen: maskOne(m.reopen || 0), closes: maskOne(closes), never: maskOne(m.never || 0) };
+  }).sort((a, b2) => (b2.show || 0) - (a.show || 0) || (a.id < b2.id ? -1 : 1));
+  const searchTotal = sumOf(E.search); const noneTotal = E.searchBuckets.none || 0;
+  return {
+    since: evSince || null,
+    threshold: K_MIN,
+    hours: { ...maskSeries(E.hours, Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'))), total: sumOf(E.hours) },
+    search: {
+      total: maskOne(searchTotal), none: maskOne(noneTotal),
+      noneRate: searchTotal >= K_MIN && noneTotal >= K_MIN ? Math.round(noneTotal / searchTotal * 1000) / 10 : null,
+      prevTotal: PE ? maskOne(sumOf(PE.search)) : undefined,
+      byBox: ranked(E.search, id => L.searchBoxes[id] || id, true, PE && PE.search),
+      noneByBox: ranked(E.searchNone, id => L.searchBoxes[id] || id, true, PE && PE.searchNone)
+    },
+    filters,
+    outbound: {
+      total: maskOne(sumOf(E.outbound)), prevTotal: PE ? maskOne(sumOf(PE.outbound)) : undefined,
+      byType: ranked(E.outbound, id => L.outbound[id] || id, true, PE && PE.outbound),
+      byRegion: ranked(E.outRegions, id => C.regions[id] || id, true, PE && PE.outRegions)
+    },
+    // 인쇄·링크 복사 합계도 보완 숨김(하나만 5회 미만이면 둘 다 숨겨 ‘숨긴 항목 합계 − 보이는 합계’로 드러나지 않게)
+    ux: {
+      ...(() => { const t = maskSeries({ print: Object.entries(E.ux).filter(([k]) => k.startsWith('print|')).reduce((a, [, v]) => a + v, 0), share: Object.entries(E.ux).filter(([k]) => k.startsWith('share|')).reduce((a, [, v]) => a + v, 0) }, ['print', 'share']); return { print: t.rows[0].count, share: t.rows[1].count }; })(),
+      rows: ranked(E.ux, id => { const [a, p] = id.split('|'); return `${L.ux[a] || a} · ${C.pages[p] || p}`; }, true, PE && PE.ux)
+    },
+    notices: { rows: notices, labels: L.noticeActs }
+  };
 }
 
 const flatItems = items => Object.fromEntries(Object.entries(items).flatMap(([k, m]) => Object.entries(m).map(([id, n]) => [`${k}|${id}`, n])));
@@ -148,6 +230,10 @@ function yearAgo(date) {
 }
 
 module.exports = async function handler(req, res) {
+  return handle(req, res);
+};
+
+async function handle(req, res) {
   if (req.method !== 'GET') { reply(res, 405, { error: 'method_not_allowed' }, { Allow: 'GET' }); return; }
   const g = await guard(req, res);
   if (!g) return;
@@ -158,6 +244,7 @@ module.exports = async function handler(req, res) {
   const w = rangeOf(q, today);
   try {
     if (w.all) w.from = (await g.kv.cmd('GET', key('st', 'since'))) || today;
+    const evSince = (await g.kv.cmd('GET', key('st', 'evsince'))) || null;
     const cur = await ST.readRange(g.kv, { from: w.from, to: w.to, today, daily: q.get('daily') === '1' });
     if (cur.pending) {
       reply(res, 202, { pending: cur.pending, from: w.from, to: w.to, message: `오래된 기간의 월별 요약을 만드는 중이에요(${cur.pending}개월 남음).` });
@@ -195,9 +282,14 @@ module.exports = async function handler(req, res) {
       referrers: ranked(b.refs, id => SS.LABELS.referrers[id] || id, false, P && P.refs),
       kindLabels: SS.LABELS.kinds,
       compare: cmp ? { mode: cmp.mode, from: cmp.from, to: cmp.to, days: cmp.days, span: cur.span, hasData: cmp.hasData, partial: cmp.partial, totals: cmp.hasData ? cmp.b.totals : null } : null,
-      trending: P && !cmp.partial ? trending(flatItems(b.items), flatItems(P.items), (k, id) => (C[k] && C[k][id]) || id) : null
+      trending: P && !cmp.partial ? trending(flatItems(b.items), flatItems(P.items), (k, id) => (C[k] && C[k][id]) || id) : null,
+      events: eventsView(b, P, cur.span, evSince, C)
     });
   } catch (e) {
     reply(res, 503, { error: 'store_error', message: '저장소에서 통계를 읽지 못했어요. 잠시 뒤 다시 시도해 주세요.' });
   }
-};
+}
+
+module.exports.eventsView = eventsView;
+module.exports.breakdown = breakdown;
+module.exports.maskSeries = maskSeries;

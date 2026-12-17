@@ -75,7 +75,7 @@ jobs:
           node-version: '22'
       - name: JavaScript syntax (public notice/stats, APIs, operator screen)
         run: |
-          for f in notice.js stats.js api/*.js api/_lib/shared/*.js admin/*.js admin/api/*.js admin/api/_lib/*.js admin/api/_lib/shared/*.js tools/build-catalog.js tools/build-ops-info.js tools/sync-admin-shared.js tools/dev-server.js tools/check-admin.js tools/notice-browser-qa.js tools/admin-password-hash.js; do
+          for f in notice.js stats.js api/*.js api/_lib/shared/*.js admin/*.js admin/api/*.js admin/api/_lib/*.js admin/api/_lib/shared/*.js admin/api/cron/*.js tools/build-catalog.js tools/build-ops-info.js tools/sync-admin-shared.js tools/dev-server.js tools/check-admin.js tools/notice-browser-qa.js tools/admin-password-hash.js; do
             node --check "$f"
           done
       - name: Shared copies, content catalog and operator info snapshot are in sync

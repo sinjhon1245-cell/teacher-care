@@ -21,7 +21,9 @@ function build() {
     compare: pick(D.COMPARISONS, c => c.t),
     situ: pick(D.SITUS, s => s.title),
     type: pick(D.SUPPORT_TYPES, t => t.label),
-    step: Object.fromEntries(D.STEPS.map((s, i) => [String(i + 1), `${i + 1}단계 ${s.title}`]))
+    step: Object.fromEntries(D.STEPS.map((s, i) => [String(i + 1), `${i + 1}단계 ${s.title}`])),
+    // 상황별 도움 조건 필터: 묶음·옵션의 순서 번호(g1·o1부터). 공개 화면(stats.js)이 같은 FILTER_DEFS에서 번호를 정해요
+    filters: Object.fromEntries(D.FILTER_DEFS.map((d, i) => [`g${i + 1}`, { label: d.g, opts: Object.fromEntries(d.opts.map((o, j) => [`o${j + 1}`, o])) }]))
   };
 }
 

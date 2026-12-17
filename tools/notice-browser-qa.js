@@ -90,6 +90,8 @@ async function expectPopup(page, title, why) {
 
     // ── 운영자 로그인 → 첫 공지 초안 확인 ──
     const admin = await browser.newContext({ userAgent: UA, viewport: { width: 1440, height: 900 } });
+    const adminCollect = []; // 운영자 화면·미리보기는 이용 통계를 보내면 안 돼요
+    admin.on('request', r => { if (/\/api\/collect/.test(r.url())) adminCollect.push(r.url()); });
     const ap = await admin.newPage();
     watch(ap, 'admin');
     await ap.goto(ADM + '/');
@@ -134,7 +136,8 @@ async function expectPopup(page, title, why) {
     await ap.waitForTimeout(500);
     await shot(ap, 'admin-editor-pc-mobile-preview');
     await ap.click('[data-device="pc"]');
-    step('편집 화면: 미리보기가 공개 화면과 같은 창(편지형·서명)을 그리고, 입력하는 동안 바로 바뀌며 초점을 빼앗지 않아요');
+    assert.deepEqual(adminCollect, [], '미리보기는 공지 반응·이용 통계를 보내지 않아요');
+    step('편집 화면: 미리보기가 공개 화면과 같은 창(편지형·서명)을 그리고, 입력하는 동안 바로 바뀌며 초점을 빼앗지 않아요 · 통계 전송 없음');
 
     // 게시(종료 30일 뒤, KST 입력)
     const endKst = new Date(Date.now() + 30 * DAY + 9 * 3600e3).toISOString().slice(0, 16);
@@ -160,6 +163,9 @@ async function expectPopup(page, title, why) {
 
     // ── 공개 사이트: 첫 방문 → 지역 선택 → 홈에서 한 번 ──
     const c1 = await browser.newContext({ userAgent: UA, viewport: { width: 1280, height: 860 } });
+    // 공지 반응 통계(형식 2): 보낸 내용을 기록해 확인해요(공지 id와 동작만)
+    await c1.addInitScript(() => { window.__nt = []; const o = navigator.sendBeacon.bind(navigator); navigator.sendBeacon = (u, b) => { if (b && b.text) b.text().then(t => { const j = JSON.parse(t); if (j.t === 'nt') window.__nt.push(j); }); return o(u, b); }; });
+    const ntOf = async pg => { await pg.waitForTimeout(150); return pg.evaluate(() => window.__nt.map(x => `${x.a}:${Object.keys(x).sort().join(',')}`)); };
     const p1 = await c1.newPage();
     watch(p1, 'public');
     await p1.goto(PUB + '/');
@@ -176,7 +182,8 @@ async function expectPopup(page, title, why) {
     assert.equal(await dialogOpen(p1), false);
     const h1 = (await hideStore(p1))[letterId];
     assert.ok(h1 && h1.u > Date.now() + 6.9 * DAY && h1.u < Date.now() + 7.1 * DAY, 'Esc 닫기 = 7일 숨김');
-    step('첫 방문: 지역 선택 화면에서는 안 뜨고, 지역을 고른 뒤 홈에서 한 번 떠요(제목 초점) · Esc 닫기 = 7일 숨김');
+    assert.deepEqual(await ntOf(p1), ['show:a,id,t', 'hide7:a,id,t'], '공지 반응: 노출·7일 숨김(공지 id·동작만)');
+    step('첫 방문: 지역 선택 화면에서는 안 뜨고, 지역을 고른 뒤 홈에서 한 번 떠요(제목 초점) · Esc 닫기 = 7일 숨김 · 반응은 id·동작 건수만');
 
     // 메뉴 이동·뒤로가기·지역 변경·새로고침에서 다시 안 뜸
     await p1.evaluate(() => App.nav('care'));
@@ -201,6 +208,7 @@ async function expectPopup(page, title, why) {
     await p1.waitForTimeout(150);
     assert.equal(await p1.evaluate(() => document.activeElement && document.activeElement.classList.contains('tcn-flink')), true, '닫으면 하단 공지 버튼으로 초점');
     assert.deepEqual((await hideStore(p1))[letterId], h1, '하단에서 읽어도 숨김 설정은 그대로');
+    assert.deepEqual((await ntOf(p1)).map(x => x.split(':')[0]), ['reopen', 'close'], '새로고침 뒤: 하단에서 다시 봄·닫기');
     step('하단 ‘공지사항’에서 다시 읽기(제작자의 편지 표시) · 닫으면 초점 복귀 · 숨김 설정은 바뀌지 않아요');
 
     // 7일이 지나면 다시(게시 중일 때만)
@@ -218,6 +226,7 @@ async function expectPopup(page, title, why) {
     const p1c = await c1.newPage();
     await p1c.goto(PUB + '/');
     await expectNoPopup(p1c, 2500, '다시 보지 않기 뒤에는 뜨면 안 돼요');
+    assert.deepEqual((await ntOf(p1b)).map(x => x.split(':')[0]), ['show', 'never']);
     step('‘이 공지 다시 보지 않기’를 고르고 닫으면 계속 숨겨요(버튼 글자도 바뀜)');
 
     // 저장된 지역으로 바로 홈 · 공통 모드 · 공유 주소(세부 화면)

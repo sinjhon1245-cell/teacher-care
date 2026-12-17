@@ -570,7 +570,7 @@
   }
 
   // ───────────────────────── 한눈에 보기(대시보드) ─────────────────────────
-  const fmtBytes = b => (b >= 1048576 ? (b / 1048576).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + 'MB' : Math.max(1, Math.round(b / 1024)).toLocaleString('ko-KR') + 'KB');
+  const fmtBytes = b => (!b ? '0B' : b >= 1048576 ? (b / 1048576).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + 'MB' : Math.max(1, Math.round(b / 1024)).toLocaleString('ko-KR') + 'KB');
   const pct = r => (r * 100 < 0.1 ? '0.1% 미만' : (r * 100).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '%');
 
   async function pageDashboard(main) {
@@ -665,10 +665,25 @@
       <dl class="kv">
         <dt>오늘 수집</dt><dd>${todayHas ? '<span class="dot-ok">기록되고 있어요</span>' : '<span class="dot-warn">오늘 기록 없음</span> <span class="muted small">아직 방문이 없거나 수집이 멈췄을 수 있어요</span>'}</dd>
         <dt>보존</dt><dd>${ttlOk ? '<span class="dot-ok">영구 보존 · 자동 삭제 없음</span>' : `<span class="dot-bad">만료가 남은 기록 ${fmtN(ds.expiry.withTtl)}개</span> <span class="muted small">데이터 관리에서 ‘만료 시간 풀기’를 눌러 주세요</span>`}</dd>
-        <dt>마지막 백업</dt><dd>${b ? `${esc(fmtKst(b.at))} <span class="muted small">(${fmtN(ds.backupAgeDays)}일 전 · ${esc(dotDate(b.through))}까지)</span>` : '<span class="muted">아직 없음</span>'}${ds.backupDue ? ' <span class="dot-warn">백업할 때예요</span>' : ''}</dd>
-        <dt>저장 공간</dt><dd>${esc(fmtBytes(ds.storage.estimatedBytes))} / ${esc(fmtBytes(ds.storage.limitBytes))} 무료 한도 <span class="muted small">(추정 ${esc(pct(ds.storage.ratio))})</span></dd>
+        <dt>직접 백업</dt><dd>${b ? `${esc(fmtKst(b.at))} <span class="muted small">(${fmtN(ds.backupAgeDays)}일 전 · ${esc(dotDate(b.through))}까지)</span>` : '<span class="muted">아직 없음</span>'}${ds.backupDue ? ' <span class="dot-warn">백업할 때예요</span>' : ''}</dd>
+        <dt>자동 백업</dt><dd>${autoLine(ds.auto)}</dd>
+        <dt>저장 공간</dt><dd>${esc(fmtBytes(ds.storage.estimatedBytes))} / ${esc(fmtBytes(ds.storage.limitBytes))} 무료 한도 <span class="muted small">(추정 ${esc(pct(ds.storage.ratio))})</span>${levelLine(ds)}</dd>
       </dl>
     </section>`;
+  }
+
+  function autoLine(A) {
+    if (!A || A.error) return '<span class="muted">상태를 읽지 못했어요</span>';
+    if (!A.configured) return '<span class="muted">백업 저장소 연결 전</span>';
+    if (!A.enabled) return '<span class="muted">꺼져 있어요(운영자 승인 뒤 켜요)</span>';
+    if (A.stale) return `<span class="dot-bad">${A.ageHours == null ? '아직 성공 기록 없음' : `${fmtN(Math.floor(A.ageHours))}시간째 성공 없음`}</span> <span class="muted small">데이터 관리에서 확인해 주세요</span>`;
+    return `<span class="dot-ok">${esc(fmtKst(A.lastOk.at))} 성공</span>${A.restore && A.restore.ok === false ? ' <span class="dot-bad">복원 점검 실패</span>' : ''}${A.watch && A.watch.stale ? ' <span class="dot-warn">GitHub 감시 멈춤</span>' : ''}`;
+  }
+  function levelLine(ds) {
+    const A = ds.auto && !ds.auto.error ? ds.auto : null;
+    const r = Math.max(ds.storage.ratio, ds.commands.ratio, A ? A.usage.ratio : 0, A ? A.usage.advRatio : 0, A ? A.usage.simpleRatio : 0);
+    if (r < 0.7) return '';
+    return ` <span class="${r >= 0.85 ? 'dot-bad' : 'dot-warn'}">${r >= 0.95 ? '95% 넘음 · 긴급' : r >= 0.85 ? '85% 넘음 · 보관 대안 검토' : '70% 넘음 · 사전 경고'}</span>`;
   }
 
   function currentPopup(list) {
@@ -698,19 +713,23 @@
   // ───────────────────────── 상세 이용 분석 ─────────────────────────
   // 더 모으면 볼 수 있는 지표(지금은 모으지 않아요 — 모으려면 운영자 승인, 공개 ‘이용 통계 안내’·README 문구도 함께 바꿔요)
   const NEED_COLLECT = [
-    ['시간대별 이용(0~23시)', '날짜별 건수에 ‘한국 시간 몇 시’ 칸을 더하면 볼 수 있어요(시 단위 건수만).'],
-    ['공식 사이트·신청 안내 링크 누름', '어느 링크 묶음을 눌렀는지 건수만 셀 수 있어요. 실제 신청 여부는 알 수 없어요.'],
-    ['전화 버튼 누름', '누른 횟수만 셀 수 있어요. 실제 통화·상담 여부는 알 수 없어요(번호는 저장하지 않아요).'],
-    ['공유·주소 복사', '공유 단추를 누른 횟수만 셀 수 있어요.'],
-    ['검색 사용 · 결과 없음', '검색한 횟수와 결과가 없던 횟수만 셀 수 있어요. 검색어는 모으지 않아요.'],
-    ['공지 표시 · 닫기 · 다시 보기', '공지 창이 열리고 닫힌 횟수만 셀 수 있어요.'],
     ['지원 사업(개별 카드)별 조회', '지금은 ‘지원 유형’ 단위까지만 세요.']
+  ];
+  // 형식 2(운영자 대시보드 v1.1)로 새로 세는 지표 — 운영에서는 운영자가 켠 날부터(events.since)
+  const EVENT_METRICS = [
+    ['시간대별 방문(0~23시)', '방문이 시작된 한국 시간의 ‘시’만 서버가 세요.'],
+    ['검색 사용 · 결과 없음', '검색창별 검색 횟수와 결과 수 구간(없음·1~5·6개 이상)만. 검색어는 보내지도 저장하지도 않아요.'],
+    ['상황 조건 필터', '켠 조건의 건수만(7일 이상 기간 · 5 단위로 내림). 끈 조건·조합은 세지 않아요.'],
+    ['도움 연결(신청·상담·안내·전화 등)', '누른 버튼의 종류와 그 화면의 선택 지역을 각각 따로 세요(겹친 표 없음). 실제 신청·통화 여부는 알 수 없어요.'],
+    ['인쇄 · 링크 복사', '누른 화면별 횟수만.'],
+    ['공지 노출 · 닫기 · 다시 보기', '공지마다 첫 화면 노출·닫기(7일간·다시 보지 않기 포함)·목록에서 다시 연 횟수만.']
   ];
   // 개인정보를 모으지 않는 설계라 일부러 빼 둔 지표
   const UNSUPPORTED = [
     ['기간 전체의 순 방문자(중복 제거)', '기기를 날마다 구분하는 식별값을 저장하지 않아요. 7일·30일·전체 기간 값은 ‘일별 방문자 합계’로만 보여 줘요.'],
     ['수집 시작 전 기간', '그 전에는 방문 기록을 모으지 않았어요. 없는 과거 수치를 만들어 채우지 않아요(‘데이터 없음’).'],
-    ['체류 시간 · 이탈률 · 이용 경로', '한 사람의 이동을 이어 붙여야 해서 수집하지 않아요.'],
+    ['체류 시간 · 이탈률 · 이용 경로 · 재방문 간격', '한 사람의 이동·재방문을 이어 붙여야 해서 수집하지 않아요.'],
+    ['실제 신청·통화·상담 여부', '버튼을 누른 횟수까지만 알 수 있어요. 누른 링크 주소·전화번호도 저장하지 않아요.'],
     ['실제 접속 위치(시·도)', 'IP·위치를 쓰지 않아요. ‘선택한 지역’은 이용자가 사이트에서 고른 교육청이에요.'],
     ['검색어 · 체크리스트 선택 · 입력 내용', '민감할 수 있어 수집하지 않아요.'],
     ['조건을 겹친 표(지역 × 항목 등)', '작은 수가 겹쳐 특정 이용이 드러날 수 있어 만들지 않아요.'],
@@ -748,6 +767,53 @@
     return { compare: a.compare };
   }
   const compareName = a => (a.compare === 'prev' ? PREV_NAME[a.period] || '이전 기간' : a.compare === 'yoy' ? '전년 같은 기간' : '비교 기간');
+
+  // ── 형식 2 이벤트(검색·필터·도움 연결·인쇄/복사·공지·시간대) ──
+  const maskedN = v => (v == null ? '5회 미만' : fmtN(v) + '회');
+  function eventsOff(ev, to) {
+    if (!ev) return '<p class="empty">이 서버는 아직 상세 이벤트를 지원하지 않아요.</p>';
+    if (!ev.since) return '<p class="empty">아직 모으지 않았어요. 운영자가 상세 이용 분석 수집을 켠 날부터 쌓여요(그 전 기간은 ‘데이터 없음’).</p>';
+    if (ev.since > to) return `<p class="empty">${esc(dotDate(ev.since))}부터 모았어요. 이 기간은 그 전이라 데이터 없음이에요.</p>`;
+    return '';
+  }
+  function hoursHtml(h) {
+    const max = Math.max(1, ...h.rows.map(r => r.count || 0));
+    const li = h.rows.map(r => `<li><span class="rank-label">${Number(r.id)}시</span><span class="rank-value">${esc(r.count == null ? (r.small ? '5회 미만' : '0') : fmtN(r.count))}</span>
+      <span class="rank-track" aria-hidden="true"><span class="rank-fill" data-w="${((r.count || 0) / max * 100).toFixed(1)}"></span></span></li>`).join('');
+    return `<ol class="rank rank-hours">${li}</ol>${h.complement ? '<p class="rank-more">5회 미만인 시간이 하나뿐이라 가장 작은 시간도 함께 숨겼어요(합계에서 값이 드러나지 않게).</p>' : ''}`;
+  }
+  function eventsHtml(stats, C) {
+    const ev = stats.events;
+    const off = eventsOff(ev, stats.to);
+    const since = ev && ev.since && ev.since > stats.from && ev.since <= stats.to ? `<p class="help">${esc(dotDate(ev.since))}부터 모은 값이에요(그 전 날짜는 포함되지 않아요).</p>` : '';
+    const card = (id, title, sub, body) => `<section class="card" aria-labelledby="${id}"><div class="card-head"><h2 class="card-title" id="${id}">${esc(title)}</h2><span class="card-sub">${esc(sub)}</span></div>${off || since + body}</section>`;
+    if (off) return `<section class="card"><div class="card-head"><h2 class="card-title">검색·도움 연결·공지 반응</h2><span class="card-sub">상세 이용 분석(형식 2)</span></div>${off}</section>`;
+    const S2 = ev.search; const O = ev.outbound; const U = ev.ux; const F = ev.filters; const N = ev.notices;
+    const prevTxt = (cur, prev) => (C && prev !== undefined ? `<small>${esc(prev == null ? '비교 기간 5회 미만' : '비교 기간 ' + fmtN(prev))}</small>` : '');
+    const nTitle = id => { const n = (S.notices || []).find(x => x.id === id); return n ? n.title : id; };
+    return `<div class="grid-2">
+      ${card('ev-hours', '시간대별 방문', '방문이 시작된 시각(한국 시간) · 시 단위', `${ev.hours.total ? hoursHtml(ev.hours) : '<p class="empty">아직 기록이 없어요.</p>'}`)}
+      ${card('ev-search', '검색', '검색어는 모으지 않아요 · 결과 수 구간만', `
+        <dl class="kv"><dt>검색</dt><dd>${esc(maskedN(S2.total))} ${prevTxt(S2.total, S2.prevTotal)}</dd>
+          <dt>결과 없음</dt><dd>${esc(maskedN(S2.none))}${S2.noneRate != null ? ` <span class="muted small">(${fmtN(S2.noneRate)}%)</span>` : ''}</dd></dl>
+        <h3 class="card-subhead">검색창별</h3><div class="rk">${rankHtml(S2.byBox, { compare: C })}</div>
+        <h3 class="card-subhead">결과가 없던 검색창</h3><div class="rk">${rankHtml(S2.noneByBox, { compare: C, empty: '결과 없는 검색이 5회 이상인 검색창이 없어요.' })}</div>`)}
+      ${card('ev-filter', '상황 조건 필터', `켠 횟수 · ${F.minDays}일 이상 기간만 · ${F.round} 단위로 내림`, F.available
+        ? `${rankHtml({ rows: F.rows, hidden: { items: F.hidden.items, count: 0, complement: F.hidden.complement } }, { limit: 15 })}<p class="rank-more">합계 약 ${fmtN(F.total)}회 · 조건은 하나씩 따로 세요(조합은 세지 않아요). 숨긴 조건의 합계는 보여 주지 않아요.</p>`
+        : `<p class="empty">조건이 세분돼 작은 수가 드러날 수 있어 ${F.minDays}일 이상 기간에서만 보여 줘요. 비교도 하지 않아요.</p>`)}
+      ${card('ev-out', '도움 연결', '누른 버튼의 종류 · 실제 신청·통화 여부는 알 수 없어요', `
+        <dl class="kv"><dt>합계</dt><dd>${esc(maskedN(O.total))} ${prevTxt(O.total, O.prevTotal)}</dd></dl>
+        <h3 class="card-subhead">종류별</h3><div class="rk">${rankHtml(O.byType, { compare: C })}</div>
+        <h3 class="card-subhead">그 화면의 선택 지역</h3><div class="rk">${rankHtml(O.byRegion, { compare: C, limit: 10 })}</div>
+        <p class="rank-more">종류와 지역은 따로 세요(지역 × 종류 표는 만들지 않아요).</p>`)}
+      ${card('ev-ux', '인쇄 · 링크 복사', '누른 횟수', `
+        <dl class="kv"><dt>인쇄하기</dt><dd>${esc(maskedN(U.print))}</dd><dt>링크 복사</dt><dd>${esc(maskedN(U.share))}</dd></dl>
+        <h3 class="card-subhead">화면별</h3><div class="rk">${rankHtml(U.rows, { compare: C })}</div>`)}
+      ${card('ev-notice', '공지 반응', '공지마다 · 미리보기는 세지 않아요', N.rows.length ? `<div class="table-scroll"><table class="tbl stack"><thead><tr><th scope="col">공지</th><th scope="col" class="r">첫 화면 노출</th><th scope="col" class="r">닫기</th><th scope="col" class="r">다시 보지 않기</th><th scope="col" class="r">목록에서 다시 봄</th></tr></thead><tbody>
+          ${N.rows.map(r => `<tr><td>${esc(nTitle(r.id))}</td><td class="r" data-l="첫 화면 노출">${esc(maskedN(r.show))}</td><td class="r" data-l="닫기">${esc(maskedN(r.closes))}</td><td class="r" data-l="다시 보지 않기">${esc(maskedN(r.never))}</td><td class="r" data-l="목록에서 다시 봄">${esc(maskedN(r.reopen))}</td></tr>`).join('')}
+        </tbody></table></div><p class="rank-more">닫기에는 ‘7일간 보지 않기’와 ‘다시 보지 않기’가 들어 있어요. 5회 미만은 숨겨요.</p>` : '<p class="empty">이 기간에 공지 반응 기록이 없어요.</p>')}
+    </div>`;
+  }
 
   async function pageAnalytics(main) {
     const a = S.an;
@@ -802,6 +868,7 @@
           <button type="button" class="btn btn-secondary" data-act="csv-monthly">월별 CSV</button>
           <button type="button" class="btn btn-secondary" data-act="csv-yearly">연도별 CSV</button>
           <button type="button" class="btn btn-secondary" data-act="csv-rank">항목별 CSV</button>
+          <button type="button" class="btn btn-secondary" data-act="csv-events">검색·연결 CSV</button>
         </div>
       </div>
       <div class="filters" role="group" aria-label="기간">
@@ -847,6 +914,8 @@
         <section class="card"><div class="card-head"><h2 class="card-title">기기</h2><span class="card-sub">방문 비율</span></div><div class="rk">${rankHtml(devRows, { percent: true, total: devTotal, compare: C })}</div>${devTable}</section>
         <section class="card"><div class="card-head"><h2 class="card-title">유입 경로</h2><span class="card-sub">방문 기준 · 주소 대신 범주만</span></div><div class="rk">${rankHtml(stats.referrers, { compare: C })}</div></section>
       </div>
+      <h2 class="section-title">검색 · 도움 연결 · 공지 반응</h2>
+      ${eventsHtml(stats, C)}
       <section class="card"><div class="card-head"><h2 class="card-title">지표 기준</h2></div>
         <dl class="kv">
           <dt>방문자</dt><dd>그날(한국 시간) 처음 사이트를 연 기기 수. 기기에 ‘마지막 방문 날짜’만 남겨 판단하고, 기기를 알아보는 값은 만들지 않아요. 여러 날을 더한 값은 ‘일별 방문자 합계’로, 기간 전체의 순 방문자 수가 아니에요.</dd>
@@ -857,7 +926,15 @@
           <dt>비교</dt><dd>이전 기간은 바로 앞의 같은 길이 기간, 전년 같은 기간은 1년 전 같은 날짜예요. 비교 기간 값도 5회 미만이면 숨겨요.</dd>
           <dt>제외</dt><dd>검색 로봇, 다른 사이트에서 보낸 요청, ‘추적 안 함(GPC·DNT)’을 켠 브라우저는 세지 않아요.</dd>
           <dt>보존</dt><dd>날짜별 집계는 영구 보존해요(자동 삭제 없음). 월별·연도별 값은 날짜별 집계에서 계산해요.</dd>
+          <dt>검색</dt><dd>입력이 1.5초 멈췄을 때 한 번, 같은 검색어를 이어서 다시 세지 않아요. 검색어 자체는 브라우저 밖으로 나가지 않아요.</dd>
+          <dt>도움 연결</dt><dd>신청·상담·안내·교육청·출처·의견 링크와 전화 버튼을 누른 횟수. 112는 따로 세요. 주소·번호는 저장하지 않아요.</dd>
+          <dt>시간대</dt><dd>방문(탭 세션)이 시작된 시각. 요일과 겹친 표는 만들지 않아요.</dd>
         </dl>
+      </section>
+      <section class="card"><div class="card-head"><h2 class="card-title">상세 이용 분석으로 새로 세는 지표</h2><span class="card-sub">${stats.events && stats.events.since ? esc(dotDate(stats.events.since)) + '부터 수집' : '아직 수집 전 · 운영자가 켠 날부터'}</span></div>
+        <div class="table-wrap"><table class="tbl unsupported stack"><thead><tr><th scope="col">지표</th><th scope="col">세는 방법</th></tr></thead><tbody>
+        ${EVENT_METRICS.map(([k, v]) => `<tr><td>${esc(k)}</td><td><span class="badge ${stats.events && stats.events.since ? 'st-live' : 'st-scheduled'}">${stats.events && stats.events.since ? '수집 중' : '켜기 전'}</span> ${esc(v)}</td></tr>`).join('')}
+        </tbody></table></div>
       </section>
       <section class="card"><div class="card-head"><h2 class="card-title">더 모으면 볼 수 있는 지표</h2><span class="card-sub">지금은 모으지 않아요 · 모으려면 운영자 승인과 공개 안내 문구 수정이 먼저예요</span></div>
         <div class="table-wrap"><table class="tbl unsupported stack"><thead><tr><th scope="col">지표</th><th scope="col">상태 · 설명</th></tr></thead><tbody>
@@ -911,6 +988,7 @@
         if (act.dataset.act === 'csv-monthly') downloadCsv(`teacher-care-monthly_${name}.csv`, periodCsv(stats, 'month'));
         if (act.dataset.act === 'csv-yearly') downloadCsv(`teacher-care-yearly_${name}.csv`, periodCsv(stats, 'year'));
         if (act.dataset.act === 'csv-rank') downloadCsv(`teacher-care-items_${name}.csv`, rankCsv(stats));
+        if (act.dataset.act === 'csv-events') downloadCsv(`teacher-care-events_${name}.csv`, eventsCsv(stats));
       } catch (err) { if (err.status !== 401) toast(err.message, true); }
     };
     $('#r-year').addEventListener('change', e => { a.year = e.target.value; reload(); });
@@ -976,6 +1054,42 @@
     add('유입 경로(방문)', stats.referrers);
     if (stats.trending) stats.trending.rows.forEach(r => rows.push(['급상승 콘텐츠', `[${stats.kindLabels[r.kind] || r.kind}] ${r.label}`, r.count, r.prevSmall ? '5회 미만' : r.prev, `+${r.gain}${r.rate == null ? '' : ` (+${r.rate}%)`}`, `이번 기간 ${stats.trending.min}회 이상 · ${stats.trending.gain}회 이상 증가`]));
     if (C) rows.push(['비교 기간(KST)', `${stats.compare.from} ~ ${stats.compare.to}${stats.compare.partial ? ' (일부만 수집)' : ''}`]);
+    csvFoot(rows, stats);
+    return csv(rows);
+  }
+  // 형식 2 이벤트 CSV: 화면과 같은 숨김(5회 미만 ‘5회 미만’, 필터는 7일 이상·5 단위 내림)
+  function eventsCsv(stats) {
+    const ev = stats.events;
+    const rows = [['구분', '항목', '건수', '비고']];
+    if (!ev || !ev.since || ev.since > stats.to) {
+      rows.push(['상세 이용 분석', '데이터 없음', '', ev && ev.since ? `${ev.since}부터 수집` : '아직 수집 전']);
+      csvFoot(rows, stats); return csv(rows);
+    }
+    const m = v => (v == null ? '5회 미만' : v);
+    const add = (group, data, note) => {
+      data.rows.forEach(r => rows.push([group, r.label, r.count, note || '']));
+      if (data.hidden && data.hidden.items) rows.push([group, `5회 미만${data.hidden.complement ? ' 등' : ''} ${data.hidden.items}개(이름 숨김)`, data.hidden.count == null ? '' : data.hidden.count, '소수 이용 보호']);
+    };
+    ev.hours.rows.forEach(r => rows.push(['시간대별 방문', `${Number(r.id)}시`, r.count == null ? (r.small ? '5회 미만' : 0) : r.count, '한국 시간']));
+    rows.push(['검색', '전체', m(ev.search.total), '검색어 없음']);
+    rows.push(['검색', '결과 없음', m(ev.search.none), ev.search.noneRate != null ? `${ev.search.noneRate}%` : '']);
+    add('검색창별', ev.search.byBox);
+    add('결과 없음(검색창별)', ev.search.noneByBox);
+    if (ev.filters.available) add('상황 조건 필터', { rows: ev.filters.rows, hidden: { items: ev.filters.hidden.items, count: null, complement: ev.filters.hidden.complement } }, `${ev.filters.round} 단위 내림`);
+    else rows.push(['상황 조건 필터', '표시 안 함', '', `${ev.filters.minDays}일 이상 기간에서만`]);
+    rows.push(['도움 연결', '합계', m(ev.outbound.total), '실제 신청·통화 여부 아님']);
+    add('도움 연결(종류)', ev.outbound.byType);
+    add('도움 연결(선택 지역)', ev.outbound.byRegion, '종류와 따로 셈');
+    rows.push(['인쇄', '합계', m(ev.ux.print), '']);
+    rows.push(['링크 복사', '합계', m(ev.ux.share), '']);
+    add('인쇄·링크 복사(화면별)', ev.ux.rows);
+    ev.notices.rows.forEach(r => {
+      const n = (S.notices || []).find(x => x.id === r.id);
+      const t = n ? n.title : r.id;
+      rows.push(['공지 첫 화면 노출', t, m(r.show), '']); rows.push(['공지 닫기', t, m(r.closes), '7일간·다시 보지 않기 포함']);
+      rows.push(['공지 다시 보지 않기', t, m(r.never), '']); rows.push(['공지 목록에서 다시 봄', t, m(r.reopen), '']);
+    });
+    rows.push(['상세 이용 분석 수집 시작', ev.since]);
     csvFoot(rows, stats);
     return csv(rows);
   }
@@ -1461,16 +1575,27 @@
   }
 
   // 백업 파일 읽기·확인(복원 전에 꼭 거쳐요)
+  const ARCHIVE_FORMAT = 'teacher-care-archive';
+  // .json.gz(자동 백업 파일)는 브라우저 안에서 풀어요(파일은 서버로 올라가지 않아요)
+  async function readMaybeGzip(file) {
+    const head = new Uint8Array(await file.slice(0, 2).arrayBuffer());
+    if (head[0] !== 0x1f || head[1] !== 0x8b) return file.text();
+    if (typeof DecompressionStream !== 'function') { const e = new Error('이 브라우저는 압축 파일(.gz)을 풀지 못해요. 최신 Chrome·Edge·Safari에서 열어 주세요.'); e.gz = true; throw e; }
+    return new Response(file.stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  }
   async function checkBackupFile(file) {
     const out = { ok: false, problems: [] };
     if (file.size > 200 * 1024 * 1024) { out.problems.push('파일이 너무 커요(200MB 초과).'); return out; }
     let doc;
-    try { doc = JSON.parse(await file.text()); } catch (e) { out.problems.push('JSON 파일을 읽지 못했어요.'); return out; }
-    if (!doc || doc.format !== BACKUP_FORMAT) { out.problems.push('선생님 곁에 백업 파일이 아니에요.'); return out; }
+    try { doc = JSON.parse(await readMaybeGzip(file)); } catch (e) { out.problems.push(e && e.gz ? e.message : 'JSON 파일을 읽지 못했어요.'); return out; }
+    // 자동 백업의 월별 원본 묶음(teacher-care-archive)도 받아요: 그달 날짜별 집계만 들어 있어요(공지 없음)
+    const archive = doc && doc.format === ARCHIVE_FORMAT;
+    if (!doc || (doc.format !== BACKUP_FORMAT && !archive)) { out.problems.push('선생님 곁에 백업 파일이 아니에요.'); return out; }
     if (!(Number(doc.formatVersion) >= 1 && Number(doc.formatVersion) <= 1)) out.problems.push(`이 화면이 모르는 백업 형식이에요(형식 ${esc(doc.formatVersion)}).`);
     const sha = doc.integrity && doc.integrity.sha256;
     const calc = await sha256Hex(canonical(backupBody(doc)));
     if (!sha || sha !== calc) out.problems.push('확인값(SHA-256)이 맞지 않아요. 파일이 바뀌었거나 손상됐어요.');
+    if (archive) doc = { ...doc, stats: { days: doc.days || {} }, notices: {}, archive: { month: doc.month, version: doc.version } };
     const sum = summarizeDays(doc.stats && doc.stats.days);
     if (doc.summary && (doc.summary.days !== sum.days || doc.summary.fields !== sum.fields || doc.summary.visits !== sum.visits || doc.summary.pageviews !== sum.pageviews)) out.problems.push('파일 안 요약과 실제 기록 수가 달라요.');
     out.doc = doc; out.sum = sum; out.sha = calc; out.ok = !out.problems.length;
@@ -1482,12 +1607,23 @@
     const ds = await loadDataStatus();
     const ns = ds.namespace;
     const b = ds.lastBackup;
-    const meter = (label, used, limit, ratio, note) => `<div class="meter"><div class="meter-head"><span>${esc(label)}</span><span class="num">${used} / ${limit} <span class="muted">(${esc(pct(ratio))})</span></span></div>
-      <span class="rank-track" aria-hidden="true"><span class="rank-fill${ratio >= 0.7 ? ' is-warn' : ''}" data-w="${Math.min(100, Math.max(0.5, ratio * 100)).toFixed(1)}"></span></span>${note ? `<p class="help">${note}</p>` : ''}</div>`;
+    const lvOf = r => (r >= 0.95 ? 'urgent' : r >= 0.85 ? 'plan' : r >= 0.7 ? 'warn' : 'ok');
+    const LV = { warn: '70% 넘음 · 사전 경고', plan: '85% 넘음 · 보관 대안 검토', urgent: '95% 넘음 · 긴급' };
+    const meter = (label, used, limit, ratio, note) => { const lv = lvOf(ratio); return `<div class="meter"><div class="meter-head"><span>${esc(label)}${lv !== 'ok' ? ` <span class="meter-level lv-${lv}">${esc(LV[lv])}</span>` : ''}</span><span class="num">${used} / ${limit} <span class="muted">(${esc(pct(ratio))})</span></span></div>
+      <span class="rank-track" aria-hidden="true"><span class="rank-fill${lv === 'plan' || lv === 'urgent' ? ' is-bad' : lv === 'warn' ? ' is-warn' : ''}" data-w="${Math.min(100, Math.max(0.5, ratio * 100)).toFixed(1)}"></span></span>${note ? `<p class="help">${note}</p>` : ''}</div>`; };
+    const A = ds.auto && !ds.auto.error ? ds.auto : null;
     const alerts = [];
     if (ds.expiry.withTtl) alerts.push(`<div class="box box-danger" role="alert"><p><strong>만료 시간이 남은 기록이 ${fmtN(ds.expiry.withTtl)}개 있어요.</strong> 이전 버전이 건 ‘400일 뒤 자동 삭제’예요. 아래 ‘보존 점검’에서 풀어 주세요(값은 바뀌지 않아요).</p></div>`);
     if (ds.backupDue) alerts.push(`<div class="box box-caution"><p><strong>${b ? `마지막 백업 뒤 ${fmtN(ds.backupAgeDays)}일이 지났어요.` : '아직 백업한 적이 없어요.'}</strong> 한 달에 한 번 ‘전체 백업 내려받기’로 이 기기에 받아 두 곳 이상에 보관해 주세요.</p></div>`);
-    if (ds.storage.ratio >= 0.7 || ds.commands.ratio >= 0.7) alerts.push(`<div class="box box-caution" role="alert"><p><strong>무료 한도의 70%를 넘었어요(추정).</strong> 자동으로 지우지 않아요. 운영 안내(docs/admin-operations.md)의 순서(최적화 → 압축 → 보관 → 독립 백업 → 저장소 변경)대로 검토하고, 유료 전환은 운영자가 승인한 뒤에만 해요.</p></div>`);
+    // 무료 한도 단계: 70% 사전 경고 · 85% 보관 대안 안내 · 95% 긴급(어느 단계에서도 자동 삭제 없음)
+    const worst = Math.max(ds.storage.ratio, ds.commands.ratio, A ? A.usage.ratio : 0, A ? A.usage.advRatio : 0, A ? A.usage.simpleRatio : 0);
+    const wl = lvOf(worst);
+    if (wl === 'warn') alerts.push(`<div class="box box-caution" role="alert"><p><strong>무료 한도의 70%를 넘은 항목이 있어요(추정).</strong> 아래 ‘저장 공간 · 무료 한도’를 확인해 주세요. 자동으로 지우지 않아요.</p></div>`);
+    if (wl === 'plan') alerts.push(`<div class="box box-danger" role="alert"><p><strong>무료 한도의 85%를 넘은 항목이 있어요(추정).</strong> 보관 대안을 검토할 때예요: 최적화 → 압축 → 옛 날짜 월별 묶음 보관 → 독립 저장소 → 저장소 이전(docs/admin-operations.md 7절). 기록은 지우지 않고, 유료 전환·결제 수단 등록은 운영자 승인 뒤에만 해요.</p></div>`);
+    if (wl === 'urgent') alerts.push(`<div class="box box-danger" role="alert"><p><strong>무료 한도의 95%를 넘은 항목이 있어요 — 긴급.</strong> 한도를 넘으면 새 기록·백업이 멈출 수 있어요(Vercel Blob은 30일 동안 막혀요). 바로 ‘전체 백업 내려받기’로 받아 두고, 운영 안내 7절의 이전 절차를 진행해 주세요. 기록은 자동으로 지우지 않아요.</p></div>`);
+    if (A && A.enabled && A.stale) alerts.push(`<div class="box box-danger" role="alert"><p><strong>자동 백업이 ${A.ageHours == null ? '아직 한 번도 성공하지 않았어요' : `${fmtN(Math.floor(A.ageHours))}시간째 성공하지 않았어요`}.</strong> 아래 ‘자동 백업’의 최근 기록에서 이유를 확인하고 ‘지금 백업’을 눌러 보세요. 실패한 백업은 아무것도 지우지 않아요.</p></div>`);
+    if (A && A.enabled && A.restore && A.restore.ok === false) alerts.push(`<div class="box box-danger" role="alert"><p><strong>마지막 복원 점검이 통과하지 못했어요.</strong> ${esc(A.restore.error || '')}</p></div>`);
+    if (A && A.enabled && A.watch.stale) alerts.push(`<div class="box box-caution"><p><strong>GitHub 백업 감시가 ${fmtN(A.watch.staleDays)}일 넘게 확인하지 않았어요.</strong> GitHub는 저장소 활동이 60일 없으면 예약 작업을 멈춰요. 저장소 Actions의 ‘backup-watch’를 다시 켜 주세요(운영 안내 8절).</p></div>`);
     const T = ds.totals;
     main.innerHTML = `<div class="page">
       <div class="page-head"><div><h1 class="page-title">데이터 관리</h1>
@@ -1518,10 +1654,14 @@
         </section>
         <section class="card" aria-labelledby="dm-cap"><div class="card-head"><h2 class="card-title" id="dm-cap">저장 공간 · 무료 한도</h2><span class="card-sub">Upstash Redis Free</span></div>
           ${meter('저장 용량(추정)', esc(fmtBytes(ds.storage.estimatedBytes)), esc(fmtBytes(ds.storage.limitBytes)), ds.storage.ratio)}
-          ${meter(`이번 달 통계 기록 명령(추정${ds.commands.month ? ' · ' + esc(monthLabel(ds.commands.month)) : ''})`, fmtN(ds.commands.estimatedStatsWrites), fmtN(ds.commands.limitPerMonth), ds.commands.ratio, '운영자 화면·공지 읽기 명령은 빠진 값이에요. 정확한 사용량은 Upstash 콘솔 Usage에서 확인해요.')}
-          <p class="help">70%를 넘으면 이 화면과 대시보드에서 알려요. 한도에 가까워져도 기록을 자동으로 지우지 않아요.</p>
+          ${meter(`이번 달 통계 기록 명령(추정${ds.commands.month ? ' · ' + esc(monthLabel(ds.commands.month)) : ''})`, fmtN(ds.commands.estimatedStatsWrites), fmtN(ds.commands.limitPerMonth), ds.commands.ratio, '이번 달 모든 칸 값의 합으로 셈해요(칸 하나 더하기 = 명령 1회). 운영자 화면·공지 읽기 명령은 빠진 값이라, 정확한 사용량은 Upstash 콘솔 Usage에서 확인해요.')}
+          ${A && A.configured ? `<h3 class="card-subhead">백업 저장소 · Vercel Blob(Hobby)</h3>
+          ${meter('백업 파일 용량', esc(fmtBytes(A.usage.bytes)), esc(fmtBytes(A.usage.limitBytes)), A.usage.ratio, `파일 ${fmtN(A.usage.count)}개 · 마지막 성공한 백업 기준`)}
+          ${meter(`이번 달 올리기·목록 작업(${esc(A.usage.month)})`, fmtN(A.usage.advOps), fmtN(A.usage.advLimit), A.usage.advRatio)}
+          ${meter(`이번 달 읽기 작업(${esc(A.usage.month)})`, fmtN(A.usage.simpleOps), fmtN(A.usage.simpleLimit), A.usage.simpleRatio, '자동 백업이 센 값이에요. 정확한 사용량은 Vercel 대시보드 Usage에서 확인해요.')}` : ''}
+          <p class="help">70%(사전 경고) · 85%(보관 대안 검토) · 95%(긴급)에서 이 화면과 대시보드가 알려요. 한도에 가까워져도 기록을 자동으로 지우지 않아요. 유료 전환·결제 수단 등록은 운영자 승인 없이 하지 않아요.</p>
         </section>
-        <section class="card" aria-labelledby="dm-backup"><div class="card-head"><h2 class="card-title" id="dm-backup">백업</h2></div>
+        <section class="card" aria-labelledby="dm-backup"><div class="card-head"><h2 class="card-title" id="dm-backup">직접 백업(이 기기로)</h2></div>
           <dl class="kv">
             <dt>마지막 백업</dt><dd>${b ? `${esc(fmtKst(b.at))} · ${esc(dotDate(b.since))} ~ ${esc(dotDate(b.through))} · ${fmtN(b.days)}일 · ${esc(fmtBytes(b.bytes))}<br><span class="muted small">SHA-256 ${esc(String(b.sha256).slice(0, 16))}…</span>` : '<span class="muted">아직 없음</span>'}</dd>
           </dl>
@@ -1535,20 +1675,22 @@
           <p class="help">백업은 이 기기로만 내려받아요. 공개 저장소(GitHub)·공개 주소에 올리지 말고, 개인 클라우드와 외장 저장장치처럼 두 곳 이상에 보관해 주세요. 한 달에 한 번이 좋아요.</p>
         </section>
       </div>
+      ${autoCardHtml(A)}
       <div class="grid-2">
         <section class="card" aria-labelledby="dm-proj"><div class="card-head"><h2 class="card-title" id="dm-proj">장기 저장 용량 예상</h2><span class="card-sub">날짜별 집계를 지우지 않을 때</span></div>
           ${projectionHtml(ds)}
         </section>
         <section class="card" aria-labelledby="dm-notes"><div class="card-head"><h2 class="card-title" id="dm-notes">수집·지표 기준 변경 기록</h2></div>
           <ul class="history">
-            ${ds.since ? `<li><span class="h-time">${esc(dotDate(ds.since))}</span><span>이용 통계 수집 시작(통계 형식 ${esc(ds.statsSchema)} · 방문자·방문·화면 조회·항목 조회의 날짜별 건수)</span></li>` : ''}
+            ${ds.since ? `<li><span class="h-time">${esc(dotDate(ds.since))}</span><span>이용 통계 수집 시작(통계 형식 1 · 방문자·방문·화면 조회·항목 조회의 날짜별 건수)</span></li>` : ''}
             ${STATS_NOTES.filter(n => !n.ns || n.ns === ns).map(n => `<li><span class="h-time">${esc(dotDate(n.date))}</span><span><b>${esc(n.kind)}</b> ${esc(n.text)}</span></li>`).join('')}
+            ${ds.eventsSince ? `<li><span class="h-time">${esc(dotDate(ds.eventsSince))}</span><span><b>수집 항목 추가</b> 상세 이용 분석(통계 형식 2) 수집 시작: 시간대별 방문, 검색·결과 없음(검색어 제외), 상황 조건 필터, 도움 연결 버튼, 인쇄·링크 복사, 공지 반응. 기존 지표의 정의·값은 그대로예요.</span></li>` : ''}
           </ul>
           <p class="help">지표 정의나 수집 방식이 바뀌면 여기와 docs/admin-operations.md에 적용 날짜를 함께 남겨요. 바뀌기 전 기록은 그대로 보존해요.</p>
         </section>
       </div>
       <section class="card" aria-labelledby="dm-restore"><div class="card-head"><h2 class="card-title" id="dm-restore">백업 파일 확인 · 복원</h2><span class="card-sub">먼저 확인 → 점검(바꾸지 않음) → 복원</span></div>
-        <div class="field"><label for="dm-file">백업 파일(.json)</label><input type="file" id="dm-file" accept="application/json,.json"></div>
+        <div class="field"><label for="dm-file">백업 파일(.json · 자동 백업 .json.gz · 월별 원본 묶음)</label><input type="file" id="dm-file" accept="application/json,.json,.gz,application/gzip"></div>
         <div id="dm-file-info"></div>
         <div class="page-actions" id="dm-restore-actions" hidden>
           <button type="button" class="btn btn-secondary" data-dm="restore-check">복원 점검(바꾸지 않음)</button>
@@ -1559,11 +1701,18 @@
       </section>
       <section class="card" aria-labelledby="dm-move"><div class="card-head"><h2 class="card-title" id="dm-move">저장소를 옮길 때(이전 안내)</h2></div>
         <ol class="steps">
-          <li>지금 저장소에서 ‘전체 백업 내려받기’로 백업을 받고 두 곳에 보관해요.</li>
+          <li>지금 저장소에서 ‘전체 백업 내려받기’로 백업을 받고 두 곳에 보관해요(자동 백업이 켜져 있으면 최근 파일과 월별 원본 묶음도 내려받아 둬요).</li>
           <li>새 저장소를 운영자 프로젝트·공개 프로젝트에 연결해요(무료 범위인지, 자동 과금이 꺼져 있는지 먼저 확인).</li>
           <li>새 저장소로 배포된 운영자 화면에서 백업 파일을 ‘복원 점검’ → ‘복원 실행’해요.</li>
           <li>‘보존 현황’의 누적 기록·기록이 있는 날이 백업 파일 요약과 같은지, ‘요약 검증’이 모두 일치하는지 확인해요.</li>
           <li>확인이 끝날 때까지 옛 저장소는 지우지 않아요.</li>
+        </ol>
+        <h3 class="card-subhead">백업에서 되살리기(장애·실수)</h3>
+        <ol class="steps">
+          <li>‘자동 백업’의 파일 목록에서 문제가 생기기 전 날짜의 백업(.json.gz)을 내려받아요. 오래된 날짜는 월별 원본 묶음(archive)에 있어요.</li>
+          <li>위 ‘백업 파일 확인 · 복원’에 넣고 ‘복원 점검’으로 채울 값을 먼저 봐요(아무것도 바뀌지 않아요).</li>
+          <li>‘복원 실행’: 없는 값만 채우고 같은 칸은 더 큰 값을 남겨요. 여러 파일을 차례로 넣어도 두 번 세지 않아요.</li>
+          <li>분기마다 한 번은 운영 백업을 검토용 저장 공간(Preview·로컬)에 복원해 숫자가 맞는지 시험해요(운영 저장소는 건드리지 않아요).</li>
         </ol>
       </section>
       <section class="card" aria-labelledby="dm-log"><div class="card-head"><h2 class="card-title" id="dm-log">데이터 작업 기록</h2><span class="card-sub">최근 20건 · 영구 보존</span></div>
@@ -1593,6 +1742,7 @@
         ${r.sum ? `<p class="small">${esc(d.namespace === 'prod' ? '운영' : '검토용')} 데이터 · 만든 시각 ${esc(fmtKst(d.createdAt))} · ${esc(dotDate(r.sum.first))} ~ ${esc(dotDate(r.sum.last))} · 기록이 있는 날 ${fmtN(r.sum.days)}일 · 칸 ${fmtN(r.sum.fields)}개 · 방문 ${fmtN(r.sum.visits)} · 공지 ${fmtN((d.notices && d.notices.items || []).length)}개 · 이력 ${fmtN((d.notices && d.notices.log || []).length)}건</p>
         <p class="small muted">SHA-256 ${esc(r.sha.slice(0, 16))}…</p>` : ''}
         ${ok && other ? '<p class="small"><strong>운영 백업을 검토용 저장 공간에 복원해요(시험용).</strong> 운영 데이터는 바뀌지 않아요.</p>' : ''}
+        ${ok && d.archive ? `<p class="small"><strong>월별 원본 묶음(${esc(d.archive.month)} · ${fmtN(d.archive.version)}번째 판)이에요.</strong> 그달 날짜별 집계만 들어 있고 공지는 없어요.</p>` : ''}
       </div>`;
       if (ok) { checked = r; $('#dm-restore-actions').hidden = false; }
     });
@@ -1649,6 +1799,27 @@
           const name = `${st.from}_${st.to}`;
           if (act === 'csv-daily') downloadCsv(`teacher-care-daily_${name}.csv`, dailyCsv(st));
           else downloadCsv(`teacher-care-${act === 'csv-monthly' ? 'monthly' : 'yearly'}_${name}.csv`, periodCsv(st, act === 'csv-monthly' ? 'month' : 'year'));
+        } else if (act === 'auto-run' || act === 'auto-check') {
+          const msg = t => { $('#dm-auto-msg').textContent = t; };
+          msg(act === 'auto-run' ? '백업 중… (최대 1분)' : '복원 점검 중…');
+          const r = (await api('/api/data', { body: { action: act } })).result;
+          if (act === 'auto-run') msg(r.ok && r.reused ? `같은 시각(분)에 만든 백업이 이미 있어 새로 만들지 않고 그 파일을 다시 검증했어요 · ${r.path} · 검증 통과` : r.ok ? `백업했어요 · ${r.path} · 기록이 있는 날 ${fmtN(r.days)}일 · 검증 통과${r.archives && r.archives.length ? ' · 월별 묶음 ' + r.archives.join(', ') : ''}` : r.skipped ? '다른 백업이 진행 중이에요. 잠시 뒤 다시 확인해 주세요.' : `백업하지 못했어요: ${r.error} (아무것도 지우지 않았어요)`);
+          else msg(r.ok ? `복원 점검 통과 · ${r.path} · 백업에 든 날 ${fmtN(r.days)}일 · 지금보다 큰 값 0 · 빠진 공지 0` : `복원 점검 실패: ${r.error}`);
+          toast(r.ok ? '완료했어요.' : '실패했어요. 기록을 확인해 주세요.', !r.ok);
+          setTimeout(route, 1500);
+        } else if (act === 'auto-files') {
+          const box = $('#dm-auto-files');
+          box.innerHTML = '<p class="help">불러오는 중…</p>';
+          const r = await api('/api/data', { body: { action: 'auto-files' } });
+          const groups = [['daily', '매일(최근 14개)'], ['weekly', '매주(최근 8개)'], ['monthly', '매월(최근 24개)'], ['manual', '지금 백업(최근 10개)'], ['archive', '월별 원본 묶음(영구)']];
+          box.innerHTML = r.files.length ? groups.map(([k, l]) => { const fs = r.files.filter(f => f.path.startsWith(k + '/')); return fs.length ? `<h3 class="card-subhead">${esc(l)} · ${fmtN(fs.length)}개</h3><ul class="file-list">${fs.map(f => `<li><code>${esc(f.path)}</code><span class="muted small">${esc(fmtBytes(f.size))} · ${esc(fmtKst(f.uploadedAt))}</span><button type="button" class="btn btn-secondary btn-sm" data-dm="auto-download" data-path="${esc(f.path)}">내려받기</button></li>`).join('')}</ul>` : ''; }).join('') : '<p class="empty">아직 백업 파일이 없어요.</p>';
+        } else if (act === 'auto-download') {
+          const path = btn.dataset.path;
+          const res = await fetch('/api/data', { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json', 'X-TC-Admin': '1' }, body: JSON.stringify({ action: 'auto-download', path }) });
+          if (res.status === 401) { S.auth = null; showLogin('로그인이 끝났어요. 다시 로그인해 주세요.'); return; }
+          if (!res.ok) { let j = null; try { j = await res.json(); } catch (x) { j = null; } throw new ApiError((j && j.message) || `내려받지 못했어요(${res.status}).`, res.status, j); }
+          downloadBlob(`teacher-care-${ns}_${path.replace(/\//g, '_')}`, await res.blob());
+          toast('백업 파일을 내려받았어요. 공개 저장소·공개 주소에 올리지 마세요.');
         } else if (act === 'restore-check' && checked) {
           dry = await runRestore(false);
           restoreMsg(resultText(dry, false));
@@ -1666,6 +1837,41 @@
         if (err.status !== 401) toast(err.message, true);
       } finally { btn.disabled = act === 'restore-apply' ? !dry : false; }
     };
+  }
+  // 자동 백업 카드: 마지막 성공·다음 예정·성공/실패 이력·용량·지금 백업·복원 점검·파일 목록
+  function autoCardHtml(A) {
+    const head = '<div class="card-head"><h2 class="card-title" id="dm-auto">자동 백업</h2><span class="card-sub">비공개 Vercel Blob · 매일 · gzip · 검증 뒤 보관</span></div>';
+    if (!A) return `<section class="card" aria-labelledby="dm-auto">${head}<p class="box box-caution">자동 백업 상태를 불러오지 못했어요.</p></section>`;
+    const st = !A.configured ? '<span class="dot-warn">백업 저장소 연결 전</span>' : !A.enabled ? '<span class="dot-warn">꺼져 있어요(운영자 승인 뒤 켜요)</span>' : A.stale ? '<span class="dot-bad">마지막 성공이 36시간보다 오래됐어요</span>' : '<span class="dot-ok">켜져 있어요</span>';
+    const L = A.lastOk; const T = A.lastTry;
+    const hist = (A.log || []).slice(0, 12).map(r => `<li><span class="h-time">${esc(fmtKst(r.at))}</span><span>${r.kind === 'restore-check' ? '복원 점검' : r.trigger === 'manual' ? '지금 백업' : '자동 백업'} · ${r.ok ? '<span class="dot-ok">성공</span>' : r.skipped ? '건너뜀(진행 중)' : '<span class="dot-bad">실패</span>'}${r.ok && r.kind !== 'restore-check' ? ` <span class="muted small">${esc(r.path || '')} · ${fmtN(r.days || 0)}일 · ${esc(fmtBytes(r.gzBytes || 0))}${r.archives && r.archives.length ? ' · 묶음 ' + esc(r.archives.join(', ')) : ''}${r.deleted ? ` · 오래된 사본 ${fmtN(r.deleted)}개 정리` : ''}</span>` : ''}${!r.ok && r.error ? ` <span class="muted small">${esc(r.error)}</span>` : ''}</span></li>`).join('');
+    const arch = (A.archives || []).slice(0, 24).map(x => `<li><span class="h-time">${esc(x.month)}</span><span>${fmtN(x.v)}번째 판 · ${fmtN(x.days || 0)}일 · 칸 ${fmtN(x.fields || 0)}개${x.prev ? ` <span class="muted small">(${fmtN(x.prev)}번째 판 뒤 값이 바뀌어 새 판을 더했어요 · 예전 판도 보관)</span>` : ''}</span></li>`).join('');
+    return `<section class="card" aria-labelledby="dm-auto">${head}
+      <div class="grid-2">
+        <dl class="kv">
+          <dt>상태</dt><dd>${st}</dd>
+          <dt>마지막 성공</dt><dd>${L ? `${esc(fmtKst(L.at))} <span class="muted small">(${fmtN(Math.floor(A.ageHours))}시간 전)</span><br><span class="muted small">${esc(dotDate(L.since))} ~ ${esc(dotDate(L.through))} · ${fmtN(L.days)}일 · ${esc(fmtBytes(L.gzBytes))}(압축 전 ${esc(fmtBytes(L.bytes))}) · SHA-256 ${esc(String(L.sha256).slice(0, 12))}…</span>` : '<span class="muted">아직 없음</span>'}</dd>
+          <dt>마지막 시도</dt><dd>${T ? `${esc(fmtKst(T.at))} · ${T.ok ? '성공' : `<span class="dot-bad">실패</span> <span class="muted small">${esc(T.error || '')}</span>`}` : '<span class="muted">없음</span>'}</dd>
+          <dt>다음 예정</dt><dd>${A.schedule.next ? `${esc(fmtKst(A.schedule.next))} 무렵 <span class="muted small">(${esc(A.schedule.kst)} · Vercel Cron은 그 시각부터 1시간 안 아무 때나${A.namespace === 'dev' ? ' · Preview·로컬에서는 Cron이 돌지 않아요. ‘지금 백업’으로 시험해요' : ''})</span>` : `<span class="muted">${esc(A.schedule.kst)} — 켜면 시작</span>`}</dd>
+          <dt>복원 점검</dt><dd>${A.restore ? `${esc(fmtKst(A.restore.at))} · ${A.restore.ok ? '<span class="dot-ok">통과</span>' : `<span class="dot-bad">실패</span> <span class="muted small">${esc(A.restore.error || '')}</span>`}` : '<span class="muted">아직 없음</span>'}<br><span class="muted small">${fmtN(A.restoreEveryDays)}일마다 최근 백업 파일로 ‘바꾸지 않는 복원 시험’을 해요</span></dd>
+          <dt>GitHub 감시</dt><dd>${A.watch.at ? esc(fmtKst(A.watch.at)) : '<span class="muted">아직 확인 기록 없음</span>'}${A.watch.stale && A.enabled ? ' <span class="dot-warn">멈춘 것 같아요</span>' : ''}</dd>
+          <dt>보관 규칙</dt><dd class="small">매일 ${fmtN(A.keep.daily)}개 · 매주 ${fmtN(A.keep.weekly)}개 · 매월 ${fmtN(A.keep.monthly)}개 · 지금 백업 ${fmtN(A.keep.manual)}개는 오래된 사본부터 정리(검증까지 성공했을 때만). 월별 원본 묶음은 지우지 않아요.</dd>
+        </dl>
+        <div>
+          <h3 class="card-subhead">최근 기록</h3>
+          ${hist ? `<ul class="history">${hist}</ul>` : '<p class="empty">아직 없어요.</p>'}
+        </div>
+      </div>
+      <div class="page-actions">
+        <button type="button" class="btn btn-primary" data-dm="auto-run"${A.enabled ? '' : ' disabled'}>지금 백업</button>
+        <button type="button" class="btn btn-secondary" data-dm="auto-check"${A.enabled ? '' : ' disabled'}>복원 점검(바꾸지 않음)</button>
+        <button type="button" class="btn btn-secondary" data-dm="auto-files"${A.configured ? '' : ' disabled'}>백업 파일 목록</button>
+      </div>
+      <p class="help" id="dm-auto-msg" role="status"></p>
+      <div id="dm-auto-files"></div>
+      <details class="table-view"><summary>월별 원본 묶음 ${fmtN((A.archives || []).length)}개월</summary>${arch ? `<ul class="history">${arch}</ul>` : '<p class="empty">끝난 달이 생기면 다음 백업 때 만들어요.</p>'}</details>
+      <p class="help">자동 백업은 운영자 화면을 열지 않아도 매일 돌아요. 실패하면 아무것도 지우지 않고, 36시간 넘게 성공하지 못하면 이 화면·대시보드와 GitHub 감시(메일)가 알려요. 파일은 비공개 저장소에만 있어요 — 내려받은 파일을 공개 저장소·공개 주소에 올리지 마세요.</p>
+    </section>`;
   }
   // 지금까지의 하루 평균 칸 수로 1·3·5·10·20년 뒤 저장 용량을 추정해요(최대치는 모든 칸이 매일 채워질 때)
   function projectionHtml(ds) {
