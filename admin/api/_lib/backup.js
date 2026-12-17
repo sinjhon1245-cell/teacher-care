@@ -186,9 +186,22 @@ async function runBackup({ kvRead, writer, blob, trigger, now = Date.now() }) {
     rec.days = doc.summary.days; rec.fields = doc.summary.fields; rec.notices = doc.summary.notices; rec.log = doc.summary.log;
     rec.bytes = Buffer.byteLength(text); rec.gzBytes = gz.length;
 
+    // 지금 있는 파일을 한 번만 훑어요 — 이미 있는 사본은 다시 올리지 않고(작업 수 절약), 순환 정리에도 같은 목록을 써요
+    const all = await blob.list(P);
+    ops.adv += all.ops;
+    const have = new Set(all.blobs.map(b => b.pathname));
+    const blobs = all.blobs.slice();
+    async function putNew(path, body) {
+      if (have.has(path)) return { exists: true, pathname: path };
+      const r = await blob.put(path, body, 'application/gzip');
+      ops.adv++;
+      if (r.exists) ops.simple++;          // 같은 이름이 생겨 있었으면 확인(head) 한 번 더
+      else { blobs.push({ pathname: path, size: r.size || body.length, url: r.url }); have.add(path); }
+      return r;
+    }
+
     const main = trigger === 'manual' ? `${P}manual/${K.stamp}.json.gz` : `${P}daily/${K.date}.json.gz`;
-    const put = await blob.put(main, gz, 'application/gzip');
-    ops.adv++;
+    const put = await putNew(main, gz);
     rec.path = main.slice(P.length);
     rec.reused = !!put.exists;   // 같은 날 두 번째 실행: 이미 있는 파일을 그대로 두고 그 파일을 검증해요
 
@@ -205,8 +218,7 @@ async function runBackup({ kvRead, writer, blob, trigger, now = Date.now() }) {
     // 주간·월간 사본(그 주·그달 것이 아직 없을 때만)
     const extra = [];
     for (const [kind, name] of [['weekly', isoWeek(K.date)], ['monthly', K.ym]]) {
-      const r = await blob.put(`${P}${kind}/${name}.json.gz`, gz, 'application/gzip');
-      ops.adv++;
+      const r = await putNew(`${P}${kind}/${name}.json.gz`, gz);
       if (!r.exists) extra.push(`${kind}/${name}`);
     }
     rec.copies = extra;
@@ -230,8 +242,7 @@ async function runBackup({ kvRead, writer, blob, trigger, now = Date.now() }) {
       const version = cur ? Number(cur.v) + 1 : 1;
       const ad = archiveDoc(ym, byMonth[ym], version, now);
       const path = `${P}archive/${ym}/v${version}.json.gz`;
-      const r = await blob.put(path, gzip(JSON.stringify(ad)), 'application/gzip');
-      ops.adv++;
+      const r = await putNew(path, gzip(JSON.stringify(ad)));
       const chk = await blob.get(path);
       ops.simple++;
       if (!chk || checkDoc(gunzipJson(chk), ARCHIVE_FORMAT).length) throw new Error(`월별 원본 묶음 검증 실패(${ym} v${version})`);
@@ -240,11 +251,9 @@ async function runBackup({ kvRead, writer, blob, trigger, now = Date.now() }) {
     }
 
     // 순환 정리: 검증까지 성공했을 때만, 중복 사본만(archive/는 건드리지 않아요)
-    const all = await blob.list(P);
-    ops.adv += all.ops;
     let deleted = 0;
     for (const [kind, keep] of Object.entries(KEEP)) {
-      const list = all.blobs.filter(b => b.pathname.startsWith(`${P}${kind}/`)).sort((a, b) => (a.pathname < b.pathname ? 1 : -1));
+      const list = blobs.filter(b => b.pathname.startsWith(`${P}${kind}/`)).sort((a, b) => (a.pathname < b.pathname ? 1 : -1));
       const old = list.slice(keep);
       if (old.length && list.length > keep) {
         await blob.del(old.map(b => b.url));
@@ -252,7 +261,7 @@ async function runBackup({ kvRead, writer, blob, trigger, now = Date.now() }) {
         old.forEach(o => { o.deleted = true; });
       }
     }
-    const remain = all.blobs.filter(b => !b.deleted);
+    const remain = blobs.filter(b => !b.deleted);
     rec.deleted = deleted;
     rec.blob = {
       bytes: remain.reduce((s, b) => s + b.size, 0), count: remain.length,
@@ -368,18 +377,27 @@ async function status(kvRead, { blob, now = Date.now(), logCount = 30 } = {}) {
 
 // Blob의 백업 파일 하나(운영자 내려받기) — 우리 접두사 안의 .json.gz만
 function validPath(p) { return typeof p === 'string' && /^(daily|weekly|monthly|manual)\/[0-9A-Za-z_-]{4,20}\.json\.gz$|^archive\/\d{4}-\d{2}\/v\d{1,4}\.json\.gz$/.test(p); }
-async function listFiles(blob) {
+// 운영자 화면에서 부른 목록·내려받기도 이번 달 작업 수에 더해요(writer가 있으면)
+async function countOps(writer, adv, simple, now = Date.now()) {
+  if (!writer) return;
+  const K = kstParts(now); const M = META();
+  try { await writer.pipeline([['HINCRBY', M.ops, `${K.ym}|adv`, String(adv || 0)], ['HINCRBY', M.ops, `${K.ym}|simple`, String(simple || 0)]]); } catch (e) { /* 추정치라 넘어가요 */ }
+}
+async function listFiles(blob, writer) {
   const P = prefix();
   const all = await blob.list(P);
+  await countOps(writer, all.ops, 0);
   return all.blobs.map(b => ({ path: b.pathname.slice(P.length), size: b.size, uploadedAt: b.uploadedAt })).sort((a, b) => (a.path < b.path ? 1 : -1));
 }
-async function readFile(blob, path) {
+async function readFile(blob, path, writer) {
   if (!validPath(path)) return null;
-  return blob.get(prefix() + path);
+  const buf = await blob.get(prefix() + path);
+  await countOps(writer, 0, 1);
+  return buf;
 }
 
 module.exports = {
   FORMAT, FORMAT_VERSION, ARCHIVE_FORMAT, KEEP, STALE_HOURS, BLOB_LIMIT_BYTES, SCHEDULE, META,
   canonical, sha256, summarizeDays, checkDoc, buildDoc, archiveDoc, monthSha, isoWeek, nextRun, kstParts, gzip, gunzipJson,
-  limitedWriter, enabled, runBackup, restoreCheck, restoreDue, status, level, validPath, listFiles, readFile, prefix
+  limitedWriter, enabled, runBackup, restoreCheck, restoreDue, status, level, validPath, listFiles, readFile, countOps, prefix
 };

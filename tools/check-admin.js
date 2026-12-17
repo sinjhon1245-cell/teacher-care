@@ -666,6 +666,7 @@ const asAdmin = (extra = {}) => ({ ...ORIGIN, cookie, ...extra });
     assert.ok(r1.archives.includes('2025-11 v1'));
     const dup = await BK.runBackup({ kvRead: kv, writer, blob, trigger: 'cron', now: t0 + 60000 });
     assert.equal(dup.ok, true); assert.equal(dup.reused, true, '같은 날 두 번 돌아도 파일을 덮어쓰지 않아요'); assert.deepEqual(dup.archives, []);
+    assert.deepEqual(dup.ops, { adv: 1, simple: 1 }, '이미 있는 파일·사본은 다시 올리지 않아요(목록 1 + 다시 읽기 1)');
     await kv.cmd('HINCRBY', 'tc:dev:st:20251103', 'pv|home|-', '1');  // 뒤늦은 보정
     const r2 = await BK.runBackup({ kvRead: kv, writer, blob, trigger: 'cron', now: t0 + DAY });
     assert.ok(r2.archives.includes('2025-11 v2'));

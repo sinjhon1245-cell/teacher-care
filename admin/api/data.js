@@ -214,14 +214,14 @@ module.exports = async function handler(req, res) {
       case 'auto-files': {
         const blob = blobFromEnv();
         if (!blob) { reply(res, 409, { error: 'no_blob_store', message: '백업 저장소(Vercel Blob)가 연결되지 않았어요.' }); return; }
-        reply(res, 200, { files: await BK.listFiles(blob) });
+        reply(res, 200, { files: await BK.listFiles(blob, BK.limitedWriter(kv)) });
         return;
       }
       case 'auto-download': {
         const blob = blobFromEnv();
         if (!blob) { reply(res, 409, { error: 'no_blob_store', message: '백업 저장소(Vercel Blob)가 연결되지 않았어요.' }); return; }
         if (!BK.validPath(body.path)) { reply(res, 400, { error: 'bad_path', message: '백업 파일 이름이 올바르지 않아요.' }); return; }
-        const buf = await BK.readFile(blob, body.path);
+        const buf = await BK.readFile(blob, body.path, BK.limitedWriter(kv));
         if (!buf) { reply(res, 404, { error: 'not_found', message: '백업 파일을 찾지 못했어요.' }); return; }
         const name = `teacher-care-${namespace()}_${body.path.replace(/\//g, '_')}`;
         res.statusCode = 200;
