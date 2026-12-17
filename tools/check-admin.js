@@ -704,6 +704,7 @@ const asAdmin = (extra = {}) => ({ ...ORIGIN, cookie, ...extra });
     const snap = JSON.stringify(await todayFields());
     const rc = await BK.restoreCheck({ kvRead: kv, writer, blob, now: Date.now() + 1000 });
     assert.equal(rc.ok, true, rc.error); assert.equal(rc.raised, 0);
+    assert.equal(rc.days, ok.days, '복원 점검의 days는 백업에 든 날 수예요'); assert.equal(rc.changedDays, 0);
     assert.equal(JSON.stringify(await todayFields()), snap, '점검은 값을 바꾸지 않아요');
     const p = BK.prefix() + ok.path;
     const good = globalThis.__tcDevBlob.get(p).body;

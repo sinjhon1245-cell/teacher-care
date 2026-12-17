@@ -304,7 +304,8 @@ async function restoreCheck({ kvRead, writer, blob, now = Date.now() }) {
       acc.raised += r.raised; acc.rejectedDays += r.rejectedDays; acc.days += r.days;
     }
     const n = await NS.restoreFromBackup(kvRead, doc.notices || {}, { apply: false });
-    Object.assign(rec, acc, { missingNotices: n.missingNotices, missingLog: n.missingLog });
+    // days = 백업에 든 날 수(위에서 넣음), changedDays = 복원하면 값이 바뀔 날 수(정상이면 0)
+    Object.assign(rec, { raised: acc.raised, rejectedDays: acc.rejectedDays, changedDays: acc.days, missingNotices: n.missingNotices, missingLog: n.missingLog });
     // 정상: 지금 저장소가 백업보다 같거나 크다(새 방문은 늘 더해지기만 해요)
     rec.ok = !acc.raised && !acc.rejectedDays && !n.missingNotices && !n.missingLog;
     if (!rec.ok) rec.error = acc.raised ? `저장소에 백업보다 작은 값이 ${acc.raised}칸 있어요(기록이 줄었을 수 있어요 — 복원 점검 필요)` : '백업에만 있는 공지·이력이 있어요';

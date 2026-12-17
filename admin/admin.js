@@ -1803,8 +1803,8 @@
           const msg = t => { $('#dm-auto-msg').textContent = t; };
           msg(act === 'auto-run' ? '백업 중… (최대 1분)' : '복원 점검 중…');
           const r = (await api('/api/data', { body: { action: act } })).result;
-          if (act === 'auto-run') msg(r.ok ? `백업했어요 · ${r.path} · 기록이 있는 날 ${fmtN(r.days)}일 · 검증 통과${r.archives && r.archives.length ? ' · 월별 묶음 ' + r.archives.join(', ') : ''}` : r.skipped ? '다른 백업이 진행 중이에요. 잠시 뒤 다시 확인해 주세요.' : `백업하지 못했어요: ${r.error} (아무것도 지우지 않았어요)`);
-          else msg(r.ok ? `복원 점검 통과 · ${r.path} · ${fmtN(r.days)}일 · 채울 값 0 · 빠진 공지 0` : `복원 점검 실패: ${r.error}`);
+          if (act === 'auto-run') msg(r.ok && r.reused ? `같은 시각(분)에 만든 백업이 이미 있어 새로 만들지 않고 그 파일을 다시 검증했어요 · ${r.path} · 검증 통과` : r.ok ? `백업했어요 · ${r.path} · 기록이 있는 날 ${fmtN(r.days)}일 · 검증 통과${r.archives && r.archives.length ? ' · 월별 묶음 ' + r.archives.join(', ') : ''}` : r.skipped ? '다른 백업이 진행 중이에요. 잠시 뒤 다시 확인해 주세요.' : `백업하지 못했어요: ${r.error} (아무것도 지우지 않았어요)`);
+          else msg(r.ok ? `복원 점검 통과 · ${r.path} · 백업에 든 날 ${fmtN(r.days)}일 · 지금보다 큰 값 0 · 빠진 공지 0` : `복원 점검 실패: ${r.error}`);
           toast(r.ok ? '완료했어요.' : '실패했어요. 기록을 확인해 주세요.', !r.ok);
           setTimeout(route, 1500);
         } else if (act === 'auto-files') {
