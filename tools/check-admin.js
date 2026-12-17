@@ -14,7 +14,7 @@ delete process.env.VERCEL; delete process.env.VERCEL_ENV;
 delete process.env.KV_REST_API_URL; delete process.env.KV_REST_API_TOKEN; delete process.env.KV_REST_API_READ_ONLY_TOKEN;
 process.env.TC_DEV_STORE = 'memory';
 process.env.TC_DEV_BLOB = 'memory';
-delete process.env.BLOB_READ_WRITE_TOKEN; delete process.env.AUTO_BACKUP; delete process.env.STATS_EVENTS_V2; delete process.env.CRON_SECRET; delete process.env.HEALTH_TOKEN;
+delete process.env.BLOB_READ_WRITE_TOKEN; delete process.env.BLOB_STORE_ID; delete process.env.VERCEL_OIDC_TOKEN; delete process.env.AUTO_BACKUP; delete process.env.STATS_EVENTS_V2; delete process.env.CRON_SECRET; delete process.env.HEALTH_TOKEN;
 process.env.ADMIN_SESSION_SECRET = 'x'.repeat(48);
 process.env.PUBLIC_SITE_ORIGIN = 'http://localhost:1'; // 상태 확인의 공개 API 호출은 실패해도 돼요
 
@@ -637,6 +637,23 @@ const asAdmin = (extra = {}) => ({ ...ORIGIN, cookie, ...extra });
     assert.equal(doc.format, 'teacher-care-backup'); assert.equal(doc.formatVersion, 1);
     assert.ok(doc.summary.days >= 1 && doc.notices && Array.isArray(doc.notices.items));
     assert.deepEqual(BK.checkDoc(doc, BK.FORMAT), []);
+  });
+
+  test('Blob 인증: 고정 토큰 우선, 없으면 OIDC(BLOB_STORE_ID + 요청 헤더 토큰), 둘 다 없으면 연결 전', async () => {
+    const B = require(path.join(ROOT, 'admin/api/_lib/blob'));
+    const SYM = Symbol.for('@vercel/request-context'); const keep = globalThis[SYM];
+    try {
+      process.env.VERCEL = '1';
+      assert.equal(B.blobFromEnv(), null);
+      process.env.BLOB_STORE_ID = 'store_AbC123';
+      assert.equal(B.blobFromEnv(), null, '토큰 없이 저장소 ID만으로는 연결하지 않아요');
+      globalThis[SYM] = { get: () => ({ headers: { 'x-vercel-oidc-token': 'oidc.test.value' } }) };
+      const o = B.blobFromEnv(); assert.equal(o.kind, 'vercel-blob'); assert.equal(o.storeId, 'AbC123');
+      process.env.BLOB_READ_WRITE_TOKEN = 'vercel_blob_rw_TokStore_secretpart';
+      assert.equal(B.blobFromEnv().storeId, 'TokStore');
+    } finally {
+      globalThis[SYM] = keep; delete process.env.VERCEL; delete process.env.BLOB_STORE_ID; delete process.env.BLOB_READ_WRITE_TOKEN;
+    }
   });
 
   test('자동 백업: 압축·검증·주간/월간 사본·월별 원본 묶음 판 올리기·순환은 사본만', async () => {

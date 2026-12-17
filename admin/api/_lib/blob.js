@@ -4,7 +4,10 @@
 //   목록    GET  https://vercel.com/api/blob?prefix=…&cursor=…
 //   지우기  POST https://vercel.com/api/blob/delete {urls}
 //   읽기    GET  https://{storeId}.private.blob.vercel-storage.com/{pathname} (Authorization: Bearer 토큰)
-// 토큰(BLOB_READ_WRITE_TOKEN)은 Vercel 환경 변수에만 있어요. 로그·응답·오류 문구에 넣지 않아요.
+// 인증은 두 가지 중 하나예요(SDK와 같은 순서).
+//   ① BLOB_READ_WRITE_TOKEN(고정 토큰, 저장소 ID가 토큰 안에 있어요)
+//   ② OIDC(요즘 연결 기본값): BLOB_STORE_ID + 요청마다 Vercel이 주는 짧은 토큰(x-vercel-oidc-token 헤더, 자동 갱신)
+// 토큰은 Vercel 환경 변수·요청 헤더에만 있어요. 로그·응답·오류 문구에 넣지 않아요.
 // 로컬 검증: TC_DEV_BLOB=memory(기본 메모리) | down(모든 요청 실패) — Vercel 환경(process.env.VERCEL)에서는 쓰지 않아요.
 'use strict';
 
@@ -16,9 +19,9 @@ class BlobFail extends Error {
   constructor(message, code) { super(message); this.code = code || 'blob_error'; }
 }
 
-function restBlob(token) {
-  const storeId = String(token).split('_')[3] || '';
-  if (!storeId) return null;
+function restBlob(token, storeIdIn) {
+  const storeId = storeIdIn || String(token).split('_')[3] || '';
+  if (!storeId || !token) return null;
   const headers = extra => ({ authorization: `Bearer ${token}`, 'x-api-version': API_VERSION, 'x-vercel-blob-store-id': storeId, ...(extra || {}) });
   async function call(url, init) {
     const ctrl = new AbortController();
@@ -113,11 +116,22 @@ function devBlob() {
   };
 }
 
+// Vercel 함수 안에서 이번 요청의 OIDC 토큰(@vercel/oidc의 getContext와 같은 방법)
+function oidcToken() {
+  let t;
+  try { const ctx = globalThis[Symbol.for('@vercel/request-context')]; t = ctx && ctx.get && ctx.get(); t = t && t.headers && t.headers['x-vercel-oidc-token']; } catch (e) { t = null; }
+  t = String(t || process.env.VERCEL_OIDC_TOKEN || '').trim();
+  return t || null;
+}
+const normStoreId = id => String(id || '').trim().replace(/^store_/, '');
+
 function blobFromEnv() {
   const token = process.env.BLOB_READ_WRITE_TOKEN;
   if (token) return restBlob(token);
+  const storeId = normStoreId(process.env.BLOB_STORE_ID);
+  if (storeId) { const t = oidcToken(); if (t) return restBlob(t, storeId); }
   if (!process.env.VERCEL && process.env.TC_DEV_BLOB) return devBlob();
   return null;
 }
 
-module.exports = { blobFromEnv, restBlob, devBlob, BlobFail };
+module.exports = { blobFromEnv, restBlob, devBlob, BlobFail, oidcToken };

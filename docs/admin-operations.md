@@ -366,7 +366,7 @@ node tools/build-catalog.js       # 데이터의 화면·항목 목록으로 cat
 
 **켜는 순서(운영자 승인 뒤)**
 
-1. Vercel → Storage → Blob → **Private** 저장소 만들기(Hobby, 무료) → 운영자 프로젝트(`teacher-care-admin`)에만 연결(`BLOB_READ_WRITE_TOKEN`이 생겨요). 먼저 Preview 환경에만 연결해 시험할 수도 있어요.
+1. Vercel → Storage → Blob → **Private** 저장소 만들기(Hobby, 무료) → 운영자 프로젝트(`teacher-care-admin`)에만 연결해요. 요즘 연결 기본값은 OIDC라 `BLOB_STORE_ID`만 생기고, 함수가 요청마다 Vercel이 주는 짧은 토큰으로 접속해요(고정 토큰 `BLOB_READ_WRITE_TOKEN`도 받아요 — 있으면 그쪽을 먼저 써요). 먼저 Preview 환경에만 연결해 시험할 수도 있어요.
 2. 운영자 프로젝트 환경 변수(Production): `CRON_SECRET`(32자 이상 무작위) · `AUTO_BACKUP=on` · `KV_REST_API_READ_ONLY_TOKEN`이 있는지 확인.
 3. 공개 프로젝트 환경 변수(Production): `HEALTH_TOKEN`(24자 이상 무작위). GitHub 저장소 → Settings → Secrets → Actions에 같은 값으로 `TC_HEALTH_TOKEN`.
 4. 배포(환경 변수는 새 배포부터 적용) → 데이터 관리 → ‘지금 백업’ → ‘복원 점검’ → GitHub Actions에서 `backup-watch`를 한 번 수동 실행.

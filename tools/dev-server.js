@@ -27,7 +27,7 @@ process.env.TC_DEV_STORE = process.env.TC_DEV_STORE || 'memory';
 process.env.TC_DEV_BLOB = process.env.TC_DEV_BLOB || 'memory';
 process.env.CRON_SECRET = process.env.CRON_SECRET || 'local-dev-cron-secret-0000';
 process.env.HEALTH_TOKEN = process.env.HEALTH_TOKEN || 'local-dev-health-token-000';
-delete process.env.BLOB_READ_WRITE_TOKEN;
+delete process.env.BLOB_READ_WRITE_TOKEN; delete process.env.BLOB_STORE_ID; delete process.env.VERCEL_OIDC_TOKEN;
 process.env.PUBLIC_SITE_ORIGIN = `http://localhost:${PUBLIC_PORT}`;
 process.env.ADMIN_SESSION_SECRET = crypto.randomBytes(32).toString('hex');
 delete process.env.KV_REST_API_URL; delete process.env.KV_REST_API_TOKEN; delete process.env.KV_REST_API_READ_ONLY_TOKEN;
