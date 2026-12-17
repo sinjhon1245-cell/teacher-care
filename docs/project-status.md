@@ -24,8 +24,8 @@
 
 운영자 대시보드 v1.1(상세 이용 분석 형식 2 + 자동 백업)은 개발 브랜치 `claude/auto-backup-events`에 구현·검증돼 있고, 운영에서는 꺼져 있어요. 아래는 최종 검증 보고 뒤 운영자 승인으로 진행해요.
 
-1. 비공개 Vercel Blob 저장소 만들기·운영자 프로젝트에 연결(새 외부 저장소, Hobby 무료) — `docs/admin-operations.md` 11절 ‘켜는 순서’. **2026-12-17: Preview 시험용 `teacher-care-backup`(Private·icn1, Preview에만 연결)으로 실제 저장소 시험 완료.** 운영용 저장소(Production에만 연결)는 아직이에요.
-2. 환경 변수 `CRON_SECRET`·`AUTO_BACKUP=on`(운영자 프로젝트), `HEALTH_TOKEN`(공개 프로젝트), GitHub Secret `TC_HEALTH_TOKEN`.
+1. 비공개 Vercel Blob 저장소 만들기·운영자 프로젝트에 연결(새 외부 저장소, Hobby 무료) — `docs/admin-operations.md` 11절 ‘켜는 순서’. **2026-12-17: Preview 시험용 `teacher-care-backup`(Private·icn1, Preview에만 연결)으로 실제 저장소 시험 완료. 운영용 `teacher-care-backup-prod`(Private·icn1, Production에만 연결) 만듦.**
+2. 환경 변수 `CRON_SECRET`·`AUTO_BACKUP=on`(운영자 프로젝트), `HEALTH_TOKEN`(공개 프로젝트), GitHub Secret `TC_HEALTH_TOKEN`. **2026-12-17 등록 완료(모두 Production만, 비밀값은 Sensitive). 새 Production 배포부터 적용돼요 — 지금 운영(main `e872145`)에는 영향 없음.**
 3. main 병합·Production 배포(Cron 등록이 함께 켜져요. `AUTO_BACKUP`이 없으면 아무것도 하지 않아요).
 4. 상세 이용 분석 켜기: 공개 프로젝트 `STATS_EVENTS_V2=on` → 새 배포 — 6절 ‘상세 이용 분석’.
 5. 켠 뒤 첫날: 자동 백업 성공 기록 · Cron이 운영자 접근 보호에 막히지 않는지 확인(막히면 11절 대안).

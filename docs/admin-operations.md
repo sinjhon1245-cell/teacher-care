@@ -368,7 +368,8 @@ node tools/build-catalog.js       # 데이터의 화면·항목 목록으로 cat
 
 1. Vercel → Storage → Blob → **Private** 저장소 만들기(Hobby, 무료) → 운영자 프로젝트(`teacher-care-admin`)에만 연결해요. 요즘 연결 기본값은 OIDC라 `BLOB_STORE_ID`만 생기고, 함수가 요청마다 Vercel이 주는 짧은 토큰으로 접속해요(고정 토큰 `BLOB_READ_WRITE_TOKEN`도 받아요 — 있으면 그쪽을 먼저 써요). ‘read-write token’ 칸은 체크하지 않아요.
    - **2026-12-17 완료(Preview 시험용):** `teacher-care-backup`(Private · 서울 icn1) → `teacher-care-admin` **Preview에만** 연결. Preview(검토용 저장 공간 `tc-backup/dev/`)에서 실제 저장소로 백업·다시 읽어 검증·같은 이름 덮어쓰기 금지·파일 목록·.json.gz 내려받기·잘못된 경로 거절·복원 점검·사본 순환을 확인했어요.
-   - **운영용은 별도 저장소를 권해요:** 예) `teacher-care-backup-prod`(Private · icn1) → `teacher-care-admin` **Production에만** 연결. 같은 저장소를 같이 쓰면 Preview 배포가 운영 백업 파일을 읽을 수 있어요. 저장소를 나눠도 무료 한도(1GB 등)는 계정 전체 합계예요.
+   - **운영용은 별도 저장소예요:** `teacher-care-backup-prod`(Private · icn1) → `teacher-care-admin` **Production에만** 연결(2026-12-17). 같은 저장소를 같이 쓰면 Preview 배포가 운영 백업 파일을 읽을 수 있어서 나눴어요. 저장소를 나눠도 무료 한도(1GB 등)는 계정 전체 합계예요.
+   - **2·3번 환경 변수·GitHub 비밀값도 2026-12-17 등록**(Production만, 비밀값은 Sensitive라 다시 읽을 수 없어요 — 바꿀 때는 새 값으로 덮어쓰고 GitHub 쪽도 같이 바꿔요). 4번(배포)부터는 병합 승인 뒤예요.
 2. 운영자 프로젝트 환경 변수(Production): `CRON_SECRET`(32자 이상 무작위) · `AUTO_BACKUP=on` · `KV_REST_API_READ_ONLY_TOKEN`이 있는지 확인.
 3. 공개 프로젝트 환경 변수(Production): `HEALTH_TOKEN`(24자 이상 무작위). GitHub 저장소 → Settings → Secrets → Actions에 같은 값으로 `TC_HEALTH_TOKEN`.
 4. 배포(환경 변수는 새 배포부터 적용) → 데이터 관리 → ‘지금 백업’ → ‘복원 점검’ → GitHub Actions에서 `backup-watch`를 한 번 수동 실행.
