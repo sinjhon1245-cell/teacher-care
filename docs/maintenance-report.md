@@ -13,7 +13,7 @@
 | 점검 | 결과 |
 | --- | --- |
 | 데이터 검증 | PASS (오류 0 · 주의 31) |
-| 공식 링크 | PASS (536개) |
+| 공식 링크 | PASS(확인 필요 있음) (536개) |
 | 오래된 정보 | 0 |
 | 재검토 필요 | 16 (reviewStatus 15 · 재확인일 지남 1) |
 | 지역 gap | 78 (+ 영역 밖 50) |
@@ -249,14 +249,15 @@
 
 ## 링크 현황
 
-점검 시각: 2026-12-18 16:17(한국 시간) · 링크 536개(사용 위치 743곳)
+점검 시각: 2026-12-18 16:25(한국 시간) · 링크 536개(사용 위치 743곳)
 
 | 정상 | redirect | 확인 필요 | broken |
 | ---: | ---: | ---: | ---: |
-| 505 | 31 | 0 | 0 |
+| 504 | 31 | 1 | 0 |
 
 | 판정 | 상태 | 주소 | 위치 | 메모 |
 | --- | --- | --- | --- | --- |
+| 확인 필요 | ECONNRESET | https://gwcce.gwe.go.kr/jobShare/main.do?m=0604&s=gwcce | data/regions/gangwon.js:41 | 연결 실패(인증서·네트워크 확인) |
 | 이동(redirect) | 200 | https://forteacher.gen.go.kr/sub/page.php?page_code=support_05 → https://forteacher.jge.go.kr/sub/page.php?page_code=support_05 | data/regions/jeonnamgwangju.js:25, data/regions/jeonnamgwangju.js:92 |  |
 | 이동(redirect) | 200 | https://forteacher.gen.go.kr/sub/page.php?page_code=support_07 → https://forteacher.jge.go.kr/sub/page.php?page_code=support_07 | data/regions/jeonnamgwangju.js:24, data/regions/jeonnamgwangju.js:49, data/regions/jeonnamgwangju.js:91 |  |
 | 이동(redirect) | 200 | https://www.dge.go.kr/dep/jo/jobshare/selectJobShareView.do?dept_cd=7240365&mi=8210 → https://www.dge.go.kr/dep/sso/index.do | data/regions/daegu.js:43 |  |

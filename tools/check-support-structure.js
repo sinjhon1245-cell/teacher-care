@@ -159,7 +159,7 @@ assert.equal(card9['gyeonggi:보호조치 비용·교원보호공제 치료비']
   assert.ok(!/300만 원/.test(rows(p, 'prior')), '[인천] 300만 원 한도를 기존 기준에 되풀이하지 않아요');
   assert.equal(rows(p, 'revision'), '', '[인천] 원문 대조 뒤에는 개정 안내(세부 조건 확인 필요) 행이 남지 않아요');
   assert.equal(p.change.effectiveAt, '2026-11-26');
-  assert.equal(p.change.checkedAt, '2026-12-13');
+  assert.equal(p.change.checkedAt, '2026-12-18');
   assert.match(p.change.text, /시행일은 보도자료 기준/, '[인천] 고시 부칙의 시행일이 빈칸이라 시행일 근거(보도자료)를 밝혀요');
   assert.equal(p.reviewStatus, 'review-needed', '[인천] 시행일 표기 차이가 풀릴 때까지 확인 필요 유지');
   assert.equal(p.eligibility, undefined, '[인천] 대상은 지원 기준 행 한 곳에(접힌 상세에 되풀이하지 않음)');
