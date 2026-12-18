@@ -29,28 +29,28 @@
    "startWeekOf": "2026-12-14",
    "weeks": [
     [
-     "seoul",
-     "gyeonggi",
      "incheon",
-     "busan"
+     "daejeon",
+     "busan",
+     "jeonbuk"
+    ],
+    [
+     "seoul",
+     "chungnam",
+     "gyeongnam",
+     "jeju"
+    ],
+    [
+     "gyeonggi",
+     "sejong",
+     "daegu",
+     "jeonnamgwangju"
     ],
     [
      "chungbuk",
-     "chungnam",
-     "sejong",
-     "daejeon"
-    ],
-    [
-     "daegu",
+     "ulsan",
      "gyeongbuk",
-     "gyeongnam",
-     "ulsan"
-    ],
-    [
-     "gangwon",
-     "jeonbuk",
-     "jeonnamgwangju",
-     "jeju"
+     "gangwon"
     ]
    ]
   }
