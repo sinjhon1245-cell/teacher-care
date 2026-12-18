@@ -2064,7 +2064,7 @@
     const ops = await loadOps();
     const today = kstToday();
     const I = computeInfo(ops, today);
-    const round = I.rounds.length ? I.rounds[I.rounds.length - 1] : null;
+    const round = I.rounds.length ? I.rounds[0] : null;
     const tile = (label, v, note, bad) => `<div class="tile"><p class="tile-label">${esc(label)}</p><p class="tile-value${v && bad ? ' is-alert' : ''}">${fmtN(v)}<span class="unit">건</span></p><p class="tile-sub">${note}</p></div>`;
     const chip = st => `<span class="chip${st === 'conflict' || st === 'source-unavailable' ? ' chip-warn' : ''}">${esc(REVIEW_LABEL[st] || st)}</span>`;
     const dd = d => esc(dotDate(d));
