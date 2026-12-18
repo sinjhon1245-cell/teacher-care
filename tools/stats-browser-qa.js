@@ -353,6 +353,8 @@ function seedDays(today) {
     assert.equal(await ap.locator('#in-regions >> xpath=ancestor::section >> tbody tr').count(), 16, '16개 시·도');
     const infoText = await ap.textContent('.page');
     assert.ok(infoText.includes('재확인 필요는 오류가 아니에요'));
+    const latestRound = ops.nationalReview.rounds[0].date.replace(/-/g, '.');
+    assert.ok(infoText.includes('마지막 전국 정기 점검 ' + latestRound), '마지막 정기 점검은 가장 최근 회차(rounds[0], 최신순)');
     assert.ok(!/<button[^>]*>(수정|고치기|자동 수정)/.test(await ap.innerHTML('.page')), '지원 정보를 고치는 단추 없음');
     await shot(ap, 'v2-info-pc', { fullPage: true });
     step(`정보 관리: 6칸 요약(재확인 기한 지남 ${overdue}건 = 점검 기록), 16개 시·도 현황, 오류와 재확인 필요를 구분, 고치는 단추 없음`);
