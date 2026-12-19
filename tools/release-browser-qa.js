@@ -354,17 +354,17 @@ const listen = () => new Promise(resolve => server.listen(0,'127.0.0.1',resolve)
       assert.equal(r.fails.length,0,'support card structure'+tag+': '+JSON.stringify(r.fails.slice(0,8)));
       supportChecks++;supportCards=r.changed;
     }
-    // 키보드: 전남권 법률상담 카드에서 주 버튼(교육지원청 목록) 다음 Tab이 확인 전 번호 버튼이고, 초점 표시가 보여요
+    // 키보드: 확인 전 번호(contactStatus)가 있는 카드에서 주 버튼 다음 Tab이 확인 전 번호 버튼이고, 초점 표시가 보여요(지금은 해당 데이터가 없어 화면에서만 잠시 붙여 확인)
     {
       await page.setViewportSize({width:375,height:812});
-      await page.evaluate(() => {App.setRegion('jeonnamgwangju');App.nav('support',{supportType:'all',related:null});});
+      await page.evaluate(() => {REGIONS.jeonnamgwangju.programs.find(p=>p.t.startsWith('전남권 권역별')).contactStatus='unverified';App.setRegion('jeonnamgwangju');App.nav('support',{supportType:'all',related:null});});
       const li=page.locator('#support-results > .support-item').filter({hasText:'전남권 권역별 교육활동보호 전담변호사'});
       await li.locator('.channel-row > a.btn-primary').focus();
       await page.keyboard.press('Tab');
       const f=await page.evaluate(() => {const a=document.activeElement;const cs=getComputedStyle(a);return {unv:a.classList.contains('btn-unverified'),tel:a.href.startsWith('tel:'),outline:cs.outlineStyle,ow:parseFloat(cs.outlineWidth)};});
       assert.ok(f.unv&&f.tel,'Tab moves from the recommended route to the unverified phone button: '+JSON.stringify(f));
       assert.ok(f.outline!=='none'&&f.ow>=2,'unverified phone button shows a focus ring: '+JSON.stringify(f));
-      await page.evaluate(() => {App.setRegion('incheon');App.nav('home');});
+      await page.evaluate(() => {delete REGIONS.jeonnamgwangju.programs.find(p=>p.t.startsWith('전남권 권역별')).contactStatus;App.setRegion('incheon');App.nav('home');});
     }
     // ── 누른 자리와 키보드 초점(다시 그리기 후) ──
     // 펼침·선택은 화면 전체를 다시 그려요. 누른 버튼이 같은 화면 높이에 남고, 키보드 초점이 문서 처음으로 가지 않아야 해요.
