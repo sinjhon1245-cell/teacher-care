@@ -41,13 +41,15 @@ for (const p of R.programs.filter(p=>p.t.startsWith('전남권'))) {
   assert.equal(p.status,'신청 전 확인');
   assert.ok(p.apply.includes('관할 교육지원청'));
   // 2026. 11. 28. 접속 불가와 2026. 12. 13. 원문 재확인은 늘 보이는 변경 안내(change) 한 곳에 — 접힌 주의 문구에 되풀이하지 않아요
-  assert.ok(p.change && p.change.checkedAt==='2026-12-13' && p.change.text.includes('2026. 11. 28.'),'access failure history and re-check date must stay visible in the change notice');
+  // 법률상담은 2026. 12. 19. 공식 안내 번호로 바꿔 변경 안내가 번호 변경으로 바뀌었어요
+  if (/법률상담/.test(p.t)) assert.ok(p.change.checkedAt==='2026-12-19' && p.change.text.includes('061-260-0623'),'legal contact change is stated in the change notice');
+  else assert.ok(p.change && p.change.checkedAt==='2026-12-13' && p.change.text.includes('2026. 11. 28.'),'access failure history and re-check date must stay visible in the change notice');
   assert.ok(p.source.every(i=>R.sources[i].verifiedAt>='2026-12-13'),'change re-check date is backed by re-read sources');
   assert.ok(!p.amount,'no limit is promoted to the amount field while succession is unverified');
   assert.ok(!String(p.caution||'').includes('2026. 11. 28.') && !String(p.sum).includes('2026. 11. 28.'),'access failure stated once');
   assert.ok(p.verifiedAt < '2026-11-28','카드 전체 확인일은 승계·번호 차이가 풀릴 때까지 갱신하지 않음');
 }
 assert.equal(R.programs.filter(p=>p.t.startsWith('전남권')).length,3);
-assert.ok(R.hotSummary.includes('관할 교육지원청') && R.hotSummary.includes('기존'));
+assert.ok(R.hotSummary.includes('관할 교육지원청') && R.hotSummary.includes('061-260-0623') && !R.hotSummary.includes('0535'));
 assert.ok(D.REGION_ORDER.includes('chungnam')&&D.REGIONS.chungnam.programs.length===4);
 console.log('PASS integrated region: 16 regions / 192 entries; 24 educational offices / 27 jurisdictions; 8 source-linked entries, original 15 regions / 184 preserved');

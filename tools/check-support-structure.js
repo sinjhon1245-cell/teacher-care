@@ -112,7 +112,7 @@ const TARGETS = [
   ['gyeonggi', '보호조치 비용·교원보호공제 치료비', '2026-12-13', ['12.1.', '200만원', '11.30.', '300만원', '1년', 'ggssia77@ssif.or.kr', '1600-8787', '14일']],
   ['gyeonggi', '교원보호공제', '2026-12-13', ['2026.3.1.', '2027.2.28.', '12.1.', '2억5천만원', '1억원', '7,000만원', '1,200만원', '200만원', '30만원', '2026.4.1.', '300만원', '14일', '100만원', '500만원', '11.30.', 'ggssia77@ssif.or.kr', '1600-8787', '1588-5255']],
   ['daejeon', '교육활동보호관 법률상담(교권전담변호사·우리학교 변호사)', '2026-10-23', ['38명', '2026.9.', '12월', '2일', '042-616-8239']],
-  ['jeonnamgwangju', '전남권 권역별 교육활동보호 전담변호사 법률상담', '2026-11-03', ['09:30', '17:30', '2026.11.28.', '061-260-0535']],
+  ['jeonnamgwangju', '전남권 권역별 교육활동보호 전담변호사 법률상담', '2026-11-03', ['09:30', '17:30', '061-260-0623']],
   ['jeonnamgwangju', '전남권 교육활동보호센터 개인상담·심리치료 신청 안내', '2026-11-07', ['6개월', '2026.11.28.', '2026.10.15.', '2026년']],
   ['jeonnamgwangju', '전남권 교원보호공제 기존 안내·신청 경로 확인', '2026-11-03', ['2026.4.3.', '2026.11.28.', '2026.7.1.']]
 ];
@@ -169,18 +169,18 @@ assert.equal(card9['gyeonggi:보호조치 비용·교원보호공제 치료비']
   assert.equal(rows(q, 'revision'), '', '[인천] 심리 상담 카드에도 개정 안내 행이 남지 않아요');
   assert.equal(q.change.checkedAt, '2026-12-13');
 }
-// 전남권 법률상담: 확인 전 번호는 보조 버튼, 권하는 경로(교육지원청 목록)가 주 버튼. 다른 카드의 번호 버튼은 그대로
+// 전남권 법률상담: 2026-12-19 공식 안내의 061-260-0623으로 바꿔 확인 전 번호 표시를 뗐어요. 표시 규칙(확인 전 번호는 보조 버튼)은 사본으로 계속 확인해요
 {
   const p = card9['jeonnamgwangju:전남권 권역별 교육활동보호 전담변호사 법률상담'];
-  assert.equal(p.contactStatus, 'unverified');
-  assert.match(p.contact, /^061-260-0535/, '[전남권] 기존 번호를 지우거나 새 번호를 만들지 않아요');
-  const b = F.actionButtons(F.programChannels(p));
+  assert.equal(p.contactStatus, undefined);
+  assert.match(p.contact, /^061-260-0623/, '[전남권] 공식 안내에 적힌 본청 총괄 번호');
+  const b = F.actionButtons(F.programChannels({ ...p, contactStatus: 'unverified' }));
   assert.match(b, /^<div class="channel-row"><a class="btn btn-primary" href="https:\/\/gen\.go\.kr\//, '[전남권] 교육지원청 목록이 주 버튼');
-  assert.match(strip(b), /기존 번호\(확인 필요\) 061-260-0535/);
-  assert.match(p.change.text, /061-260-0623[^.]*061-260-0535/, '[전남권] 새 안내 번호와 기존 번호의 차이는 변경 안내에서 함께 보여요');
-  assert.equal(p.reviewStatus, 'review-needed', '[전남권] 번호 차이가 풀릴 때까지 확인 필요');
+  assert.match(strip(b), /기존 번호\(확인 필요\) 061-260-0623/);
+  assert.match(p.change.text, /061-260-0623.*061-260-0535/, '[전남권] 새 안내 번호와 예전 번호는 변경 안내에서 함께 보여요');
+  assert.equal(p.reviewStatus, 'review-needed', '[전남권] 여수권 번호 표기 차이·통합 뒤 담당 재배정이 풀릴 때까지 확인 필요');
   const flagged = D.REGION_ORDER.flatMap(id => D.REGIONS[id].programs.filter(x => x.contactStatus).map(x => `${id}:${x.t}`));
-  assert.deepEqual([...flagged], ['jeonnamgwangju:전남권 권역별 교육활동보호 전담변호사 법률상담'], '확인 전 번호 표시는 근거가 있는 카드에만(다른 지역 번호 버튼은 그대로)');
+  assert.deepEqual([...flagged], [], '확인 전 번호 표시는 근거가 있는 카드에만(다른 지역 번호 버튼은 그대로)');
 }
 // 전 카드: 새 필드가 없는 카드는 지원 범위 문장·버튼이 그대로, 새 필드가 있는 카드는 규칙대로
 let plainCards = 0, newCards = 0;

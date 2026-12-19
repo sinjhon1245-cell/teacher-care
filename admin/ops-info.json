@@ -4751,7 +4751,7 @@
     {
      "i": 3,
      "label": "전남권 교육활동보호센터 법률상담·권역별 전담변호사 안내(통합교육청 교육활동보호센터 누리집, 기존 안내 2026. 6. 9. 갱신)",
-     "verifiedAt": "2026-12-13",
+     "verifiedAt": "2026-12-19",
      "sourceUpdatedAt": "2026-06-09",
      "url": "https://www.jge.go.kr/jgethsupport/cm/cntnts/cntntsView.do?mi=2424&cntntsId=765"
     },
@@ -4825,7 +4825,6 @@
     "nextCheckAt": "2027-01-15",
     "dataChanged": false,
     "unresolved": [
-     "전남권 본청 법률상담 번호 061-260-0535 vs 061-260-0623",
      "여수권 변호사 번호 표기 차이",
      "교원보호공제 통합 뒤 계약 승계 공지 없음",
      "새 센터 심리상담 대상(광주권 포함 여부)",
@@ -4843,6 +4842,12 @@
   }
  ],
  "updates": [
+  {
+   "id": "2026-12-19-jeonnam-legal-contact",
+   "date": "2026-12-19",
+   "type": "정보 수정",
+   "title": "전남권 법률상담 본청 연락처 변경 반영"
+  },
   {
    "id": "2026-12-18-weekly-information-review",
    "date": "2026-12-18",
